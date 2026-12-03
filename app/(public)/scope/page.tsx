@@ -1,15 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { AlertTriangle, BadgeCheck, GitCompare, Layers, Megaphone, Ruler, ShieldCheck } from "lucide-react";
+import { ArrowDownUp, BadgeCheck, Ban, Check, ChevronRight, FileX, GitCompare, Layers, MapPin, Megaphone, Ruler, Scale, ShieldCheck, Star, Users, Wallet, X } from "lucide-react";
 import { useStore } from "@/lib/store";
-import { Badge, Card, Notice, ReleaseTag, StatusPill, Table } from "@/components/ui";
+import { Badge, Card, ReleaseTag, StatusPill, Table } from "@/components/ui";
 import { UnitConverter } from "@/components/marketplace";
 import { UNITS, UNIT_LABEL, SQFT_PER } from "@/lib/units";
 import { num } from "@/lib/format";
 import type { Release } from "@/lib/types";
 import { FR_GROUPS, NFRS } from "@/lib/traceability";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { PageBanner } from "@/components/PageBanner";
 const SCOPE: { domain: [string, string]; mvp: [string, string]; later: [string, string]; release: Release }[] = [
@@ -100,159 +100,185 @@ const CHECKS = [
   { en: "Professional inspection", bn: "পেশাদার পরিদর্শন", scope: ["An independent, credentialed surveyor/engineer/lawyer reported on the stated scope", "স্বাধীন পেশাজীবী নির্দিষ্ট পরিধিতে রিপোর্ট দিয়েছেন"], not: ["Only the scope in their report; liability sits with the professional", "শুধু রিপোর্টের পরিধি"], release: "Partner" as Release }
 ];
 
+
 export default function ScopePage() {
   const { b, lang } = useStore();
   const L = (x: [string, string]) => (lang === "bn" ? x[1] : x[0]);
   const nav = [
+    { id: "verification", en: "Trust labels", bn: "যাচাই লেবেল", icon: ShieldCheck },
+    { id: "sponsored", en: "Ranking", bn: "র‍্যাংকিং", icon: Megaphone },
     { id: "releases", en: "Releases", bn: "রিলিজ", icon: Layers },
-    { id: "reconciliation", en: "SRS vs diagrams", bn: "এসআরএস বনাম ডায়াগ্রাম", icon: GitCompare },
-    { id: "verification", en: "Verification labels", bn: "যাচাই লেবেল", icon: ShieldCheck },
-    { id: "sponsored", en: "Sponsored & ranking", bn: "স্পনসরড ও র‍্যাংকিং", icon: Megaphone },
-    { id: "traceability", en: "SRS traceability", bn: "এসআরএস ট্রেসেবিলিটি", icon: BadgeCheck },
-    { id: "nfr", en: "NFR targets", bn: "এনএফআর লক্ষ্য", icon: AlertTriangle },
-    { id: "units", en: "Land units", bn: "জমির একক", icon: Ruler }
+    { id: "units", en: "Land units", bn: "জমির একক", icon: Ruler },
+    { id: "traceability", en: "SRS", bn: "এসআরএস", icon: BadgeCheck }
+  ];
+  const limits = [
+    { icon: FileX, en: "Not a title guarantee", bn: "মালিকানার নিশ্চয়তা নয়" },
+    { icon: Scale, en: "Not legal or valuation advice", bn: "আইনি বা মূল্যায়ন পরামর্শ নয়" },
+    { icon: Wallet, en: "No escrow, deposits or remittance", bn: "এসক্রো, জমা বা রেমিট্যান্স নেই" }
+  ];
+  const ranking = [
+    { icon: ArrowDownUp, en: "Organic order: relevance, freshness, quality. Payment never changes it.", bn: "অর্গানিক ক্রম: প্রাসঙ্গিকতা, সতেজতা, মান। অর্থ বদলায় না।" },
+    { icon: Megaphone, en: "Sponsored listings sit in a separate, labelled strip.", bn: "স্পনসরড লিস্টিং আলাদা, চিহ্নিত অংশে।" },
+    { icon: Star, en: "Featured badges come from paid slots and are labelled.", bn: "ফিচার্ড ব্যাজ পেইড স্লট থেকে, চিহ্নিত।" },
+    { icon: Users, en: "Sponsored providers are labelled; review is unaffected.", bn: "স্পনসরড প্রদানকারী চিহ্নিত; পর্যালোচনায় প্রভাব নেই।" }
+  ];
+  const outOfScope: [string, string][] = [
+    ["Land registry, law firm, bank, insurer or escrow", "ভূমি রেজিস্ট্রি, আইনি প্রতিষ্ঠান, ব্যাংক বা এসক্রো"],
+    ["Guaranteed title, availability, returns or price", "মালিকানা, প্রাপ্যতা, আয় বা মূল্যের নিশ্চয়তা"],
+    ["Holding funds or cross-border remittance", "অর্থ রাখা বা রেমিট্যান্স"],
+    ["Automated title decisions or certified valuation", "স্বয়ংক্রিয় মালিকানা নির্ধারণ বা সার্টিফায়েড মূল্যায়ন"]
   ];
   return (
     <>
-    <PageBanner art="scope" title={b("Scope, trust & release boundaries", "পরিধি, আস্থা ও রিলিজ সীমা")}>
-      {b("What this platform does, what it deliberately does not do, and when each capability is planned.", "প্ল্যাটফর্ম কী করে, কী ইচ্ছাকৃতভাবে করে না, এবং কখন কোন সক্ষমতা আসবে।")}
-    </PageBanner>
-    <div className="container-pn py-10">
-      <nav aria-label={b("On this page", "এই পৃষ্ঠায়")} className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:sticky sm:top-[84px] sm:z-20 sm:mx-0 sm:w-fit sm:flex-wrap sm:overflow-visible sm:rounded-full sm:border sm:border-ink-100 sm:bg-white/85 sm:p-1.5 sm:shadow-sm sm:backdrop-blur-md">
-        {nav.map((n) => (
-          <a key={n.id} href={`#${n.id}`} className="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full border border-ink-200 bg-white px-3 py-1.5 text-sm font-medium text-ink-700 transition hover:bg-ink-950 hover:text-white sm:border-transparent sm:bg-transparent">
-            <n.icon className="h-3.5 w-3.5" /> {lang === "bn" ? n.bn : n.en}
-          </a>
-        ))}
-      </nav>
-
-      <div className="mt-8">
-        <Notice tone="warn" title={b("Critical boundary", "গুরুত্বপূর্ণ সীমা")} icon={<AlertTriangle className="h-4 w-4" />}>
-          {b(
-            "A PropertyNeer status label describes only the exact check completed, by whom, against what evidence and on what date. It is not a government guarantee, title certificate or substitute for independent professional advice. PropertyNeer does not hold buyer or seller money, deposits or escrow, and does not move money across borders.",
-            "প্রপার্টিনিয়ারের লেবেল শুধু নির্দিষ্ট যাচাই, কে করেছেন, কোন প্রমাণে ও কোন তারিখে তা বোঝায়। এটি সরকারি নিশ্চয়তা, মালিকানা সনদ বা স্বাধীন পেশাদার পরামর্শের বিকল্প নয়। প্রপার্টিনিয়ার ক্রেতা-বিক্রেতার অর্থ, জমা বা এসক্রো রাখে না এবং সীমান্ত পেরিয়ে অর্থ পাঠায় না।"
-          )}
-        </Notice>
-      </div>
-
-      <section id="releases" className="mt-12 scroll-mt-24">
-        <h2 className="font-display text-2xl font-semibold text-ink-900">{b("Release plan", "রিলিজ পরিকল্পনা")}</h2>
-        <p className="mt-1 text-sm text-ink-600">
-          {b("Tags used throughout the prototype:", "প্রোটোটাইপে ব্যবহৃত ট্যাগ:")} <ReleaseTag release="MVP" /> {b("first commercial web release", "প্রথম বাণিজ্যিক ওয়েব রিলিজ")} · <ReleaseTag release="R1" /> {b("expansion", "সম্প্রসারণ")} · <ReleaseTag release="R2" /> {b("advanced roadmap", "উন্নত রোডম্যাপ")} · <ReleaseTag release="Partner" /> {b("delivered by a licensed or credentialed partner", "লাইসেন্সপ্রাপ্ত অংশীদারের মাধ্যমে")}
-        </p>
-        <Card className="mt-4">
-          <Table
-            head={[b("Domain", "ডোমেইন"), "MVP", b("Later", "পরবর্তী"), b("Later release", "পরবর্তী রিলিজ")]}
-            rows={SCOPE.map((s) => [<span key="d" className="font-medium text-ink-900">{L(s.domain)}</span>, L(s.mvp), L(s.later), <ReleaseTag key="r" release={s.release} />])}
-          />
-        </Card>
-        <div className="mt-4 grid gap-4 md:grid-cols-3">
-          {[
-            ["MVP", b("Dhaka priority clusters: Gulshan, Banani, Dhanmondi, Uttara, Bashundhara, Purbachal", "ঢাকার অগ্রাধিকার ক্লাস্টার")],
-            ["R1", b("Chattogram, Gazipur, Narayanganj, Sylhet — subject to supply and partner coverage", "চট্টগ্রাম, গাজীপুর, নারায়ণগঞ্জ, সিলেট")],
-            ["R2", b("NRB-focused workflows and overseas entry after country-specific legal review", "দেশভিত্তিক আইনি পর্যালোচনার পর এনআরবি")]
-          ].map(([r, t]) => (
-            <Card key={r} className="p-5">
-              <ReleaseTag release={r as Release} />
-              <p className="mt-2 text-sm text-ink-700">{t}</p>
-            </Card>
+      <PageBanner art="scope" title={b("Scope & trust", "পরিধি ও আস্থা")}>
+        {b("What each label means, what we never do, and what ships when.", "প্রতিটি লেবেলের অর্থ, আমরা কী করি না, আর কখন কী আসবে।")}
+      </PageBanner>
+      <div className="container-pn py-10">
+        <nav aria-label={b("On this page", "এই পৃষ্ঠায়")} className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:sticky sm:top-[84px] sm:z-20 sm:mx-0 sm:w-fit sm:overflow-visible sm:rounded-full sm:border sm:border-ink-100 sm:bg-white/85 sm:p-1.5 sm:shadow-sm sm:backdrop-blur-md">
+          {nav.map((n) => (
+            <a key={n.id} href={`#${n.id}`} className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-ink-200 bg-white px-3 py-1.5 text-sm font-medium text-ink-700 transition hover:bg-ink-950 hover:text-white sm:border-transparent sm:bg-transparent">
+              <n.icon className="h-3.5 w-3.5" /> {lang === "bn" ? n.bn : n.en}
+            </a>
           ))}
-        </div>
-        <Card className="mt-4">
-          <Table
-            head={[b("Out of scope for MVP (§3.1)", "এমভিপি-বহির্ভূত (§৩.১)"), b("How the prototype handles it", "প্রোটোটাইপে যেভাবে")]}
-            rows={[
-              [b("Acting as land registry, legal practice, licensed valuer, bank, insurer or escrow provider", "ভূমি রেজিস্ট্রি, আইনি প্রতিষ্ঠান, ব্যাংক বা এসক্রো হিসেবে কাজ"), b("Partners are introduced, never impersonated; their work is labelled as theirs", "অংশীদারদের পরিচয় করিয়ে দেওয়া হয়")],
-              [b("Guaranteeing title, authority, availability, returns or price", "মালিকানা, প্রাপ্যতা, আয় বা মূল্যের নিশ্চয়তা"), b("Scoped labels with dates; investor estimates marked indicative", "তারিখসহ স্কোপড লেবেল; নির্দেশক অনুমান")],
-              [b("Custody of funds, deposits, escrow or cross-border remittance", "অর্থ, জমা, এসক্রো বা রেমিট্যান্স রাখা"), b("Only B2B subscription payments are taken; escrow flag locked", "শুধু বি২বি সাবস্ক্রিপশন পেমেন্ট")],
-              [b("Automated title determination, certified valuation, binding advice", "স্বয়ংক্রিয় মালিকানা নির্ধারণ বা সার্টিফায়েড মূল্যায়ন"), b("AI only suggests; humans decide and the decision is logged", "এআই শুধু পরামর্শ দেয়")]
-            ]}
-          />
-        </Card>
-      </section>
+        </nav>
 
-      <section id="reconciliation" className="mt-12 scroll-mt-24">
-        <h2 className="font-display text-2xl font-semibold text-ink-900">{b("Where the diagrams and the SRS differ", "ডায়াগ্রাম ও এসআরএস যেখানে আলাদা")}</h2>
-        <p className="mt-1 text-sm text-ink-600">{b("When the dashboard catalogue or architecture diagrams go further than the SRS, the SRS boundary wins and the gap is tagged.", "ডায়াগ্রাম এসআরএসের চেয়ে বেশি দেখালে এসআরএসের সীমা প্রাধান্য পায় এবং পার্থক্য ট্যাগ করা হয়।")}</p>
-        <div className="mt-4 grid gap-4 lg:grid-cols-2">
-          {RECON.map((r) => (
-            <Card key={r.item[0]} className="p-5">
-              <div className="flex items-start justify-between gap-2">
-                <h3 className="font-semibold text-ink-900">{L(r.item)}</h3>
-                <ReleaseTag release={r.release} />
-              </div>
-              <dl className="mt-3 space-y-2 text-sm">
-                <div><dt className="text-xs font-semibold uppercase tracking-wide text-ink-500">{b("Diagram / catalogue", "ডায়াগ্রাম / তালিকা")}</dt><dd className="text-ink-700">{L(r.source)}</dd></div>
-                <div><dt className="text-xs font-semibold uppercase tracking-wide text-ink-500">SRS</dt><dd className="text-ink-700">{L(r.srs)}</dd></div>
-                <div><dt className="text-xs font-semibold uppercase tracking-wide text-ink-500">{b("Prototype decision", "প্রোটোটাইপ সিদ্ধান্ত")}</dt><dd className="text-ink-900">{L(r.decision)}</dd></div>
-              </dl>
-              <Link href={r.route} className="mt-3 inline-block text-sm font-medium text-brand-700 hover:underline">{b("See it", "দেখুন")} →</Link>
-            </Card>
+        {/* Critical boundary (SRS §3.1) as three marks instead of a paragraph */}
+        <ul aria-label={b("Critical boundary", "গুরুত্বপূর্ণ সীমা")} className="mt-8 grid gap-3 sm:grid-cols-3">
+          {limits.map((x) => (
+            <li key={x.en} className="flex items-center gap-3 rounded-2xl border border-amber-200/80 bg-amber-50/70 px-4 py-3 text-sm font-medium text-amber-950">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white text-amber-700 ring-1 ring-amber-200"><x.icon className="h-4 w-4" /></span>
+              {lang === "bn" ? x.bn : x.en}
+            </li>
           ))}
-        </div>
-      </section>
+        </ul>
 
-      <section id="verification" className="mt-12 scroll-mt-24">
-        <h2 className="font-display text-2xl font-semibold text-ink-900">{b("What each verification label means", "প্রতিটি যাচাই লেবেলের অর্থ")}</h2>
-        <div className="mt-4 grid gap-4 md:grid-cols-2">
-          {CHECKS.map((c) => (
-            <Card key={c.en} className="p-5">
-              <div className="flex items-center justify-between gap-2">
-                <Badge tone="green" icon={<BadgeCheck className="h-3.5 w-3.5" />}>{lang === "bn" ? c.bn : c.en}</Badge>
-                <ReleaseTag release={c.release} />
-              </div>
-              <p className="mt-3 text-sm text-ink-800"><strong>{b("Means:", "অর্থ:")}</strong> {L(c.scope as [string, string])}</p>
-              <p className="mt-1 text-sm text-ink-600"><strong>{b("Does not mean:", "অর্থ নয়:")}</strong> {L(c.not as [string, string])}</p>
-            </Card>
-          ))}
-        </div>
-        <p className="mt-3 text-sm text-ink-600">{b("Every label on a listing opens a drawer showing who checked it, the evidence type, the date and when it expires.", "প্রতিটি লেবেলে ক্লিক করলে কে, কোন প্রমাণে, কবে যাচাই করেছেন দেখা যায়।")}</p>
-      </section>
-
-      <section id="sponsored" className="mt-12 scroll-mt-24">
-        <h2 className="font-display text-2xl font-semibold text-ink-900">{b("Sponsored placements and ranking", "স্পনসরড প্লেসমেন্ট ও র‍্যাংকিং")}</h2>
-        <Card className="mt-4 p-5">
-          <ul className="list-disc space-y-2 pl-5 text-sm text-ink-700">
-            <li>{b("Organic results are ranked by relevance to your filters, freshness (last confirmed date) and listing quality. Payment never changes organic order.", "অর্গানিক ফলাফল প্রাসঙ্গিকতা, সতেজতা ও মান অনুযায়ী। অর্থ অর্গানিক ক্রম বদলায় না।")}</li>
-            <li>{b("Sponsored listings appear in a separate, clearly labelled strip and only when they match your filters.", "স্পনসরড লিস্টিং আলাদা, চিহ্নিত অংশে এবং শুধু ফিল্টারের সাথে মিললে।")}</li>
-            <li>{b("Featured badges come from paid plan slots and are also labelled.", "ফিচার্ড ব্যাজ পেইড স্লট থেকে এবং চিহ্নিত।")}</li>
-            <li>{b("Sponsored service providers are labelled; sponsorship does not affect credential review.", "স্পনসরড প্রদানকারী চিহ্নিত; সনদ পর্যালোচনায় প্রভাব নেই।")}</li>
-          </ul>
-          <div className="mt-4 flex flex-wrap gap-2 text-sm">
-            <Link href="/search" className="font-medium text-brand-700 hover:underline">{b("Try search", "সার্চ করুন")}</Link>
-            <span className="text-ink-300">·</span>
-            <Link href="/partners" className="font-medium text-brand-700 hover:underline">{b("Partner directory", "অংশীদার ডিরেক্টরি")}</Link>
+        <section id="verification" className="mt-14 scroll-mt-32">
+          <SectionTitle>{b("Verification labels", "যাচাই লেবেল")}</SectionTitle>
+          <div className="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+            {CHECKS.map((c) => (
+              <Card key={c.en} className="flex flex-col p-5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="grid h-10 w-10 place-items-center rounded-full bg-brand-50 text-brand-700"><BadgeCheck className="h-5 w-5" /></span>
+                  <ReleaseTag release={c.release} />
+                </div>
+                <h3 className="mt-3 font-semibold text-ink-900">{lang === "bn" ? c.bn : c.en}</h3>
+                <p className="mt-2 flex gap-2 text-sm text-ink-700"><Check aria-label={b("Means", "অর্থ")} className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />{L(c.scope as [string, string])}</p>
+                <p className="mt-1.5 flex gap-2 text-sm text-ink-500"><X aria-label={b("Does not mean", "অর্থ নয়")} className="mt-0.5 h-4 w-4 shrink-0 text-red-500" />{L(c.not as [string, string])}</p>
+              </Card>
+            ))}
           </div>
-        </Card>
-      </section>
+        </section>
 
-      <Traceability />
+        <section id="sponsored" className="mt-14 scroll-mt-32">
+          <SectionTitle>{b("Sponsored placements & ranking", "স্পনসরড ও র‍্যাংকিং")}</SectionTitle>
+          <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+            {ranking.map((r) => (
+              <li key={r.en} className="flex items-center gap-3 rounded-2xl bg-white px-4 py-3.5 text-sm text-ink-700 ring-1 ring-ink-100">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gold-50 text-gold-700"><r.icon className="h-4 w-4" /></span>
+                {lang === "bn" ? r.bn : r.en}
+              </li>
+            ))}
+          </ul>
+        </section>
 
-      <section id="units" className="mt-12 scroll-mt-24">
-        <h2 className="font-display text-2xl font-semibold text-ink-900">{b("Bangladeshi land units", "বাংলাদেশি জমির একক")}</h2>
-        <p className="mt-1 text-sm text-ink-600">{b("Standard conversions used everywhere in the platform. Local practice can vary by region; deeds state the legally relevant measure.", "প্ল্যাটফর্মে ব্যবহৃত মানক রূপান্তর। অঞ্চলভেদে ভিন্ন হতে পারে; দলিলের পরিমাপই আইনত প্রাসঙ্গিক।")}</p>
-        <div className="mt-4 grid gap-6 lg:grid-cols-2">
-          <Card>
+        <section id="releases" className="mt-14 scroll-mt-32">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <SectionTitle>{b("Release plan", "রিলিজ পরিকল্পনা")}</SectionTitle>
+            <div className="flex flex-wrap gap-1.5">
+              {(["MVP", "R1", "R2", "Partner"] as Release[]).map((r) => <ReleaseTag key={r} release={r} />)}
+            </div>
+          </div>
+          <Card className="mt-4">
             <Table
-              head={[b("Unit", "একক"), b("Square feet", "বর্গফুট"), b("Notes", "নোট")]}
-              rows={UNITS.map((u) => [
-                <span key="u" className="font-medium text-ink-900">{UNIT_LABEL[u][lang]}</span>,
-                num(SQFT_PER[u], lang),
-                u === "katha" ? b("≈ 1.65 Decimal", "≈ ১.৬৫ শতক") : u === "bigha" ? b("20 Katha (Dhaka standard)", "২০ কাঠা (ঢাকা মান)") : u === "decimal" ? b("1/100 Acre; also called Shotok", "১/১০০ একর; শতক") : u === "acre" ? b("100 Decimal ≈ 60.5 Katha", "১০০ শতক") : "—"
-              ])}
+              head={[b("Domain", "ডোমেইন"), "MVP", b("Later", "পরবর্তী"), ""]}
+              rows={SCOPE.map((s) => [<span key="d" className="font-medium text-ink-900">{L(s.domain)}</span>, L(s.mvp), <span key="l" className="text-ink-500">{L(s.later)}</span>, <ReleaseTag key="r" release={s.release} />])}
             />
           </Card>
-          <UnitConverter />
-        </div>
-      </section>
 
-      <p className="mt-12 text-xs text-ink-500">
-        <StatusPill status="draft" label={b("Prototype", "প্রোটোটাইপ")} /> {b("Every number on this site is mock data for user acceptance testing.", "এই সাইটের সব সংখ্যা ইউএটির জন্য মক ডেটা।")}{" "}
-        <Link href="/uat" className="font-medium text-brand-700 hover:underline">{b("UAT checklist", "ইউএটি চেকলিস্ট")}</Link>
-      </p>
-    </div>
+          <div className="mt-4 grid gap-4 lg:grid-cols-2">
+            <Card className="p-5">
+              <h3 className="flex items-center gap-2 text-sm font-semibold text-ink-900"><MapPin className="h-4 w-4 text-brand-600" />{b("Where", "কোথায়")}</h3>
+              <ul className="mt-3 space-y-2.5 text-sm text-ink-700">
+                {[
+                  ["MVP", b("Dhaka: Gulshan, Banani, Dhanmondi, Uttara, Bashundhara, Purbachal", "ঢাকা: গুলশান, বনানী, ধানমন্ডি, উত্তরা, বসুন্ধরা, পূর্বাচল")],
+                  ["R1", b("Chattogram, Gazipur, Narayanganj, Sylhet", "চট্টগ্রাম, গাজীপুর, নারায়ণগঞ্জ, সিলেট")],
+                  ["R2", b("NRB workflows, after legal review per country", "দেশভিত্তিক আইনি পর্যালোচনার পর এনআরবি")]
+                ].map(([r, t]) => (
+                  <li key={r} className="flex items-start gap-3"><ReleaseTag release={r as Release} className="mt-0.5 w-16 justify-center" /><span>{t}</span></li>
+                ))}
+              </ul>
+            </Card>
+            <Card className="p-5">
+              <h3 className="flex items-center gap-2 text-sm font-semibold text-ink-900"><Ban className="h-4 w-4 text-red-500" />{b("Never in MVP (§3.1)", "এমভিপি-তে কখনো নয় (§৩.১)")}</h3>
+              <ul className="mt-3 space-y-2.5 text-sm text-ink-700">
+                {outOfScope.map((x) => (
+                  <li key={x[0]} className="flex items-start gap-2.5"><X className="mt-0.5 h-4 w-4 shrink-0 text-red-500" />{L(x)}</li>
+                ))}
+              </ul>
+            </Card>
+          </div>
+
+          {/* SRS vs diagrams: titles only, details open on click */}
+          <div id="reconciliation" className="mt-4 scroll-mt-32">
+            <Card>
+              <div className="flex items-center gap-2 border-b border-ink-100 px-5 py-3 text-sm font-semibold text-ink-900">
+                <GitCompare className="h-4 w-4 text-ink-500" />
+                {b("Where the diagrams and the SRS differ", "ডায়াগ্রাম ও এসআরএস যেখানে আলাদা")}
+                <span className="ml-auto text-xs font-normal text-ink-500">{b("SRS wins", "এসআরএস প্রাধান্য পায়")}</span>
+              </div>
+              <ul className="divide-y divide-ink-100">
+                {RECON.map((r) => (
+                  <li key={r.item[0]}>
+                    <details className="group">
+                      <summary className="flex cursor-pointer list-none items-center gap-3 px-5 py-3 text-sm hover:bg-ink-50/60 [&::-webkit-details-marker]:hidden">
+                        <ChevronRight className="h-4 w-4 shrink-0 text-ink-400 transition group-open:rotate-90" />
+                        <span className="flex-1 font-medium text-ink-900">{L(r.item)}</span>
+                        <ReleaseTag release={r.release} />
+                      </summary>
+                      <div className="grid gap-3 px-5 pb-4 pl-12 text-sm sm:grid-cols-3">
+                        <div><p className="text-[11px] font-semibold uppercase tracking-wide text-ink-400">{b("Diagram", "ডায়াগ্রাম")}</p><p className="text-ink-600">{L(r.source)}</p></div>
+                        <div><p className="text-[11px] font-semibold uppercase tracking-wide text-ink-400">SRS</p><p className="text-ink-600">{L(r.srs)}</p></div>
+                        <div><p className="text-[11px] font-semibold uppercase tracking-wide text-ink-400">{b("Decision", "সিদ্ধান্ত")}</p><p className="text-ink-900">{L(r.decision)}</p><Link href={r.route} className="mt-1 inline-block font-medium text-brand-700 hover:underline">{b("See it", "দেখুন")} →</Link></div>
+                      </div>
+                    </details>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          </div>
+        </section>
+
+        <section id="units" className="mt-14 scroll-mt-32">
+          <SectionTitle>{b("Bangladeshi land units", "বাংলাদেশি জমির একক")}</SectionTitle>
+          <div className="mt-4 grid gap-6 lg:grid-cols-2">
+            <Card>
+              <Table
+                head={[b("Unit", "একক"), b("Square feet", "বর্গফুট"), ""]}
+                rows={UNITS.map((u) => [
+                  <span key="u" className="font-medium text-ink-900">{UNIT_LABEL[u][lang]}</span>,
+                  num(SQFT_PER[u], lang),
+                  <span key="n" className="text-ink-500">{u === "katha" ? b("≈ 1.65 Decimal", "≈ ১.৬৫ শতক") : u === "bigha" ? b("20 Katha (Dhaka)", "২০ কাঠা (ঢাকা)") : u === "decimal" ? b("= Shotok", "= শতক") : u === "acre" ? b("100 Decimal", "১০০ শতক") : ""}</span>
+                ])}
+              />
+            </Card>
+            <UnitConverter />
+          </div>
+          <p className="mt-2 text-xs text-ink-500">{b("Local practice varies; the deed's measure is the legal one.", "অঞ্চলভেদে ভিন্ন; দলিলের পরিমাপই আইনত প্রাসঙ্গিক।")}</p>
+        </section>
+
+        <Traceability />
+
+        <p className="mt-12 flex flex-wrap items-center gap-2 text-xs text-ink-500">
+          <StatusPill status="draft" label={b("Prototype", "প্রোটোটাইপ")} /> {b("All numbers are mock data.", "সব সংখ্যা মক ডেটা।")}
+          <Link href="/uat" className="font-medium text-brand-700 hover:underline">{b("UAT checklist", "ইউএটি চেকলিস্ট")}</Link>
+        </p>
+      </div>
     </>
   );
+}
+
+function SectionTitle({ children }: { children: React.ReactNode }) {
+  return <h2 className="text-2xl font-semibold tracking-tight text-ink-950">{children}</h2>;
 }
 
 const UATS: [string, string][] = [
@@ -270,55 +296,73 @@ const UATS: [string, string][] = [
   ["UAT-012", "Payment webhook replayed"]
 ];
 
-/** SRS v1.0 traceability: every FR group, the NFR targets and the UAT scenarios, each linked to where it can be tried. */
+
+/** SRS references in one place: functional requirements, NFR targets and UAT scenarios behind a switch. */
 function Traceability() {
   const { b, state } = useStore();
+  const [view, setView] = useState<"fr" | "nfr" | "uat">("fr");
   const [group, setGroup] = useState(FR_GROUPS[0].code);
   const g = FR_GROUPS.find((x) => x.code === group)!;
-  const total = FR_GROUPS.reduce((n, x) => n + x.rows.length, 0);
+  useEffect(() => {
+    const sync = () => {
+      if (location.hash === "#nfr") setView("nfr");
+      else if (location.hash === "#uat-map") setView("uat");
+      else if (location.hash === "#traceability") setView("fr");
+    };
+    sync();
+    window.addEventListener("hashchange", sync);
+    return () => window.removeEventListener("hashchange", sync);
+  }, []);
+  const views = [
+    { id: "fr" as const, label: b("Requirements", "রিকোয়ারমেন্ট") },
+    { id: "nfr" as const, label: b("NFR targets", "এনএফআর লক্ষ্য") },
+    { id: "uat" as const, label: b("UAT scenarios", "ইউএটি দৃশ্যপট") }
+  ];
   return (
-    <>
-      <section id="traceability" className="mt-12 scroll-mt-24">
-        <h2 className="font-display text-2xl font-semibold text-ink-900">{b("SRS requirement traceability", "এসআরএস রিকোয়ারমেন্ট ট্রেসেবিলিটি")}</h2>
-        <p className="mt-1 text-sm text-ink-600">
-          {b(`All ${total} functional requirements from SRS v1.0, with their release and where to try each one in this prototype. Requirement text is in English as in the SRS.`, `এসআরএস v1.0-এর সব ${total}টি ফাংশনাল রিকোয়ারমেন্ট, রিলিজ ও প্রোটোটাইপে কোথায় দেখা যাবে। রিকোয়ারমেন্টের লেখা এসআরএস অনুযায়ী ইংরেজিতে।`)}
-        </p>
-        <div className="mt-4 flex flex-wrap gap-2" role="tablist" aria-label={b("Requirement group", "রিকোয়ারমেন্ট গ্রুপ")}>
-          {FR_GROUPS.map((x) => (
-            <button
-              key={x.code}
-              type="button"
-              role="tab"
-              aria-selected={group === x.code}
-              onClick={() => setGroup(x.code)}
-              className={group === x.code ? "rounded-full bg-ink-950 px-3.5 py-1.5 text-sm font-semibold text-white" : "rounded-full border border-ink-200 bg-white px-3.5 py-1.5 text-sm font-medium text-ink-700 hover:border-gold-400"}
-            >
-              FR-{x.code} <span className="opacity-60">· {x.rows.length}</span>
+    <section id="traceability" className="mt-14 scroll-mt-32">
+      <span id="nfr" className="block scroll-mt-32" />
+      <span id="uat-map" className="block scroll-mt-32" />
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <SectionTitle>{b("SRS references", "এসআরএস রেফারেন্স")}</SectionTitle>
+        <div role="tablist" aria-label={b("Reference type", "রেফারেন্সের ধরন")} className="inline-flex rounded-full bg-ink-100/70 p-1">
+          {views.map((v) => (
+            <button key={v.id} type="button" role="tab" aria-selected={view === v.id} onClick={() => setView(v.id)} className={view === v.id ? "rounded-full bg-white px-3.5 py-1.5 text-sm font-semibold text-ink-950 shadow-sm" : "rounded-full px-3.5 py-1.5 text-sm font-medium text-ink-600 hover:text-ink-900"}>
+              {v.label}
             </button>
           ))}
         </div>
-        <Card className="mt-4">
-          <div className="border-b border-ink-100 px-5 py-3 text-sm font-semibold text-ink-900">{b(g.en, g.bn)}</div>
-          <Table
-            dense
-            head={["ID", b("Requirement", "রিকোয়ারমেন্ট"), b("Release", "রিলিজ"), b("Where to see it", "কোথায় দেখবেন")]}
-            rows={g.rows.map((row) => [
-              <code key="i" className="whitespace-nowrap text-[11px]">{row.id}</code>,
-              <span key="t" lang="en">{row.text}</span>,
-              <ReleaseTag key="r" release={row.rel as Release} />,
-              <Link key="w" href={row.href} className="font-medium text-brand-700 hover:underline">{row.where}</Link>
-            ])}
-          />
-        </Card>
-      </section>
+      </div>
 
-      <section id="nfr" className="mt-12 scroll-mt-24">
-        <h2 className="font-display text-2xl font-semibold text-ink-900">{b("Non-functional targets", "নন-ফাংশনাল লক্ষ্য")}</h2>
-        <p className="mt-1 text-sm text-ink-600">{b("SRS §18 targets and where the prototype shows them. Real measurements need the production stack; the numbers in the dashboards are sample data.", "এসআরএস §১৮-এর লক্ষ্য ও প্রোটোটাইপে কোথায় দেখানো হয়। আসল পরিমাপ প্রোডাকশন স্ট্যাকে হবে; ড্যাশবোর্ডের সংখ্যা নমুনা।")}</p>
+      {view === "fr" && (
+        <>
+          <div className="mt-4 flex flex-wrap gap-2" role="tablist" aria-label={b("Requirement group", "রিকোয়ারমেন্ট গ্রুপ")}>
+            {FR_GROUPS.map((x) => (
+              <button key={x.code} type="button" role="tab" aria-selected={group === x.code} onClick={() => setGroup(x.code)} className={group === x.code ? "rounded-full bg-ink-950 px-3 py-1 text-xs font-semibold text-white" : "rounded-full border border-ink-200 bg-white px-3 py-1 text-xs font-medium text-ink-700 hover:border-gold-400"}>
+                FR-{x.code} <span className="opacity-60">· {x.rows.length}</span>
+              </button>
+            ))}
+          </div>
+          <Card className="mt-4">
+            <div className="border-b border-ink-100 px-5 py-3 text-sm font-semibold text-ink-900">{b(g.en, g.bn)}</div>
+            <Table
+              dense
+              head={["ID", b("Requirement", "রিকোয়ারমেন্ট"), b("Release", "রিলিজ"), b("Where", "কোথায়")]}
+              rows={g.rows.map((row) => [
+                <code key="i" className="whitespace-nowrap text-[11px]">{row.id}</code>,
+                <span key="t" lang="en">{row.text}</span>,
+                <ReleaseTag key="r" release={row.rel as Release} />,
+                <Link key="w" href={row.href} className="font-medium text-brand-700 hover:underline">{row.where}</Link>
+              ])}
+            />
+          </Card>
+        </>
+      )}
+
+      {view === "nfr" && (
         <Card className="mt-4">
           <Table
             dense
-            head={["ID", b("Attribute", "বৈশিষ্ট্য"), b("Target", "লক্ষ্য"), b("Shown in", "যেখানে দেখানো")]}
+            head={["ID", b("Attribute", "বৈশিষ্ট্য"), b("Target", "লক্ষ্য"), b("Shown in", "যেখানে")]}
             rows={NFRS.map((n) => [
               <code key="i" className="whitespace-nowrap text-[11px]">{n.id}</code>,
               b(n.attr[0], n.attr[1]),
@@ -327,11 +371,9 @@ function Traceability() {
             ])}
           />
         </Card>
-      </section>
+      )}
 
-      <section id="uat-map" className="mt-12 scroll-mt-24">
-        <h2 className="font-display text-2xl font-semibold text-ink-900">{b("MVP acceptance scenarios", "এমভিপি গ্রহণযোগ্যতা দৃশ্যপট")}</h2>
-        <p className="mt-1 text-sm text-ink-600">{b("SRS §21.1. Run each one in the UAT centre; results recorded there appear here.", "এসআরএস §২১.১। প্রতিটি ইউএটি সেন্টারে চালান; ফলাফল এখানে দেখাবে।")}</p>
+      {view === "uat" && (
         <Card className="mt-4">
           <Table
             dense
@@ -343,7 +385,7 @@ function Traceability() {
             ])}
           />
         </Card>
-      </section>
-    </>
+      )}
+    </section>
   );
 }

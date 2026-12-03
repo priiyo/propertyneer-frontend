@@ -207,11 +207,9 @@ export function useAgo() {
 export function ListingCard({ l, onOpenChecks, highlight }: { l: Listing; onOpenChecks?: (l: Listing) => void; highlight?: boolean }) {
   const { lang, t, state, api } = useStore();
   const { cat, intent } = useLabels();
-  const ago = useAgo();
   const reduced = useReducedMotion() ?? false;
   const saved = state.shortlist.includes(l.id);
   const title = lang === "bn" ? l.titleBn : l.title;
-  const desc = lang === "bn" ? l.descriptionBn : l.description;
   const facts: { key: string; icon: React.ReactNode; label: string }[] = [];
   if (l.bedrooms !== undefined) facts.push({ key: "bd", icon: <BedDouble className="h-4 w-4" />, label: `${num(l.bedrooms, lang)} ${lang === "bn" ? "বেড" : "bd"}` });
   if (l.bathrooms !== undefined) facts.push({ key: "bt", icon: <Bath className="h-4 w-4" />, label: `${num(l.bathrooms, lang)} ${lang === "bn" ? "বাথ" : "bt"}` });
@@ -232,8 +230,7 @@ export function ListingCard({ l, onOpenChecks, highlight }: { l: Listing; onOpen
           <PropertyVisual category={l.category} seed={l.images[0] ?? l.id} className="aspect-[16/10]" label={title} />
         </div>
         <div className="absolute left-2.5 top-2.5 flex flex-wrap gap-1.5 text-[11px] font-semibold">
-          <span className="rounded-full bg-white/90 px-2.5 py-1 text-ink-900 shadow-sm backdrop-blur">{cat(l.category)}</span>
-          <span className="rounded-full bg-ink-950/60 px-2.5 py-1 text-white backdrop-blur">{intent(l.intent)}</span>
+          <span className="rounded-full bg-white/90 px-2.5 py-1 text-ink-900 shadow-sm backdrop-blur">{cat(l.category)} · {intent(l.intent)}</span>
           {(l.sponsored || l.featured) && <span className="rounded-full bg-gold-300 px-2.5 py-1 text-ink-950">{l.sponsored ? t("badge.sponsored") : t("badge.featured")}</span>}
         </div>
         <button
@@ -251,53 +248,50 @@ export function ListingCard({ l, onOpenChecks, highlight }: { l: Listing; onOpen
       </div>
 
       <div className="flex flex-1 flex-col px-1.5 pb-1 pt-3.5">
-        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 [&>span:first-child]:text-[22px]">
+        <div className="[&>span:first-child]:text-[22px]">
           <PriceTag l={l} lang={lang} />
-          <span className="text-[11px] text-ink-400" title={`${t("card.confirmed")}: ${l.lastConfirmedAt ? date(l.lastConfirmedAt, lang) : "—"}`}>
-            {ago(l.lastConfirmedAt)}
-          </span>
-          {l.availability === "available" && <span className="ml-auto text-[11px] font-medium text-ink-500">{l.negotiable ? t("card.negotiable") : t("card.fixed")}</span>}
         </div>
-        <Link href={`/listings/${l.id}`} className="mt-1.5 line-clamp-1 text-[17px] font-medium leading-snug text-ink-950 transition-colors after:absolute after:inset-0 after:rounded-[22px] after:content-[''] hover:text-brand-700">
+        <Link href={`/listings/${l.id}`} className="mt-1 line-clamp-1 text-[16px] font-medium leading-snug text-ink-950 transition-colors after:absolute after:inset-0 after:rounded-[22px] after:content-[''] hover:text-brand-700">
           {title}
         </Link>
         <p className="mt-1 flex items-center gap-1 text-[12px] text-ink-500">
           <MapPin className="h-3.5 w-3.5 shrink-0 text-gold-500" />
-          <span className="truncate">
-            {lang === "bn" ? l.areaBn : l.area}, {l.district} · {l.precision === "exact" ? t("badge.exact") : t("badge.approx")}
-          </span>
+          <span className="truncate">{lang === "bn" ? l.areaBn : l.area}, {l.district}</span>
         </p>
-        <p className="mt-2 line-clamp-2 text-[13px] leading-relaxed text-ink-500">{desc}</p>
 
-        {(l.contactVerified || l.checks.length > 0) && (
-          <div className="relative z-10 mt-3 flex items-center justify-between gap-2">
-            {l.contactVerified ? (
-              <span title={lang === "bn" ? "শুধু প্রকাশকের ফোন নম্বর ওটিপি দিয়ে যাচাই; পরিচয় বা মালিকানা নয়" : "Only the publisher's phone number was verified by OTP; not identity or ownership"} className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700">
-                <Phone className="h-3 w-3" /> {t("badge.contact")}
-              </span>
-            ) : <span />}
-            {l.checks.length > 0 &&
-              (onOpenChecks ? (
-                <button type="button" onClick={() => onOpenChecks(l)} className="inline-flex shrink-0 items-center gap-1 rounded-full bg-brand-50 px-2.5 py-1 text-[11px] font-semibold text-brand-700 transition hover:bg-brand-100">
-                  <ShieldCheck className="h-3.5 w-3.5" /> {num(l.checks.length, lang)} {t("badge.checks")}
-                </button>
-              ) : (
-                <span title={l.checks.map((c) => `• ${lang === "bn" ? c.scopeBn : c.scope} (${date(c.date, lang)})`).join("\n")} className="inline-flex shrink-0 items-center gap-1 rounded-full bg-brand-50 px-2.5 py-1 text-[11px] font-semibold text-brand-700">
-                  <ShieldCheck className="h-3.5 w-3.5" /> {num(l.checks.length, lang)} {t("badge.checks")}
-                </span>
-              ))}
-          </div>
-        )}
-
-        <div className="mt-auto pt-3">
-          <ul className="flex items-center justify-between border-t border-ink-900/[0.07] pt-3 text-[12.5px] text-ink-600">
-            {facts.map((f, i) => (
-              <li key={f.key} className={cx("flex items-center gap-1.5", i > 0 && "border-l border-ink-900/[0.08] pl-3", facts.length === 1 && "w-full")}>
+        <div className="mt-auto flex items-center gap-3 pt-3">
+          <ul className="flex min-w-0 flex-1 items-center gap-3 text-[12.5px] text-ink-600">
+            {facts.map((f) => (
+              <li key={f.key} className="flex items-center gap-1.5 whitespace-nowrap">
                 <span className="text-brand-500/80" aria-hidden>{f.icon}</span>
                 {f.label}
               </li>
             ))}
           </ul>
+          {(l.contactVerified || l.checks.length > 0) && (
+            <div className="relative z-10 flex shrink-0 items-center -space-x-1.5">
+              {l.contactVerified && (
+                <span
+                  role="img"
+                  aria-label={t("badge.contact")}
+                  title={lang === "bn" ? "শুধু প্রকাশকের ফোন নম্বর ওটিপি দিয়ে যাচাই; পরিচয় বা মালিকানা নয়" : "Contact verified: only the publisher's phone number was verified by OTP; not identity or ownership"}
+                  className="grid h-7 w-7 place-items-center rounded-full bg-emerald-50 text-emerald-700 ring-2 ring-[#fbfaf7]"
+                >
+                  <Phone className="h-3.5 w-3.5" />
+                </span>
+              )}
+              {l.checks.length > 0 &&
+                (onOpenChecks ? (
+                  <button type="button" onClick={() => onOpenChecks(l)} aria-label={`${num(l.checks.length, lang)} ${t("badge.checks")}`} title={`${num(l.checks.length, lang)} ${t("badge.checks")}`} className="inline-flex h-7 items-center gap-0.5 rounded-full bg-brand-50 px-2 text-[11px] font-bold text-brand-700 ring-2 ring-[#fbfaf7] transition hover:bg-brand-100">
+                    <ShieldCheck className="h-3.5 w-3.5" />{num(l.checks.length, lang)}
+                  </button>
+                ) : (
+                  <span role="img" aria-label={`${num(l.checks.length, lang)} ${t("badge.checks")}`} title={l.checks.map((c) => `• ${lang === "bn" ? c.scopeBn : c.scope} (${date(c.date, lang)})`).join("\n")} className="inline-flex h-7 items-center gap-0.5 rounded-full bg-brand-50 px-2 text-[11px] font-bold text-brand-700 ring-2 ring-[#fbfaf7]">
+                    <ShieldCheck className="h-3.5 w-3.5" />{num(l.checks.length, lang)}
+                  </span>
+                ))}
+            </div>
+          )}
         </div>
       </div>
     </motion.article>

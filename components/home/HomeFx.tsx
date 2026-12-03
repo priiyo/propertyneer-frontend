@@ -178,7 +178,7 @@ export function MapPinFx() {
 export function AuroraFx() {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-      <div className="fx-aurora absolute -inset-[20%] opacity-70 blur-3xl" />
+      <div className="fx-aurora absolute -inset-[20%] opacity-70 blur-3xl [mask-image:radial-gradient(ellipse_at_center,#000_35%,transparent_70%)]" />
     </div>
   );
 }
