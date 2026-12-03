@@ -65,12 +65,12 @@ export function SiteHeader() {
   const path = usePathname();
   const [open, setOpen] = useState(false);
   return (
-    <header className="sticky top-0 z-40 border-b border-white/40 bg-canvas/70 backdrop-blur-xl backdrop-saturate-150">
+    <header className="sticky top-0 z-40 border-b border-white/30 bg-canvas/45 backdrop-blur-xl backdrop-saturate-150">
       <div className="container-pn flex h-[72px] items-center justify-between gap-2 xl:gap-4">
         <Link href="/" aria-label="PropertyNeer home" className="shrink-0">
           <Logo />
         </Link>
-        <nav aria-label="Primary" className="hidden items-center gap-0.5 rounded-full border border-white/70 bg-white/35 p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.8),0_8px_24px_-12px_rgba(15,23,42,0.25)] ring-1 ring-ink-900/5 backdrop-blur-xl backdrop-saturate-150 lg:flex">
+        <nav aria-label="Primary" className="hidden items-center gap-0.5 rounded-full border border-white/50 bg-white/[0.08] p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_8px_24px_-14px_rgba(15,23,42,0.18)] ring-1 ring-ink-900/[0.04] backdrop-blur-md backdrop-saturate-150 lg:flex">
           {NAV.map((n) => (
             <Link key={n.href} href={n.href} className={cx("whitespace-nowrap rounded-full px-2.5 py-1.5 text-[13px] font-medium transition duration-200 xl:px-3.5 xl:text-sm", path.startsWith(n.href) ? "bg-ink-950 text-white shadow-[0_4px_14px_-4px_rgba(15,23,42,0.5)]" : "text-ink-600 hover:bg-white hover:text-ink-950 hover:shadow-[0_2px_10px_-2px_rgba(15,23,42,0.18),0_0_0_1px_rgba(255,255,255,0.9)]")}>
               {t(n.key)}
@@ -79,7 +79,7 @@ export function SiteHeader() {
         </nav>
         <div className="flex items-center gap-2">
           {/* Sign in sits alone in one quiet pill; shortlist and language live in the mobile menu, footer and search page */}
-          <div className="flex items-center rounded-full border border-white/70 bg-white/35 p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.8),0_8px_24px_-12px_rgba(15,23,42,0.25)] ring-1 ring-ink-900/5 backdrop-blur-xl backdrop-saturate-150">
+          <div className="flex items-center rounded-full border border-white/50 bg-white/[0.08] p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_8px_24px_-14px_rgba(15,23,42,0.18)] ring-1 ring-ink-900/[0.04] backdrop-blur-md backdrop-saturate-150">
             <Link href="/auth" aria-label={b("Sign in", "সাইন ইন")} className={cx("inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-full px-2 text-[13px] font-medium text-ink-600 transition hover:bg-white hover:text-ink-950 hover:shadow-sm xl:px-3", path.startsWith("/auth") && "bg-ink-50 text-ink-950")}>
               <LogIn className="h-4 w-4" />
               <span className="hidden xl:inline">{b("Sign in", "সাইন ইন")}</span>
