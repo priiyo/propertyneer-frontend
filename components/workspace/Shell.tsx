@@ -7,7 +7,7 @@ import { Activity, BarChart3, BriefcaseBusiness, Building2, ClipboardCheck, Data
 import { Bell, ChevronDown, ChevronRight, ChevronsLeft, ChevronsRight, Clock, Globe, Info, Lock, LogOut, Menu, PlusCircle, RotateCcw, Search, ShieldCheck, X } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { CATEGORIES, DASHBOARDS, PERSONAS, dashById, type DashboardDef } from "@/lib/dashboards";
-import { Avatar, Badge, Button, Modal, ReleaseTag } from "@/components/ui";
+import { Avatar, Badge, Button, CompactNoticeScope, Modal, ReleaseTag } from "@/components/ui";
 import { LangToggle, Logo } from "@/components/SiteChrome";
 import { cx, date, dateTime } from "@/lib/format";
 
@@ -230,7 +230,7 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
       <div className={cx("min-w-0 transition-[padding] duration-300 ease-out", wide ? "lg:pl-72" : "lg:pl-[76px]")}>
         <TopBar onMenu={() => setNav(true)} />
         <main id="main" className="w-full px-4 py-6 sm:px-6 lg:px-8 2xl:px-12">
-          {children}
+          <CompactNoticeScope>{children}</CompactNoticeScope>
         </main>
         <footer className="w-full px-4 pb-8 text-[11px] text-ink-500 sm:px-6 lg:px-8 2xl:px-12">
           {t("footer.disclaimer")} · {b("Demo clock", "ডেমো ঘড়ি")}: {dateTime(state.clock, lang)} (Asia/Dhaka)
@@ -495,25 +495,18 @@ function TopBar({ onMenu }: { onMenu: () => void }) {
 }
 
 export function DashHeader({ def, actions }: { def: DashboardDef; actions?: React.ReactNode }) {
-  const { lang, t, b } = useStore();
-  const cat = CATEGORIES.find((c) => c.id === def.category)!;
+  const { lang, t } = useStore();
   return (
-    <div className="mb-7 flex flex-wrap items-end justify-between gap-4 border-b border-ink-900/[0.07] pb-6">
+    <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
-        <p className="flex flex-wrap items-center gap-2 text-xs font-medium text-ink-500">
-          <span>
-            {b("Dashboard", "ড্যাশবোর্ড")} {def.n}/30
-          </span>
-          <span aria-hidden>·</span>
-          <span>{lang === "bn" ? cat.bn : cat.en}</span>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <h1 className="text-[26px] font-semibold leading-tight tracking-[-0.025em] text-ink-950 sm:text-[30px]">{lang === "bn" ? def.titleBn : def.title}</h1>
           <ReleaseTag release={def.release} />
-          <span className="hidden sm:inline">{b("Phase", "ফেজ")} {def.phase}</span>
-        </p>
-        <h1 className="mt-2 text-[26px] font-semibold leading-tight tracking-[-0.02em] text-ink-950 sm:text-[32px]">{lang === "bn" ? def.titleBn : def.title}</h1>
-        <p className="mt-1.5 max-w-3xl text-sm text-ink-600">{lang === "bn" ? def.summaryBn : def.summary}</p>
-        <p className="mt-2 text-[11px] text-ink-400">
-          {t("common.srs")}: <span className="font-mono text-ink-500">{def.srs.join(" · ")}</span>
-        </p>
+          <span title={`${t("common.srs")}: ${def.srs.join(" · ")}`} className="cursor-help rounded-full border border-ink-900/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-ink-400">
+            SRS
+          </span>
+        </div>
+        <p className="mt-1 max-w-2xl text-sm text-ink-500">{lang === "bn" ? def.summaryBn : def.summary}</p>
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </div>

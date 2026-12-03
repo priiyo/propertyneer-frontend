@@ -107,7 +107,6 @@ export function SuperAdminDashboard() {
               })}
             </tbody>
           </table>
-          <p className="mt-2 text-[11px] text-ink-500">{b("Column numbers match the dashboard catalogue (1–30). Separation of duties: moderators cannot approve own listings; finance cannot change verification decisions.", "কলাম নম্বর ড্যাশবোর্ড ক্যাটালগের সাথে মেলে।")}</p>
         </div>
       </Card>
       <Card>
@@ -173,7 +172,6 @@ export function OperationsDashboard() {
           <CardHeader title={b("Daily throughput (last 14 days)", "দৈনিক কাজ (১৪ দিন)")} />
           <div className="p-5">
             <BarChart label="Listings moderated per day" data={[34, 41, 38, 29, 12, 9, 44, 47, 39, 42, 36, 15, 11, 48].map((v, i) => ({ label: `${19 + i}`, value: v }))} format={(v) => `${v} ${b("decisions", "সিদ্ধান্ত")}`} />
-            <p className="mt-2 text-[11px] text-ink-500">{b("Dips on Fri–Sat reflect the Bangladesh weekend.", "শুক্র-শনিতে সাপ্তাহিক ছুটি।")}</p>
           </div>
         </Card>
       </div>
@@ -643,7 +641,6 @@ export function FinanceDashboard() {
                 {state.paymentEvents[0]?.note}
               </Notice>
             )}
-            <p className="text-[11px] text-ink-500">{b("Payments, entitlements and invoices are keyed by idempotency key; replays never duplicate them.", "আইডেমপোটেন্সি কী দিয়ে পুনরাবৃত্তি কখনো ডুপ্লিকেট করে না।")}</p>
           </div>
         </Card>
       </div>
