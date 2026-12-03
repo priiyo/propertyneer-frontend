@@ -27,8 +27,8 @@ function PricingInner() {
   ];
   return (
     <>
-    <PageBanner art="pricing" eyebrow="FR-BIL-001…010" title={b("Plans for agencies, developers and institutions", "এজেন্সি, ডেভেলপার ও প্রতিষ্ঠানের প্ল্যান")}>
-      {b("Prices in Bangladeshi Taka. 15% VAT is shown before checkout. Buyers, tenants and individual owners list and enquire free.", "মূল্য টাকায়। চেকআউটের আগে ১৫% ভ্যাট দেখানো হয়। ক্রেতা, ভাড়াটে ও ব্যক্তিগত মালিকের জন্য ফ্রি।")}
+    <PageBanner art="pricing" title={b("Plans for agencies, developers and institutions", "এজেন্সি, ডেভেলপার ও প্রতিষ্ঠানের প্ল্যান")}>
+      {b("Prices in Taka, VAT shown before checkout. Free for buyers, tenants and owners.", "মূল্য টাকায়, চেকআউটের আগে ভ্যাট দেখানো হয়। ক্রেতা, ভাড়াটে ও মালিকদের জন্য ফ্রি।")}
     </PageBanner>
     <div className="container-pn py-10">
       <div className="flex flex-wrap items-end gap-3">
@@ -93,17 +93,10 @@ function PricingInner() {
           );
         })}
       </div>
-      <div className="mt-8 grid gap-4 lg:grid-cols-2">
-        <Notice tone="info" title={b("What you are paying for", "আপনি কীসের জন্য পরিশোধ করছেন")} icon={<Info className="h-4 w-4" />}>
-          {b(
-            "Plans pay for software, listing capacity and promotion. Sponsored placements are always labelled and never change organic ranking. PropertyNeer does not collect booking money, deposits or rent on behalf of anyone in MVP.",
-            "প্ল্যান সফটওয়্যার, লিস্টিং সক্ষমতা ও প্রচারের জন্য। স্পনসরড প্লেসমেন্ট সবসময় চিহ্নিত এবং অর্গানিক র‍্যাংকিং বদলায় না। এমভিপি-তে প্রপার্টিনিয়ার কারও পক্ষে বুকিং টাকা, জমা বা ভাড়া সংগ্রহ করে না।"
-          )}
-        </Notice>
-        <Notice tone="info" title={b("Payments", "পেমেন্ট")}>
-          {b("bKash, Nagad and cards via SSLCommerz hosted checkout. Card and wallet details never touch PropertyNeer. A VAT invoice in BDT is issued after the gateway confirms payment.", "বিকাশ, নগদ ও কার্ড। কার্ড বা ওয়ালেটের তথ্য প্রপার্টিনিয়ারে আসে না। পেমেন্ট নিশ্চিত হলে টাকায় ভ্যাট ইনভয়েস দেওয়া হয়।")}
-        </Notice>
-      </div>
+      <ul className="mt-8 grid gap-x-8 gap-y-2 border-t border-ink-900/[0.07] pt-5 text-[13px] text-ink-500 sm:grid-cols-2">
+        <li className="flex gap-2"><Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />{b("Plans pay for software, capacity and promotion. Sponsored placements are labelled and never change organic ranking; no deposits or rent are collected.", "প্ল্যান সফটওয়্যার, সক্ষমতা ও প্রচারের জন্য। স্পনসরড চিহ্নিত, অর্গানিক র‍্যাংকিং বদলায় না; জমা বা ভাড়া নেওয়া হয় না।")}</li>
+        <li className="flex gap-2"><Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />{b("bKash, Nagad or card via SSLCommerz. A VAT invoice in BDT follows confirmed payment.", "বিকাশ, নগদ বা কার্ড (SSLCommerz)। পেমেন্ট নিশ্চিত হলে টাকায় ভ্যাট ইনভয়েস।")}</li>
+      </ul>
     </div>
     </>
   );

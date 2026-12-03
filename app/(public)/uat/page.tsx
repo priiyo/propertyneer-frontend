@@ -205,28 +205,33 @@ export default function UatPage() {
     <>
     <PageBanner
       art="uat"
-      eyebrow={<><ClipboardCheck className="h-4 w-4" /> SRS §21.1 · Appendix B</>}
+      eyebrow={<><ClipboardCheck className="h-4 w-4" /> SRS Appendix B</>}
       title={b("User acceptance testing", "ইউজার অ্যাকসেপ্টেন্স টেস্টিং")}
       aside={
-      <div className="flex flex-wrap items-center gap-2">
-        <Badge tone="green">{b(`${passed} passed`, `${num(passed, lang)} পাস`)}</Badge>
-        <Badge tone="red">{b(`${failed} failed`, `${num(failed, lang)} ফেল`)}</Badge>
-        <Badge>{b(`${UATS.length - passed - failed} not run`, `${num(UATS.length - passed - failed, lang)} চালানো হয়নি`)}</Badge>
-        <Button size="sm" variant="secondary" onClick={() => downloadCsv(`uat_results_${state.clock.slice(0, 10)}.csv`, [["ID", "Scenario", "Expected", "Result"], ...UATS.map((u) => [u.id, u.title[0], u.expected[0], state.uat[u.id] ?? "not run"])])}>
+      <div className="flex flex-wrap items-end gap-3">
+        {(
+          [
+            [passed, b("Passed", "পাস"), "text-emerald-300"],
+            [failed, b("Failed", "ফেল"), "text-red-300"],
+            [UATS.length - passed - failed, b("Not run", "চালানো হয়নি"), "text-white"]
+          ] as const
+        ).map(([n, l, c]) => (
+          <div key={l} className="min-w-[92px] rounded-2xl border border-white/10 bg-white/[0.06] px-4 py-3 backdrop-blur">
+            <p className={`text-2xl font-bold tabular-nums ${c}`}>{num(n, lang)}</p>
+            <p className="text-[11px] uppercase tracking-wider text-white/60">{l}</p>
+          </div>
+        ))}
+        <Button size="sm" variant="secondary" className="mb-1" onClick={() => downloadCsv(`uat_results_${state.clock.slice(0, 10)}.csv`, [["ID", "Scenario", "Expected", "Result"], ...UATS.map((u) => [u.id, u.title[0], u.expected[0], state.uat[u.id] ?? "not run"])])}>
           <Download className="h-3.5 w-3.5" /> {b("Export results", "ফলাফল এক্সপোর্ট")}
         </Button>
       </div>
       }
     >
-      {b("Each scenario starts you as the right persona on the right screen. Record the result; it is saved in this browser.", "প্রতিটি দৃশ্যপট সঠিক পারসোনায় সঠিক স্ক্রিনে শুরু হয়। ফলাফল এই ব্রাউজারে সংরক্ষিত।")}
+      {b("Each scenario opens as the right persona on the right screen. Results stay in this browser.", "প্রতিটি দৃশ্যপট সঠিক পারসোনায় সঠিক স্ক্রিনে খোলে। ফলাফল এই ব্রাউজারে থাকে।")}
     </PageBanner>
     <div className="container-pn py-10">
-      <div className="mt-6">
-        <Notice tone="info">
-          {b("Tip: use Reset demo (top bar in the workspace) to restore the seed data between test runs. The Product Owner persona can see all 30 dashboards.", "টিপ: পরীক্ষার মাঝে ওয়ার্কস্পেসের রিসেট ডেমো ব্যবহার করুন।")}
-        </Notice>
-      </div>
-      <ol className="mt-8 grid gap-4 lg:grid-cols-2">
+      <p className="text-[13px] text-ink-500">{b("Tip: Reset demo in the workspace top bar restores seed data between runs.", "টিপ: পরীক্ষার মাঝে ওয়ার্কস্পেসের রিসেট ডেমো ব্যবহার করুন।")}</p>
+      <ol className="mt-6 grid gap-4 lg:grid-cols-2">
         {UATS.map((u) => {
           const r = state.uat[u.id];
           const p = personaById(u.persona);

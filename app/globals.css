@@ -238,3 +238,26 @@ html[lang="bn"] .font-display {
 .pn-range input[type="range"]::-moz-range-thumb { pointer-events: auto; height: 18px; width: 18px; border-radius: 9999px; background: #fff; border: 2px solid #1f5e48; box-shadow: 0 4px 12px -2px rgba(20, 30, 40, 0.3); cursor: grab; }
 .pn-range input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.12); cursor: grabbing; }
 .pn-range input[type="range"]:focus-visible::-webkit-slider-thumb { outline: 3px solid rgba(31, 94, 72, 0.35); outline-offset: 2px; }
+
+/* ---- Nav page banners: one quiet background animation per page ---- */
+@keyframes pn-contour { from { transform: translateX(0); } to { transform: translateX(-16%); } }
+.pn-contour { animation: pn-contour 40s ease-in-out infinite alternate; }
+@keyframes pn-plot { 0% { stroke-dashoffset: var(--len, 700); opacity: 0; } 8% { opacity: 1; } 45%, 85% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+.pn-plot { animation: pn-plot 7s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+@keyframes pn-ping-ring { 0% { transform: scale(1); opacity: 0.9; } 100% { transform: scale(4); opacity: 0; } }
+.pn-ping { transform-box: fill-box; transform-origin: center; animation: pn-ping-ring 2.4s ease-out infinite; }
+.pn-dots { background-image: radial-gradient(rgba(31, 94, 72, 0.18) 1.2px, transparent 1.3px); background-size: 22px 22px; animation: pn-dots 30s linear infinite; }
+@keyframes pn-dots { from { background-position: 0 0; } to { background-position: 220px 110px; } }
+@keyframes pn-spin { to { transform: translate(-50%, -50%) rotate(360deg); } }
+.pn-spin-slow { animation: pn-spin 90s linear infinite; }
+.pn-ruled { background-image: linear-gradient(rgba(26, 24, 21, 0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(26, 24, 21, 0.06) 1px, transparent 1px); background-size: 56px 56px; mask-image: linear-gradient(to bottom, black, transparent 95%); }
+.pn-band { left: -35%; background: linear-gradient(90deg, transparent, rgba(216, 185, 122, 0.16), transparent); animation: pn-band 9s ease-in-out infinite; }
+@keyframes pn-band { 0% { left: -35%; } 60%, 100% { left: 110%; } }
+.pn-console-grid { background-image: linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px); background-size: 40px 40px; mask-image: radial-gradient(ellipse at 70% 40%, black, transparent 80%); }
+.pn-scan { background: linear-gradient(to bottom, transparent, rgba(216, 185, 122, 0.14), transparent); animation: pn-scan 6s linear infinite; }
+@keyframes pn-scan { from { transform: translateY(-100%); } to { transform: translateY(600%); } }
+@media (prefers-reduced-motion: reduce) {
+  .pn-contour, .pn-plot, .pn-ping, .pn-dots, .pn-spin-slow, .pn-band, .pn-scan { animation: none; }
+  .pn-plot { stroke-dashoffset: 0; }
+  .pn-scan, .pn-band { display: none; }
+}

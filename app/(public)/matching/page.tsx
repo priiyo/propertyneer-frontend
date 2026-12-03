@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Suspense, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Building2, CheckCircle2, Eye, EyeOff, Handshake, Landmark, Lock, Send, ShieldCheck, UserCheck, XCircle } from "lucide-react";
+import { Building2, CheckCircle2, Eye, EyeOff, Handshake, Landmark, Lock, Send, ShieldAlert, ShieldCheck, UserCheck, XCircle } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { Badge, Button, Card, CardHeader, Checkbox, Field, Notice, ReleaseTag, Select, StatusPill, inputCls } from "@/components/ui";
 import { DISTRICTS, DISTRICT_BN, LOCALITIES } from "@/lib/mock-data";
@@ -45,7 +45,6 @@ function MatchingInner() {
     <>
     <PageBanner
       art="matching"
-      eyebrow={<><Handshake className="h-4 w-4" /> FR-MAT-001…006 <ReleaseTag release="R1" /></>}
       title={b("Land & developer matching", "জমি ও ডেভেলপার ম্যাচিং")}
       aside={
       <div role="tablist" aria-label={b("View as", "হিসেবে দেখুন")} className="inline-flex rounded-xl border border-ink-200 bg-white p-1">
@@ -58,21 +57,14 @@ function MatchingInner() {
       </div>
       }
     >
-      {b(
-        "Landowners describe a plot privately. Developers set criteria and see anonymised matches with a transparent score. Exact location and owner identity unlock only when the landowner grants consent.",
-        "জমির মালিক গোপনে প্লটের বিবরণ দেন। ডেভেলপার মানদণ্ড ঠিক করে বেনামী ম্যাচ দেখেন। মালিক সম্মতি দিলেই সঠিক অবস্থান ও পরিচয় খোলে।"
-      )}
+      {b("Landowners share a plot privately. Developers see anonymised matches. Location and identity unlock only with the owner's consent.", "জমির মালিক গোপনে প্লট দেন, ডেভেলপার বেনামী ম্যাচ দেখেন। মালিকের সম্মতিতেই অবস্থান ও পরিচয় খোলে।")}
     </PageBanner>
     <div className="container-pn py-10">
 
-      <div className="mt-6">
-        <Notice tone="warn" title={b("Not a legal or title opinion", "আইনি বা মালিকানা মতামত নয়")}>
-          {b(
-            "Land use, size and road width are owner-supplied. Matching is a discovery tool only. Both parties must do their own legal due diligence (title, mutation, khatian, RAJUK/CDA rules) before any agreement. PropertyNeer does not hold deposits.",
-            "ভূমি ব্যবহার, আকার ও রাস্তার প্রস্থ মালিক-প্রদত্ত। চুক্তির আগে উভয় পক্ষকে নিজস্ব আইনি যাচাই করতে হবে। প্রপার্টিনিয়ার কোনো জমা রাখে না।"
-          )}
-        </Notice>
-      </div>
+      <p className="flex items-start gap-2 text-[13px] text-ink-500">
+        <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden />
+        {b("Owner-supplied details, not a legal or title opinion. Do your own due diligence; PropertyNeer holds no deposits.", "মালিক-প্রদত্ত তথ্য, আইনি বা মালিকানা মতামত নয়। নিজে যাচাই করুন; প্রপার্টিনিয়ার কোনো জমা রাখে না।")}
+      </p>
 
       {!ready ? (
         <p className="mt-8 text-sm text-ink-600" role="status">{b("Loading…", "লোড হচ্ছে…")}</p>
