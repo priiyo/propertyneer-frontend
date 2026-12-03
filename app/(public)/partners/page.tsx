@@ -11,6 +11,7 @@ import { bdt, cx, date, num } from "@/lib/format";
 import type { Provider } from "@/lib/types";
 
 import { PageBanner } from "@/components/PageBanner";
+import { photo } from "@/lib/photos";
 const CATS: { id: Provider["category"] | "all"; en: string; bn: string }[] = [
   { id: "all", en: "All services", bn: "সব সেবা" },
   { id: "lawyer", en: "Property lawyers", bn: "সম্পত্তি আইনজীবী" },
@@ -54,7 +55,7 @@ function PartnersInner() {
   };
 
   const Row = ({ p }: { p: Provider }) => (
-    <Card className={cx("flex flex-col p-5", p.sponsored && "border-gold-300")}>
+    <Card className={cx("pn-card flex flex-col p-5", p.sponsored && "border-gold-300")}>
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="font-semibold text-ink-900">{p.name}</p>
@@ -119,17 +120,25 @@ function PartnersInner() {
       {list.length === 0 && <p className="mt-6 text-sm text-ink-600">{b("No verified providers match these filters yet.", "এই ফিল্টারে কোনো যাচাইকৃত প্রদানকারী নেই।")}</p>}
       <p className="mt-3 text-xs text-ink-500">{b(`${hiddenPending} provider(s) are hidden until their credentials are verified.`, `${num(hiddenPending, lang)} জন প্রদানকারী সনদ যাচাই না হওয়া পর্যন্ত লুকানো।`)}</p>
 
-      <section className="mt-14 grid gap-4 md:grid-cols-3">
+      <section className="mt-14 grid gap-5 md:grid-cols-3">
         {[
-          { icon: Scale, en: "Verify before you pay", bn: "পরিশোধের আগে যাচাই", t: b("Get a lawyer to review the deed, mutation and tax receipts before any advance.", "অগ্রিমের আগে দলিল, নামজারি ও কর রসিদ আইনজীবী দিয়ে পর্যালোচনা করান।") },
-          { icon: Wrench, en: "Inspect the structure", bn: "কাঠামো পরিদর্শন", t: b("For older buildings, a structural inspection is a small cost compared with the risk.", "পুরোনো ভবনে কাঠামো পরিদর্শন জরুরি।") },
-          { icon: BadgeCheck, en: "Ask about credentials", bn: "সনদ সম্পর্কে জানুন", t: b("Every listed provider's licence reference and expiry is shown on the card.", "প্রতিটি কার্ডে লাইসেন্স রেফারেন্স ও মেয়াদ দেখানো আছে।") }
+          { img: "professionals" as const, icon: Scale, en: "Verify before you pay", bn: "পরিশোধের আগে যাচাই", t: b("Get a lawyer to review the deed, mutation and tax receipts before any advance.", "অগ্রিমের আগে দলিল, নামজারি ও কর রসিদ আইনজীবী দিয়ে পর্যালোচনা করান।") },
+          { img: "newProjects" as const, icon: Wrench, en: "Inspect the structure", bn: "কাঠামো পরিদর্শন", t: b("For older buildings, a structural inspection is a small cost compared with the risk.", "পুরোনো ভবনে কাঠামো পরিদর্শন জরুরি।") },
+          { img: "review" as const, icon: BadgeCheck, en: "Ask about credentials", bn: "সনদ সম্পর্কে জানুন", t: b("Every listed provider's licence reference and expiry is shown on the card.", "প্রতিটি কার্ডে লাইসেন্স রেফারেন্স ও মেয়াদ দেখানো আছে।") }
         ].map((x) => (
-          <Card key={x.en} className="p-5">
-            <x.icon className="h-6 w-6 text-brand-600" />
-            <p className="mt-3 font-semibold text-ink-900">{lang === "bn" ? x.bn : x.en}</p>
-            <p className="mt-1 text-sm text-ink-600">{x.t}</p>
-          </Card>
+          <article key={x.en} className="group overflow-hidden rounded-3xl border border-ink-100 bg-white shadow-card">
+            <div className="relative aspect-[16/9] overflow-hidden">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={photo(x.img, 800, 450)} alt="" loading="lazy" className="h-full w-full object-cover transition duration-700 ease-out group-hover:scale-105" />
+              <span className="absolute left-4 top-4 grid h-9 w-9 place-items-center rounded-full bg-white/90 text-brand-700 shadow-sm backdrop-blur">
+                <x.icon className="h-4 w-4" />
+              </span>
+            </div>
+            <div className="p-5">
+              <p className="font-semibold text-ink-900">{lang === "bn" ? x.bn : x.en}</p>
+              <p className="mt-1 text-sm leading-relaxed text-ink-600">{x.t}</p>
+            </div>
+          </article>
         ))}
       </section>
 

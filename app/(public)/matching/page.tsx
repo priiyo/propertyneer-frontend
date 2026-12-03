@@ -12,6 +12,7 @@ import { cx, date, num } from "@/lib/format";
 import type { AreaUnit, DevCriteria, LandBrief } from "@/lib/types";
 
 import { PageBanner } from "@/components/PageBanner";
+import { photo } from "@/lib/photos";
 type Arr = "jv" | "sale" | "lease";
 const ARR_LABEL: Record<Arr, { en: string; bn: string }> = { jv: { en: "Joint venture", bn: "যৌথ উন্নয়ন" }, sale: { en: "Outright sale", bn: "সরাসরি বিক্রয়" }, lease: { en: "Long lease", bn: "দীর্ঘমেয়াদি লিজ" } };
 
@@ -247,9 +248,14 @@ function LandownerView({ ownerId }: { ownerId: string }) {
             </Card>
           );
         })}
-        <Card className="p-5">
-          <p className="flex items-center gap-2 text-sm font-semibold text-ink-900"><ShieldCheck className="h-4 w-4 text-brand-600" /> {b("How your privacy is protected", "আপনার গোপনীয়তা যেভাবে সুরক্ষিত")}</p>
-          <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-ink-600">
+        <Card className="overflow-hidden">
+          <div className="relative h-40 overflow-hidden">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={photo("land", 900, 400)} alt="" loading="lazy" className="h-full w-full object-cover" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-black/0" />
+            <p className="absolute bottom-4 left-5 flex items-center gap-2 text-base font-semibold text-white"><ShieldCheck className="h-4 w-4 text-gold-200" /> {b("How your privacy is protected", "আপনার গোপনীয়তা যেভাবে সুরক্ষিত")}</p>
+          </div>
+          <ul className="list-disc space-y-1.5 p-5 pl-10 text-sm text-ink-600 marker:text-brand-600">
             <li>{b("Developers see area, size, road width and arrangement — never mouza, dag, name or phone.", "ডেভেলপার মৌজা, দাগ, নাম বা ফোন দেখেন না।")}</li>
             <li>{b("You choose who gets access, per developer. Every unlock is audited.", "কে দেখবে আপনি ঠিক করেন। প্রতিটি আনলক অডিট হয়।")}</li>
             <li>{b("You can withdraw the brief at any time from your profile.", "যেকোনো সময় প্রোফাইল থেকে প্রত্যাহার করা যায়।")}</li>

@@ -225,3 +225,7 @@ html[lang="bn"] .font-display {
 /* Split-feature photos settle in slowly when scrolled into view (scale only, no layout shift) */
 .pn-zoom-in { transition: transform 1.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .group\/split:hover .pn-zoom-in, .pn-zoom-in:hover { transform: scale(1.04); }
+/* Nav page banners: the photo settles in with a slow zoom-out */
+@keyframes pn-banner-zoom { from { transform: scale(1.12); } to { transform: scale(1.02); } }
+.pn-banner-zoom { animation: pn-banner-zoom 14s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@media (prefers-reduced-motion: reduce) { .pn-banner-zoom { animation: none; transform: scale(1.02); } }

@@ -118,9 +118,9 @@ export default function ScopePage() {
       {b("What this platform does, what it deliberately does not do, and when each capability is planned.", "প্ল্যাটফর্ম কী করে, কী ইচ্ছাকৃতভাবে করে না, এবং কখন কোন সক্ষমতা আসবে।")}
     </PageBanner>
     <div className="container-pn py-10">
-      <nav aria-label={b("On this page", "এই পৃষ্ঠায়")} className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
+      <nav aria-label={b("On this page", "এই পৃষ্ঠায়")} className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:sticky sm:top-[84px] sm:z-20 sm:mx-0 sm:w-fit sm:flex-wrap sm:overflow-visible sm:rounded-full sm:border sm:border-ink-100 sm:bg-white/85 sm:p-1.5 sm:shadow-sm sm:backdrop-blur-md">
         {nav.map((n) => (
-          <a key={n.id} href={`#${n.id}`} className="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full border border-ink-200 bg-white px-3 py-1.5 text-sm font-medium text-ink-700 hover:bg-ink-50">
+          <a key={n.id} href={`#${n.id}`} className="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full border border-ink-200 bg-white px-3 py-1.5 text-sm font-medium text-ink-700 transition hover:bg-ink-950 hover:text-white sm:border-transparent sm:bg-transparent">
             <n.icon className="h-3.5 w-3.5" /> {lang === "bn" ? n.bn : n.en}
           </a>
         ))}

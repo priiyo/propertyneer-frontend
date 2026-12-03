@@ -52,39 +52,40 @@ function PricingInner() {
           const current = sub?.planId === p.id && sub.status === "active";
           const popular = p.id === "plan-agency-pro";
           return (
-            <Card key={p.id} className={cx("flex flex-col p-6", popular && "border-brand-400 ring-2 ring-brand-100")}>
+            <Card key={p.id} className={cx("pn-card relative flex flex-col overflow-hidden p-6", popular && "!border-ink-950 !bg-ink-950 text-white !shadow-[0_30px_60px_-30px_rgba(15,23,42,0.7)] xl:-mt-3 xl:mb-3")}>
+              {popular && <span aria-hidden className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-gold-400/20 blur-3xl" />}
               <div className="flex items-center justify-between gap-2">
-                <h2 className="text-lg font-semibold text-ink-900">{lang === "bn" ? p.nameBn : p.name}</h2>
+                <h2 className={cx("text-lg font-semibold", popular ? "text-white" : "text-ink-900")}>{lang === "bn" ? p.nameBn : p.name}</h2>
                 <ReleaseTag release={p.release} />
               </div>
-              <p className="mt-1 text-sm text-ink-600">{p.audience}</p>
-              {popular && <Badge tone="blue" className="mt-2 w-fit">{b("Most popular", "সবচেয়ে জনপ্রিয়")}</Badge>}
+              <p className={cx("mt-1 text-sm", popular ? "text-white/70" : "text-ink-600")}>{p.audience}</p>
+              {popular && <span className="mt-3 inline-flex w-fit items-center rounded-full bg-gold-300 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-ink-950">{b("Most popular", "সবচেয়ে জনপ্রিয়")}</span>}
               <p className="mt-4">
-                <span className="text-3xl font-semibold text-ink-900">{bdt(p.priceBdt, lang)}</span>
-                <span className="text-sm text-ink-500"> / {p.term === "monthly" ? b("month", "মাস") : p.term === "yearly" ? b("year", "বছর") : b("quarter", "ত্রৈমাসিক")}</span>
+                <span className={cx("text-3xl font-bold tracking-tight", popular ? "text-white" : "text-ink-900")}>{bdt(p.priceBdt, lang)}</span>
+                <span className={cx("text-sm", popular ? "text-white/60" : "text-ink-500")}> / {p.term === "monthly" ? b("month", "মাস") : p.term === "yearly" ? b("year", "বছর") : b("quarter", "ত্রৈমাসিক")}</span>
               </p>
-              <p className="text-xs text-ink-500">
-                + {b("VAT 15%", "ভ্যাট ১৫%")} {bdt(vat, lang)} = <strong className="text-ink-700">{bdt(p.priceBdt + vat, lang)}</strong>
+              <p className={cx("text-xs", popular ? "text-white/60" : "text-ink-500")}>
+                + {b("VAT 15%", "ভ্যাট ১৫%")} {bdt(vat, lang)} = <strong className={popular ? "text-white" : "text-ink-700"}>{bdt(p.priceBdt + vat, lang)}</strong>
               </p>
-              <ul className="mt-5 flex-1 space-y-2 text-sm">
+              <ul className={cx("mt-5 flex-1 space-y-2.5 border-t pt-5 text-sm", popular ? "border-white/10" : "border-ink-100")}>
                 {rows.map((r) => {
                   const v = p[r.key];
                   return (
                     <li key={r.key} className="flex items-center justify-between gap-2">
-                      <span className="text-ink-600">{lang === "bn" ? r.bn : r.en}</span>
+                      <span className={popular ? "text-white/70" : "text-ink-600"}>{lang === "bn" ? r.bn : r.en}</span>
                       {typeof v === "boolean" ? (
-                        v ? <Check className="h-4 w-4 text-emerald-600" aria-label={b("Included", "অন্তর্ভুক্ত")} /> : <Minus className="h-4 w-4 text-ink-300" aria-label={b("Not included", "অন্তর্ভুক্ত নয়")} />
+                        v ? <Check className={cx("h-4 w-4", popular ? "text-gold-300" : "text-emerald-600")} aria-label={b("Included", "অন্তর্ভুক্ত")} /> : <Minus className={cx("h-4 w-4", popular ? "text-white/30" : "text-ink-300")} aria-label={b("Not included", "অন্তর্ভুক্ত নয়")} />
                       ) : (
-                        <span className="font-semibold text-ink-900">{num(v as number, lang)}</span>
+                        <span className={cx("font-semibold", popular ? "text-white" : "text-ink-900")}>{num(v as number, lang)}</span>
                       )}
                     </li>
                   );
                 })}
               </ul>
               {p.release !== "MVP" ? (
-                <span className="mt-6 rounded-xl border border-ink-200 px-4 py-2.5 text-center text-sm font-semibold text-ink-500">{b("Talk to sales (R1)", "বিক্রয় দলের সাথে কথা বলুন (R1)")}</span>
+                <span className="mt-6 rounded-full border border-ink-200 px-4 py-2.5 text-center text-sm font-semibold text-ink-500">{b("Talk to sales (R1)", "বিক্রয় দলের সাথে কথা বলুন (R1)")}</span>
               ) : (
-                <Link href={`/checkout?org=${orgId}&plan=${p.id}`} className={cx("mt-6 rounded-xl px-4 py-2.5 text-center text-sm font-semibold", popular ? "bg-brand-600 text-white hover:bg-brand-700" : "bg-ink-900 text-white hover:bg-ink-800")}>
+                <Link href={`/checkout?org=${orgId}&plan=${p.id}`} className={cx("mt-6 rounded-full px-4 py-2.5 text-center text-sm font-semibold transition", popular ? "bg-gold-300 text-ink-950 hover:bg-gold-200" : "bg-ink-900 text-white hover:bg-brand-700")}>
                   {current ? b("Renew", "নবায়ন") : b("Choose plan", "প্ল্যান বাছুন")}
                 </Link>
               )}

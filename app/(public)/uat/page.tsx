@@ -232,7 +232,7 @@ export default function UatPage() {
           const p = personaById(u.persona);
           return (
             <li key={u.id} id={u.id} className="scroll-mt-24">
-              <Card className={cx("flex h-full flex-col p-5", r === "pass" && "border-emerald-300", r === "fail" && "border-red-300")}>
+              <Card className={cx("pn-card flex h-full flex-col p-5", r === "pass" && "border-emerald-300", r === "fail" && "border-red-300")}>
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <p className="font-mono text-xs font-semibold text-brand-700">{u.id}</p>
