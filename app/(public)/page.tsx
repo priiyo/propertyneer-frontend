@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo } from "react";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Building2, Check, Globe2, Handshake, Scale } from "lucide-react";
 import { HomeHero, PhotoTiles } from "@/components/home/HomeHero";
 import { KpiRow } from "@/components/home/KpiRow";
 import { AreaExplorer } from "@/components/home/AreaExplorer";
@@ -13,7 +13,6 @@ import { SceneBackdrop, type Tone } from "@/components/home/SceneBackdrop";
 import { MotionProvider, MotionToggle, Reveal, SectionDots, SectionHead, useActiveSection } from "@/components/home/motion";
 import { useStore, isPublic } from "@/lib/store";
 import { UnitConverter, displayCoords } from "@/components/marketplace";
-import { cx } from "@/lib/format";
 import { photo, type PhotoKey } from "@/lib/photos";
 
 /** Section id → background tone for the slow background shift. */
@@ -76,11 +75,51 @@ export default function HomePage() {
             <SectionHead eyebrow={b("Services", "সেবা")} title={b("Built for every side of the deal", "লেনদেনের প্রতিটি পক্ষের জন্য")} />
           </Reveal>
         </div>
-        <div className="mt-8 border-y border-ink-100 bg-white">
-          <SplitFeature img="business" title={t("home.business")} body={b("Lead pipeline, team seats, featured placements and BDT invoices with VAT.", "লিড পাইপলাইন, টিম সিট, ফিচার্ড প্লেসমেন্ট ও ভ্যাটসহ ইনভয়েস।")} href="/pricing" cta={b("View plans", "প্ল্যান দেখুন")} />
-          <SplitFeature flip img="landowner" title={b("Landowner? Find a joint-development partner", "জমির মালিক? যৌথ উন্নয়ন অংশীদার খুঁজুন")} body={b("Structured land brief, developer match scores and consent before any confidential detail is shared.", "কাঠামোবদ্ধ জমির বিবরণ, ডেভেলপার ম্যাচ স্কোর ও গোপন তথ্যের আগে সম্মতি।")} href="/matching" cta={b("Start a brief", "ব্রিফ শুরু করুন")} />
-          <SplitFeature img="nrb" title={t("home.nrb")} body={b("Book virtual visits in your time zone, track a remote case checklist and engage local lawyers.", "নিজের টাইম জোনে ভার্চুয়াল ভিজিট, রিমোট কেস চেকলিস্ট ও স্থানীয় আইনজীবী।")} href="/workspace/nrb" cta={b("Open NRB portal", "এনআরবি পোর্টাল")} />
-          <SplitFeature flip img="professionals" title={b("Independent professionals, clearly credentialed", "স্বাধীন পেশাদার, স্পষ্ট সনদসহ")} body={b("Lawyers, surveyors, architects, engineers and valuers. Credentials show Pending until a reviewer verifies them; engagements are directly between you and the provider.", "আইনজীবী, সার্ভেয়ার, স্থপতি, প্রকৌশলী ও মূল্যায়নকারী। পর্যালোচক যাচাই না করা পর্যন্ত সনদ 'অপেক্ষমাণ' দেখায়; চুক্তি সরাসরি আপনার ও প্রদানকারীর মধ্যে।")} href="/partners" cta={t("nav.partners")} />
+        <div className="container-pn mt-8 grid gap-5 lg:grid-cols-12">
+          <ServiceCard
+            className="lg:col-span-7"
+            img="business"
+            icon={<Building2 className="h-3.5 w-3.5" />}
+            who={b("Agencies & developers", "এজেন্সি ও ডেভেলপার")}
+            title={t("home.business")}
+            points={[b("Lead pipeline", "লিড পাইপলাইন"), b("Team seats", "টিম সিট"), b("Featured placements", "ফিচার্ড প্লেসমেন্ট"), b("BDT invoices with VAT", "ভ্যাটসহ টাকায় ইনভয়েস")]}
+            href="/pricing"
+            cta={b("View plans", "প্ল্যান দেখুন")}
+            delay={0}
+          />
+          <ServiceCard
+            className="lg:col-span-5"
+            img="landowner"
+            icon={<Handshake className="h-3.5 w-3.5" />}
+            who={b("Landowners", "জমির মালিক")}
+            title={b("Find a joint-development partner", "যৌথ উন্নয়ন অংশীদার খুঁজুন")}
+            points={[b("Structured land brief", "কাঠামোবদ্ধ জমির বিবরণ"), b("Developer match scores", "ডেভেলপার ম্যাচ স্কোর"), b("Consent before details are shared", "তথ্য শেয়ারের আগে সম্মতি")]}
+            href="/matching"
+            cta={b("Start a brief", "ব্রিফ শুরু করুন")}
+            delay={100}
+          />
+          <ServiceCard
+            className="lg:col-span-5"
+            img="nrb"
+            icon={<Globe2 className="h-3.5 w-3.5" />}
+            who={b("NRB buyers", "প্রবাসী ক্রেতা")}
+            title={t("home.nrb")}
+            points={[b("Virtual visits in your time zone", "নিজের টাইম জোনে ভার্চুয়াল ভিজিট"), b("Remote case checklist", "রিমোট কেস চেকলিস্ট"), b("Local lawyers", "স্থানীয় আইনজীবী")]}
+            href="/workspace/nrb"
+            cta={b("Open NRB portal", "এনআরবি পোর্টাল")}
+            delay={0}
+          />
+          <ServiceCard
+            className="lg:col-span-7"
+            img="professionals"
+            icon={<Scale className="h-3.5 w-3.5" />}
+            who={b("Independent professionals", "স্বাধীন পেশাদার")}
+            title={b("Lawyers, surveyors, architects, engineers and valuers", "আইনজীবী, সার্ভেয়ার, স্থপতি, প্রকৌশলী ও মূল্যায়নকারী")}
+            points={[b("Credentials show Pending until verified", "যাচাই না হওয়া পর্যন্ত সনদ 'অপেক্ষমাণ'"), b("You engage the provider directly", "সরাসরি প্রদানকারীর সাথে চুক্তি")]}
+            href="/partners"
+            cta={t("nav.partners")}
+            delay={100}
+          />
         </div>
       </section>
 
@@ -120,20 +159,34 @@ function HomeScenes({ sections }: { sections: { id: string; label: string }[] })
   );
 }
 
-function SplitFeature({ img, title, body, href, cta, flip = false }: { img: PhotoKey; title: string; body: string; href: string; cta: string; flip?: boolean }) {
+function ServiceCard({ img, icon, who, title, points, href, cta, className, delay = 0 }: { img: PhotoKey; icon: React.ReactNode; who: string; title: string; points: string[]; href: string; cta: string; className?: string; delay?: number }) {
   return (
-    <div className="grid border-b border-ink-100 last:border-b-0 md:grid-cols-2">
-      <div className={cx("relative aspect-[16/10] overflow-hidden md:aspect-auto md:min-h-[340px]", flip && "md:order-2")}>
+    <Reveal y={24} delay={delay} className={className}>
+      <Link href={href} className="group relative flex h-full min-h-[440px] flex-col justify-end overflow-hidden rounded-3xl bg-ink-900 p-3 shadow-[0_30px_60px_-35px_rgba(15,23,42,0.55)] ring-1 ring-black/5 sm:min-h-[480px] sm:p-4">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={photo(img, 1200, 800)} alt="" loading="lazy" className="pn-zoom-in absolute inset-0 h-full w-full object-cover" />
-      </div>
-      <Reveal y={18} className="flex flex-col justify-center px-6 py-10 sm:px-10 lg:px-16">
-        <h3 className="max-w-md text-2xl font-bold leading-snug text-ink-950 sm:text-[28px]">{title}</h3>
-        <p className="mt-3 max-w-md text-[15px] leading-relaxed text-ink-600">{body}</p>
-        <Link href={href} className="group mt-6 inline-flex w-fit items-center gap-2 rounded-full bg-ink-950 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-700">
-          {cta} <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
-        </Link>
-      </Reveal>
-    </div>
+        <img src={photo(img, 1400, 1000)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-[1200ms] ease-out group-hover:scale-[1.05]" />
+        <span className="absolute inset-0 bg-gradient-to-t from-black/45 via-black/5 to-black/20" aria-hidden />
+        <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-800 shadow-sm backdrop-blur sm:left-5 sm:top-5">
+          <span className="text-brand-700">{icon}</span>
+          {who}
+        </span>
+        <span className="relative block rounded-2xl bg-white/95 p-5 shadow-[0_20px_40px_-24px_rgba(0,0,0,0.5)] backdrop-blur transition duration-500 ease-out group-hover:-translate-y-1.5 sm:p-6">
+          <span className="block text-xl font-bold leading-snug text-ink-950 sm:text-[22px]">{title}</span>
+          <span className="mt-3 flex flex-wrap gap-1.5">
+            {points.map((x) => (
+              <span key={x} className="inline-flex items-center gap-1 rounded-full bg-canvas px-2.5 py-1 text-xs text-ink-700">
+                <Check className="h-3 w-3 text-brand-600" aria-hidden /> {x}
+              </span>
+            ))}
+          </span>
+          <span className="mt-4 flex items-center justify-between border-t border-ink-100 pt-4 text-sm font-semibold text-ink-950">
+            {cta}
+            <span className="grid h-9 w-9 place-items-center rounded-full bg-ink-950 text-white transition duration-300 group-hover:bg-brand-700 group-hover:translate-x-0.5">
+              <ArrowRight className="h-4 w-4" />
+            </span>
+          </span>
+        </span>
+      </Link>
+    </Reveal>
   );
 }
