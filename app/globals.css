@@ -262,3 +262,8 @@ html[lang="bn"] .font-display {
   .pn-plot { stroke-dashoffset: 0; }
   .pn-scan, .pn-band { display: none; }
 }
+
+/* Image placeholder while a photo loads */
+@keyframes pn-shimmer { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+.pn-shimmer { background: linear-gradient(100deg, #ece7de 30%, #f6f2eb 50%, #ece7de 70%); background-size: 200% 100%; animation: pn-shimmer 1.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .pn-shimmer { animation: none; } }

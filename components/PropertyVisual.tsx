@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
 import type { AssetCategory } from "@/lib/types";
 import { cx } from "@/lib/format";
 import { LISTING_PHOTOS, photoById } from "@/lib/photos";
@@ -53,12 +56,27 @@ export function scenesFor(category: AssetCategory): Scene[] {
 
 export const isPhoto = (src: string) => src.startsWith("data:image") || src.startsWith("blob:") || src.startsWith("https://");
 
+/** Photo that shows a soft shimmer until it has loaded, then fades in. */
+function FadeImg({ src, alt, lazy }: { src: string; alt: string; lazy?: boolean }) {
+  const [loaded, setLoaded] = useState(false);
+  const ref = useRef<HTMLImageElement>(null);
+  useEffect(() => {
+    if (ref.current?.complete && ref.current.naturalWidth > 0) setLoaded(true);
+  }, [src]);
+  return (
+    <>
+      {!loaded && <span aria-hidden className="pn-shimmer absolute inset-0" />}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img ref={ref} src={src} alt={alt} loading={lazy ? "lazy" : undefined} onLoad={() => setLoaded(true)} className={cx("h-full w-full object-cover transition-opacity duration-500", loaded ? "opacity-100" : "opacity-0")} />
+    </>
+  );
+}
+
 export function PropertyVisual({ category, seed, className, label, scene = "exterior" }: { category: AssetCategory; seed: string; className?: string; label?: string; scene?: Scene }) {
   if (isPhoto(seed)) {
     return (
       <div className={cx("relative overflow-hidden bg-ink-100", className)}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={seed} alt={label ?? `${category} property photo`} className="h-full w-full object-cover" />
+        <FadeImg src={seed} alt={label ?? `${category} property photo`} />
       </div>
     );
   }
@@ -67,8 +85,7 @@ export function PropertyVisual({ category, seed, className, label, scene = "exte
     const src = photoById(pool[hash(seed) % pool.length]);
     return (
       <div className={cx("relative overflow-hidden bg-ink-100", className)}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={src} alt={label ?? `${category} property photo`} loading="lazy" className="h-full w-full object-cover" />
+        <FadeImg src={src} alt={label ?? `${category} property photo`} lazy />
       </div>
     );
   }

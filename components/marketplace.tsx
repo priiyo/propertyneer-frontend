@@ -76,7 +76,7 @@ export function TrustBadges({ l, compact = false }: { l: Listing; compact?: bool
       {l.checks.length > 0 && !compact && (
         <span title={l.checks.map((c) => `• ${lang === "bn" ? c.scopeBn : c.scope} (${date(c.date, lang)})`).join("\n")}>
           <Badge tone={prof ? "violet" : "blue"} icon={<ShieldCheck className="h-3 w-3" />}>
-            {num(l.checks.length, lang)} {t("badge.checks")}
+            {num(l.checks.length, lang)} {l.checks.length === 1 && lang !== "bn" ? "check" : t("badge.checks")}
             {prof ? ` · ${t("badge.professional")}` : ""}
             {` · ${date(l.checks.reduce((m, c) => (c.date > m ? c.date : m), l.checks[0].date), lang)}`}
           </Badge>
@@ -282,11 +282,11 @@ export function ListingCard({ l, onOpenChecks, highlight }: { l: Listing; onOpen
               )}
               {l.checks.length > 0 &&
                 (onOpenChecks ? (
-                  <button type="button" onClick={() => onOpenChecks(l)} aria-label={`${num(l.checks.length, lang)} ${t("badge.checks")}`} title={`${num(l.checks.length, lang)} ${t("badge.checks")}`} className="inline-flex h-7 items-center gap-0.5 rounded-full bg-brand-50 px-2 text-[11px] font-bold text-brand-700 ring-2 ring-[#fbfaf7] transition hover:bg-brand-100">
+                  <button type="button" onClick={() => onOpenChecks(l)} aria-label={`${num(l.checks.length, lang)} ${l.checks.length === 1 && lang !== "bn" ? "check" : t("badge.checks")}`} title={`${num(l.checks.length, lang)} ${l.checks.length === 1 && lang !== "bn" ? "check" : t("badge.checks")}`} className="inline-flex h-7 items-center gap-0.5 rounded-full bg-brand-50 px-2 text-[11px] font-bold text-brand-700 ring-2 ring-[#fbfaf7] transition hover:bg-brand-100">
                     <ShieldCheck className="h-3.5 w-3.5" />{num(l.checks.length, lang)}
                   </button>
                 ) : (
-                  <span role="img" aria-label={`${num(l.checks.length, lang)} ${t("badge.checks")}`} title={l.checks.map((c) => `• ${lang === "bn" ? c.scopeBn : c.scope} (${date(c.date, lang)})`).join("\n")} className="inline-flex h-7 items-center gap-0.5 rounded-full bg-brand-50 px-2 text-[11px] font-bold text-brand-700 ring-2 ring-[#fbfaf7]">
+                  <span role="img" aria-label={`${num(l.checks.length, lang)} ${l.checks.length === 1 && lang !== "bn" ? "check" : t("badge.checks")}`} title={l.checks.map((c) => `• ${lang === "bn" ? c.scopeBn : c.scope} (${date(c.date, lang)})`).join("\n")} className="inline-flex h-7 items-center gap-0.5 rounded-full bg-brand-50 px-2 text-[11px] font-bold text-brand-700 ring-2 ring-[#fbfaf7]">
                     <ShieldCheck className="h-3.5 w-3.5" />{num(l.checks.length, lang)}
                   </span>
                 ))}

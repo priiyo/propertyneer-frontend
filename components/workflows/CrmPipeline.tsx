@@ -51,7 +51,7 @@ export function CrmPipeline({ orgId }: { orgId: string }) {
         }
       />
       {view === "kanban" ? (
-        <div className="relative overflow-x-auto p-4 scrollbar-thin">
+        <div className="relative snap-x snap-mandatory scroll-px-4 overflow-x-auto p-4 scrollbar-thin sm:snap-none">
           <div className="flex min-w-max gap-3">
             {STAGES.map((s) => {
               const col = leads.filter((l) => l.stage === s);
@@ -63,7 +63,7 @@ export function CrmPipeline({ orgId }: { orgId: string }) {
                     if (drag) api.moveLead(drag, s);
                     setDrag(null);
                   }}
-                  className={cx("w-64 shrink-0 rounded-[20px] border border-ink-100 bg-canvas/70 p-2.5", drag && "ring-2 ring-dashed ring-gold-300")}
+                  className={cx("w-[78vw] shrink-0 snap-start rounded-[20px] border sm:w-64 border-ink-100 bg-canvas/70 p-2.5", drag && "ring-2 ring-dashed ring-gold-300")}
                   aria-label={t(`stage.${s}` as DictKey)}
                 >
                   <div className="mb-2 flex items-center justify-between px-1">

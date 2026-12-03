@@ -232,8 +232,33 @@ export function Drawer({ open, onClose, title, children, subtitle, width = "max-
 /* ------------------------------ Tabs ------------------------------ */
 
 export function Tabs<T extends string>({ tabs, value, onChange, className }: { tabs: { id: T; label: React.ReactNode; count?: number }[]; value: T; onChange: (v: T) => void; className?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [fade, setFade] = useState({ l: false, r: false });
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const sync = () => setFade({ l: el.scrollLeft > 4, r: el.scrollLeft + el.clientWidth < el.scrollWidth - 4 });
+    sync();
+    el.addEventListener("scroll", sync, { passive: true });
+    window.addEventListener("resize", sync);
+    return () => {
+      el.removeEventListener("scroll", sync);
+      window.removeEventListener("resize", sync);
+    };
+  }, [tabs.length]);
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    const el = ref.current;
+    const tab = el?.querySelector<HTMLElement>('[aria-selected="true"]');
+    if (el && tab) el.scrollTo({ left: tab.offsetLeft - el.clientWidth / 2 + tab.offsetWidth / 2, behavior: "smooth" });
+  }, [value]);
+  const mask = fade.l && fade.r ? "linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 32px), transparent)" : fade.r ? "linear-gradient(to right, #000 calc(100% - 40px), transparent)" : fade.l ? "linear-gradient(to right, transparent, #000 40px)" : undefined;
   return (
-    <div role="tablist" className={cx("flex gap-1 overflow-x-auto rounded-full border border-ink-100 bg-white p-1 shadow-sm", className)}>
+    <div ref={ref} role="tablist" style={mask ? { maskImage: mask, WebkitMaskImage: mask } : undefined} className={cx("flex gap-1 overflow-x-auto rounded-full border border-ink-100 bg-white p-1 shadow-sm [scrollbar-width:none] [&::-webkit-scrollbar]:hidden", className)}>
       {tabs.map((tb) => (
         <button
           key={tb.id}
