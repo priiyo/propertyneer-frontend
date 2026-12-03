@@ -390,7 +390,7 @@ export function PhotoTiles() {
             <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" aria-hidden />
           </Link>
         </div>
-        <ul className="grid grid-cols-1 gap-1 min-[420px]:grid-cols-2 lg:grid-cols-4">
+        <ul className="grid grid-cols-2 gap-1 lg:grid-cols-4">
           {TILES.map((x, i) => (
             <motion.li
               key={x.key}
@@ -399,16 +399,16 @@ export function PhotoTiles() {
               viewport={{ once: true, amount: 0.4 }}
               transition={{ type: "spring", stiffness: 300, damping: 22, delay: 0.15 + i * 0.05 }}
             >
-              <Link href={x.href} className="group flex items-center gap-3 rounded-xl p-2 transition duration-300 hover:bg-canvas focus-visible:bg-canvas">
-                <span className="relative h-14 w-16 shrink-0 overflow-hidden rounded-lg bg-ink-100 ring-1 ring-black/5 sm:h-16 sm:w-20">
+              <Link href={x.href} className="group flex items-center gap-2.5 rounded-xl p-1.5 transition sm:gap-3 sm:p-2 duration-300 hover:bg-canvas focus-visible:bg-canvas">
+                <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-lg bg-ink-100 ring-1 ring-black/5 sm:h-16 sm:w-20">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={photo(x.key, 240, 200)} alt="" loading="lazy" className="h-full w-full object-cover transition duration-500 ease-out group-hover:scale-110" />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-semibold text-ink-900">{b(x.en, x.bn)}</span>
-                  <span className="mt-0.5 block text-xs text-ink-500 tabular-nums">{b(`${counts[i]} listings`, `${num(counts[i], lang)}টি লিস্টিং`)}</span>
+                  <span className="line-clamp-2 block text-[13px] font-semibold leading-tight text-ink-900 sm:truncate sm:text-sm sm:leading-normal">{b(x.en, x.bn)}</span>
+                  <span className="mt-0.5 block text-[11px] text-ink-500 tabular-nums sm:text-xs">{b(`${counts[i]} listings`, `${num(counts[i], lang)}টি লিস্টিং`)}</span>
                 </span>
-                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-ink-400 transition duration-300 group-hover:translate-x-0.5 group-hover:bg-ink-950 group-hover:text-white" aria-hidden>
+                <span className="hidden h-7 w-7 shrink-0 place-items-center rounded-full text-ink-400 sm:grid transition duration-300 group-hover:translate-x-0.5 group-hover:bg-ink-950 group-hover:text-white" aria-hidden>
                   <ArrowRight className="h-3.5 w-3.5" />
                 </span>
               </Link>

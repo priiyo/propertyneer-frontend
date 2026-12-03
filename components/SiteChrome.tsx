@@ -148,8 +148,8 @@ export function SiteFooter() {
         </div>
 
         {/* Link columns */}
-        <div className="grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-12">
-          <div className="sm:col-span-2 lg:col-span-4">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 py-12 sm:gap-10 lg:grid-cols-12">
+          <div className="col-span-2 lg:col-span-4">
             <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-gold-300">{b("About", "সম্পর্কে")}</p>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-ink-400">{t("footer.disclaimer")}</p>
             <p className="mt-5 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[11px] text-ink-300">
@@ -159,7 +159,7 @@ export function SiteFooter() {
           </div>
           <FooterCol className="lg:col-span-2 lg:col-start-6" title={b("Discover", "খুঁজুন")} links={[["/search?category=residential", t("cat.residential")], ["/search?category=commercial", t("cat.commercial")], ["/search?category=land", t("cat.land")], ["/search?category=industrial", t("cat.industrial")], ["/search?category=project", t("cat.project")]]} />
           <FooterCol className="lg:col-span-2" title={b("Services", "সেবা")} links={[["/partners", t("nav.partners")], ["/matching", t("nav.matching")], ["/pricing", t("nav.pricing")], ["/workspace/nrb", b("NRB portal", "এনআরবি পোর্টাল")], ["/workspace/new-listing", t("ws.newListing")]]} />
-          <FooterCol className="lg:col-span-3" title={b("Trust & governance", "আস্থা ও নীতি")} links={[["/scope#verification", b("Verification label policy", "যাচাই লেবেল নীতি")], ["/scope#sponsored", b("Sponsored ranking policy", "স্পনসরড র‌্যাঙ্কিং নীতি")], ["/scope#releases", b("MVP vs R1/R2 scope", "এমভিপি বনাম আর১/আর২")], ["/scope#units", b("Land unit conversions", "জমির একক রূপান্তর")], ["/uat", t("nav.uat")]]} />
+          <FooterCol className="col-span-2 sm:col-span-1 lg:col-span-3" title={b("Trust & governance", "আস্থা ও নীতি")} links={[["/scope#verification", b("Verification label policy", "যাচাই লেবেল নীতি")], ["/scope#sponsored", b("Sponsored ranking policy", "স্পনসরড র‌্যাঙ্কিং নীতি")], ["/scope#releases", b("MVP vs R1/R2 scope", "এমভিপি বনাম আর১/আর২")], ["/scope#units", b("Land unit conversions", "জমির একক রূপান্তর")], ["/uat", t("nav.uat")]]} />
         </div>
       </div>
 

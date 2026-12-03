@@ -162,7 +162,7 @@ function HomeScenes({ sections }: { sections: { id: string; label: string }[] })
 function ServiceCard({ img, icon, who, title, points, href, cta, className, delay = 0 }: { img: PhotoKey; icon: React.ReactNode; who: string; title: string; points: string[]; href: string; cta: string; className?: string; delay?: number }) {
   return (
     <Reveal y={24} delay={delay} className={className}>
-      <Link href={href} className="group relative flex h-full min-h-[440px] flex-col justify-end overflow-hidden rounded-3xl bg-ink-900 p-3 shadow-[0_30px_60px_-35px_rgba(15,23,42,0.55)] ring-1 ring-black/5 sm:min-h-[480px] sm:p-4">
+      <Link href={href} className="group relative flex h-full min-h-[400px] flex-col justify-end overflow-hidden rounded-3xl bg-ink-900 p-3 shadow-[0_30px_60px_-35px_rgba(15,23,42,0.55)] ring-1 ring-black/5 sm:min-h-[480px] sm:p-4">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={photo(img, 1400, 1000)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-[1200ms] ease-out group-hover:scale-[1.05]" />
         <span className="absolute inset-0 bg-gradient-to-t from-black/45 via-black/5 to-black/20" aria-hidden />
