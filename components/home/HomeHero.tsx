@@ -4,11 +4,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, Search } from "lucide-react";
-import { useStore } from "@/lib/store";
-import { cx, num } from "@/lib/format";
+import { ArrowRight, BadgeCheck, ChevronDown, Search } from "lucide-react";
+import { useStore, isPublic } from "@/lib/store";
+import { bdtShort, cx, num } from "@/lib/format";
 import { applyFilters, EMPTY_FILTERS, type Filters } from "@/lib/search";
-import { photo, type PhotoKey } from "@/lib/photos";
+import { photo, photoById, type PhotoKey } from "@/lib/photos";
 
 type Tab = "buy" | "rent" | "land";
 
@@ -114,6 +114,9 @@ function useTypedPlaceholder(words: string[], running: boolean) {
   return text;
 }
 
+/** Hero background photos (Unsplash licence), cross-fading slowly. */
+const HERO_SLIDES = ["photo-1748063578185-3d68121b11ff", "photo-1580587771525-78b9dba3b914", "photo-1613490493576-7fde63acd811", "photo-1766603636700-e9d80473f40f"];
+
 /** Photo hero: a real house photo, headline, Buy / Rent / Land tabs and one compact search bar. */
 export function HomeHero() {
   const { b, t, lang } = useStore();
@@ -125,6 +128,19 @@ export function HomeHero() {
   const reduceMotion = useReducedMotion();
   const words = useMemo(() => TYPED_AREAS.map((x) => (lang === "bn" ? x.bn : x.en)), [lang]);
   const typed = useTypedPlaceholder(words, !reduceMotion && !focused && !area);
+  const { state } = useStore();
+  const [slide, setSlide] = useState(0);
+  useEffect(() => {
+    if (reduceMotion) return;
+    const id = setInterval(() => setSlide((x) => (x + 1) % HERO_SLIDES.length), 7000);
+    return () => clearInterval(id);
+  }, [reduceMotion]);
+  // A real published listing with its own checks, for the floating card (no invented data)
+  const spotlight = useMemo(() => {
+    const live = state.listings.filter((l) => isPublic(l) && l.checks.length > 0 && l.category !== "land");
+    return [...live].sort((a, c) => c.checks.length - a.checks.length || Number(c.area.includes("Gulshan")) - Number(a.area.includes("Gulshan")))[0];
+  }, [state.listings]);
+  const words1 = t("hero.title").split(" ");
   const [type, setType] = useState("");
   const [budget, setBudget] = useState("");
 
@@ -162,14 +178,37 @@ export function HomeHero() {
   return (
     <section id="hero" className="relative isolate overflow-hidden text-white">
       <div className="absolute inset-0 -z-10" aria-hidden>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={photo("hero", 2200)} alt="" className="pn-kenburns h-full w-full object-cover" fetchPriority="high" />
+        {HERO_SLIDES.map((id, i) => (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            key={id}
+            src={photoById(id, 2200)}
+            alt=""
+            fetchPriority={i === 0 ? "high" : "low"}
+            loading={i === 0 ? "eager" : "lazy"}
+            className={cx("absolute inset-0 h-full w-full object-cover transition-opacity duration-[1800ms] ease-out", i === slide ? "pn-kenburns opacity-100" : i === (slide + HERO_SLIDES.length - 1) % HERO_SLIDES.length ? "pn-kenburns opacity-0" : "opacity-0")}
+          />
+        ))}
         <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/25 to-black/10" />
         <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-white via-white/70 to-transparent" />
       </div>
       <div className="container-pn flex min-h-[520px] flex-col items-center pb-28 pt-14 sm:pb-36 text-center sm:min-h-[640px] sm:pt-24 lg:h-[78svh] lg:max-h-[820px]">
         <h1 data-hero-row={1} className="max-w-3xl text-[34px] font-bold leading-[1.1] tracking-tight [text-shadow:0_2px_24px_rgba(0,0,0,0.35)] sm:text-5xl lg:text-[56px]">
-          {t("hero.title")}
+          <span className="sr-only">{t("hero.title")}</span>
+          <span aria-hidden>
+            {words1.map((w, i) => (
+              <motion.span
+                key={`${w}-${i}`}
+                className="inline-block"
+                initial={reduceMotion ? false : { opacity: 0, y: 18, filter: "blur(8px)" }}
+                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1], delay: 0.15 + i * 0.08 }}
+              >
+                {w}
+                {i < words1.length - 1 ? "\u00a0" : ""}
+              </motion.span>
+            ))}
+          </span>
         </h1>
         <p data-hero-row={2} className="mt-3 max-w-xl text-sm text-white/90 [text-shadow:0_1px_12px_rgba(0,0,0,0.4)] sm:text-base">
           {b("Homes, offices, land and industrial space across Bangladesh, with scope-labelled checks.", "বাংলাদেশজুড়ে বাড়ি, অফিস, জমি ও শিল্প স্থাপনা, পরিধি-চিহ্নিত যাচাইসহ।")}
@@ -186,7 +225,7 @@ export function HomeHero() {
                 className={cx("relative pb-2 text-[15px] font-semibold transition [text-shadow:0_1px_10px_rgba(0,0,0,0.4)]", tab === x.id ? "text-white" : "text-white/75 hover:text-white")}
               >
                 {b(x.en, x.bn)}
-                {tab === x.id && <motion.span layoutId="hero-tab" className="absolute inset-x-0 bottom-0 h-[3px] rounded-full bg-white" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
+                {tab === x.id && <motion.span layoutId="hero-tab" className="absolute inset-x-0 bottom-0 h-[3px] rounded-full bg-gold-300" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
               </button>
             ))}
           </div>
@@ -200,7 +239,7 @@ export function HomeHero() {
             }}
             className="mt-2 text-left text-ink-900"
           >
-            <div className="flex items-center rounded-full bg-white p-1.5 pl-5 shadow-[0_18px_50px_-18px_rgba(0,0,0,0.55)] ring-2 ring-transparent transition focus-within:ring-brand-500">
+            <div key={tab} className="pn-glow flex items-center rounded-full bg-white p-1.5 pl-5 shadow-[0_18px_50px_-18px_rgba(0,0,0,0.55)] ring-2 ring-transparent transition focus-within:ring-brand-500">
               <label className="flex min-w-0 flex-1 items-center gap-2.5">
                 <span className="sr-only">{b("Area", "এলাকা")}</span>
                 <input
@@ -243,7 +282,8 @@ export function HomeHero() {
                   ))}
                 </select>
               </label>
-              <button type="submit" aria-label={t("hero.cta")} className="ml-1 inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-brand-600 px-4 text-sm font-semibold text-white transition hover:bg-brand-700 active:scale-95 sm:px-5">
+              <button type="submit" aria-label={t("hero.cta")} className="relative ml-1 inline-flex h-11 shrink-0 items-center justify-center gap-2 overflow-hidden rounded-full bg-brand-600 px-4 text-sm font-semibold text-white transition hover:bg-brand-700 active:scale-95 sm:px-5">
+                <span className="pn-sweep pointer-events-none absolute inset-y-0 -left-1/2 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/45 to-transparent" aria-hidden />
                 <span className="hidden sm:inline">{t("hero.cta")}</span> <Search className="h-4 w-4" />
               </button>
             </div>
@@ -283,6 +323,32 @@ export function HomeHero() {
           </div>
         </div>
       </div>
+      {spotlight && (
+        <Link
+          href={`/listings/${spotlight.id}`}
+          className="pn-float absolute left-[5%] top-[60%] hidden items-center gap-3 rounded-2xl border border-white/25 bg-white/15 py-2.5 pl-2.5 pr-4 text-left text-white shadow-[0_20px_50px_-20px_rgba(0,0,0,0.6)] backdrop-blur-md transition hover:bg-white/25 xl:flex"
+        >
+          <span className="grid h-9 w-9 place-items-center rounded-xl bg-white text-brand-700">
+            <BadgeCheck className="h-5 w-5" />
+          </span>
+          <span className="leading-tight">
+            <span className="block text-[11px] font-medium uppercase tracking-[0.14em] text-gold-200">{b(`${spotlight.checks.length} scope-labelled checks`, `${num(spotlight.checks.length, lang)}টি পরিধি-চিহ্নিত যাচাই`)}</span>
+            <span className="mt-0.5 block text-sm font-semibold">
+              {b(spotlight.area, spotlight.areaBn)} · {bdtShort(spotlight.priceBdt, lang)}
+            </span>
+          </span>
+        </Link>
+      )}
+      <a
+        href="#categories"
+        aria-label={b("Scroll to browse", "নিচে দেখুন")}
+        className="absolute bottom-[118px] left-1/2 hidden -translate-x-1/2 flex-col items-center gap-1 text-[11px] font-medium uppercase tracking-[0.18em] text-white/90 [text-shadow:0_1px_8px_rgba(0,0,0,0.5)] transition hover:text-white sm:flex"
+      >
+        {b("Scroll", "স্ক্রল")}
+        <span className="pn-bounce grid h-8 w-8 place-items-center rounded-full border border-white/40 bg-white/10 backdrop-blur">
+          <ChevronDown className="h-4 w-4" />
+        </span>
+      </a>
     </section>
   );
 }
