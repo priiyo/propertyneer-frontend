@@ -56,8 +56,7 @@ const NAV: { href: string; key: DictKey }[] = [
   { href: "/matching", key: "nav.matching" },
   { href: "/partners", key: "nav.partners" },
   { href: "/pricing", key: "nav.pricing" },
-  { href: "/scope", key: "nav.scope" },
-  { href: "/uat", key: "nav.uat" }
+  { href: "/scope", key: "nav.scope" }
 ];
 
 export function SiteHeader() {
@@ -159,7 +158,7 @@ export function SiteFooter() {
           </div>
           <FooterCol className="lg:col-span-2 lg:col-start-6" title={b("Discover", "খুঁজুন")} links={[["/search?category=residential", t("cat.residential")], ["/search?category=commercial", t("cat.commercial")], ["/search?category=land", t("cat.land")], ["/search?category=industrial", t("cat.industrial")], ["/search?category=project", t("cat.project")], ["/workspace/buyer", t("nav.shortlist")]]} />
           <FooterCol className="lg:col-span-2" title={b("Services", "সেবা")} links={[["/partners", t("nav.partners")], ["/matching", t("nav.matching")], ["/pricing", t("nav.pricing")], ["/workspace/nrb", b("NRB portal", "এনআরবি পোর্টাল")], ["/workspace/new-listing", t("ws.newListing")]]} />
-          <FooterCol className="col-span-2 sm:col-span-1 lg:col-span-3" title={b("Trust & governance", "আস্থা ও নীতি")} links={[["/scope#verification", b("Verification label policy", "যাচাই লেবেল নীতি")], ["/scope#sponsored", b("Sponsored ranking policy", "স্পনসরড র‌্যাঙ্কিং নীতি")], ["/scope#releases", b("MVP vs R1/R2 scope", "এমভিপি বনাম আর১/আর২")], ["/scope#units", b("Land unit conversions", "জমির একক রূপান্তর")], ["/uat", t("nav.uat")]]} />
+          <FooterCol className="col-span-2 sm:col-span-1 lg:col-span-3" title={b("Trust & governance", "আস্থা ও নীতি")} links={[["/scope#verification", b("Verification label policy", "যাচাই লেবেল নীতি")], ["/scope#sponsored", b("Sponsored ranking policy", "স্পনসরড র‌্যাঙ্কিং নীতি")], ["/scope#releases", b("MVP vs R1/R2 scope", "এমভিপি বনাম আর১/আর২")], ["/scope#units", b("Land unit conversions", "জমির একক রূপান্তর")]]} />
         </div>
       </div>
 

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ClipboardCheck, CornerDownLeft, FileText, Globe, Languages, Lock, PlusCircle, Search, Users } from "lucide-react";
+import { CornerDownLeft, FileText, Globe, Languages, Lock, PlusCircle, Search, Users } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { DASHBOARDS } from "@/lib/dashboards";
 import { DashIcon } from "./Shell";
@@ -40,8 +40,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
     const actions: Item[] = [
       ...(canPublish ? [{ id: "a-new", group: G.act, label: b("Create a listing", "লিস্টিং তৈরি"), icon: <PlusCircle className="h-4 w-4" />, run: () => go("/workspace/new-listing"), keywords: "new create listing add তৈরি" }] : []),
       { id: "a-lang", group: G.act, label: lang === "bn" ? "Switch to English" : "বাংলায় দেখুন", icon: <Languages className="h-4 w-4" />, run: () => { api.setLang(lang === "bn" ? "en" : "bn"); onClose(); }, keywords: "language bangla english ভাষা" },
-      { id: "a-market", group: G.act, label: b("Open marketplace search", "মার্কেটপ্লেস সার্চ"), icon: <Globe className="h-4 w-4" />, run: () => go(q.trim() ? `/search?q=${encodeURIComponent(q.trim())}` : "/search"), keywords: "search marketplace find property সার্চ" },
-      { id: "a-uat", group: G.act, label: b("UAT centre", "ইউএটি কেন্দ্র"), icon: <ClipboardCheck className="h-4 w-4" />, run: () => go("/uat"), keywords: "uat test acceptance" }
+      { id: "a-market", group: G.act, label: b("Open marketplace search", "মার্কেটপ্লেস সার্চ"), icon: <Globe className="h-4 w-4" />, run: () => go(q.trim() ? `/search?q=${encodeURIComponent(q.trim())}` : "/search"), keywords: "search marketplace find property সার্চ" }
     ];
     const dashes: Item[] = DASHBOARDS.map((d) => {
       const locked = !persona.dashboards.includes(d.id);

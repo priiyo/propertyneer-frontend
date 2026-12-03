@@ -201,11 +201,11 @@ export const NFRS: NfrRow[] = [
   { id: "NFR-SEC-04", attr: ["Vulnerability", "দুর্বলতা"], target: "No open Critical; High fixed or accepted", shown: "Security › Findings", href: "/workspace/security" },
   { id: "NFR-SEC-05", attr: ["Audit", "অডিট"], target: "Privileged, payment, verification, document access logged", shown: "Security › Hash-chained audit", href: "/workspace/security" },
   { id: "NFR-PRIV-01", attr: ["Privacy", "গোপনীয়তা"], target: "Minimise personal data; consent recorded", shown: "Profile › Consent centre", href: "/workspace/profile" },
-  { id: "NFR-UX-01", attr: ["Usability", "ব্যবহারযোগ্যতা"], target: "80% task success for top 5 tasks", shown: "UAT centre", href: "/uat" },
-  { id: "NFR-ACC-01", attr: ["Accessibility", "অ্যাক্সেসিবিলিটি"], target: "WCAG 2.2 AA on critical journeys", shown: "Skip link, focus rings, labelled controls, dialogs", href: "/uat" },
+  { id: "NFR-UX-01", attr: ["Usability", "ব্যবহারযোগ্যতা"], target: "80% task success for top 5 tasks", shown: "UAT scenarios", href: "/scope#uat-map" },
+  { id: "NFR-ACC-01", attr: ["Accessibility", "অ্যাক্সেসিবিলিটি"], target: "WCAG 2.2 AA on critical journeys", shown: "Skip link, focus rings, labelled controls, dialogs", href: "/" },
   { id: "NFR-I18N-01", attr: ["Internationalisation", "আন্তর্জাতিকীকরণ"], target: "Bangla/English Unicode; text outside code", shown: "Language toggle everywhere", href: "/" },
   { id: "NFR-MNT-01", attr: ["Maintainability", "রক্ষণাবেক্ষণযোগ্যতা"], target: "Automated tests and CI quality gates", shown: "Type check + build gate (prototype)", href: "/scope#nfr" },
   { id: "NFR-OBS-01", attr: ["Observability", "পর্যবেক্ষণযোগ্যতা"], target: "Central logs, metrics, traces, correlation IDs", shown: "System Monitoring; enquiry correlation ID", href: "/workspace/system" },
   { id: "NFR-REL-01", attr: ["Reliability", "নির্ভরযোগ্যতা"], target: "Payment/enquiry/verification idempotent", shown: "Enquiry re-submit test; webhook replay (UAT-012)", href: "/checkout" },
-  { id: "NFR-COMP-01", attr: ["Compatibility", "সামঞ্জস্য"], target: "Current and previous major browser versions", shown: "Responsive from 360 px", href: "/uat" }
+  { id: "NFR-COMP-01", attr: ["Compatibility", "সামঞ্জস্য"], target: "Current and previous major browser versions", shown: "Responsive from 360 px", href: "/" }
 ];
