@@ -3,9 +3,8 @@
 import Link from "next/link";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, ArrowRight, BadgeCheck, Check, CheckCircle2, Circle, Eye, EyeOff, Home, KeyRound, Lock, LogIn, LogOut, Mail, MessageSquareText, ShieldCheck, Smartphone, TimerReset } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle2, Circle, Eye, EyeOff, KeyRound, LogIn, LogOut, Mail, MessageSquareText, ShieldCheck, Smartphone, TimerReset } from "lucide-react";
 import { useStore } from "@/lib/store";
-import { photo } from "@/lib/photos";
 import { PERSONAS, SELF_ID, applySelfAccount } from "@/lib/dashboards";
 import { Badge, Button, Checkbox, Field, Notice, inputCls } from "@/components/ui";
 import { cx, dateTime } from "@/lib/format";
@@ -338,11 +337,11 @@ function AuthInner() {
         ? b("Reset your password", "পাসওয়ার্ড রিসেট")
         : mfa
           ? b("Two-step verification", "দুই-ধাপ যাচাই")
-          : b("Welcome back", "আবার স্বাগতম");
+          : b("Sign in", "সাইন ইন");
   const sub =
     tab === "register"
       ? regStep === 1
-        ? b("Free for buyers, tenants and owners. Takes under a minute.", "ক্রেতা, ভাড়াটে ও মালিকদের জন্য ফ্রি। এক মিনিটেরও কম সময় লাগে।")
+        ? b("Free for buyers, tenants and owners.", "ক্রেতা, ভাড়াটে ও মালিকদের জন্য ফ্রি।")
         : regStep === 2
           ? pending?.acc.channel === "mobile"
             ? b(`Enter the 6-digit code we sent to ${pending.acc.identifier}.`, `${pending.acc.identifier} নম্বরে পাঠানো ৬ সংখ্যার কোড দিন।`)
@@ -352,239 +351,136 @@ function AuthInner() {
         ? b("We'll send a one-time code to your verified mobile or email.", "যাচাইকৃত মোবাইল বা ইমেইলে একবার-ব্যবহারযোগ্য কোড পাঠানো হবে।")
         : mfa
           ? b("Admin accounts need a code from your authenticator app.", "অ্যাডমিন অ্যাকাউন্টে অথেনটিকেটর অ্যাপের কোড লাগে।")
-          : b("Sign in to manage listings, enquiries and saved homes.", "লিস্টিং, অনুসন্ধান ও সংরক্ষিত বাড়ি দেখতে সাইন ইন করুন।");
-
-  const perks: [typeof Home, string, string][] = [
-    [Home, b("Save homes and get alerts", "বাড়ি সংরক্ষণ ও অ্যালার্ট"), b("Shortlist, compare and hear first when prices change.", "শর্টলিস্ট, তুলনা ও দাম বদলালে আগে জানুন।")],
-    [Lock, b("Your number stays private", "আপনার নম্বর গোপন থাকে"), b("Shared with a publisher only after you agree.", "আপনার সম্মতির পরই প্রকাশকের সাথে শেয়ার হয়।")],
-    [BadgeCheck, b("Scope-labelled checks", "পরিধি-লেবেলযুক্ত যাচাই"), b("No vague 'verified' badges. You see who checked what, and when.", "অস্পষ্ট 'যাচাইকৃত' ব্যাজ নয়। কে, কী, কখন যাচাই করেছে দেখুন।")]
-  ];
+          : b("Use your mobile number or email.", "আপনার মোবাইল নম্বর বা ইমেইল ব্যবহার করুন।");
 
   const backToSignIn = () => {
     setTab("signin");
+    setSiStep("id");
     setMfa(null);
     setSiErr(null);
     setRcMsg(null);
   };
 
+  /* Sign-in is two short steps: who you are, then your password (FR-IAM-005). */
+  const [siStep, setSiStep] = useState<"id" | "pw">("id");
+  const [siIdErr, setSiIdErr] = useState<string | null>(null);
+  const continueSignIn = () => {
+    if (normaliseId(si.identifier).kind === "invalid") {
+      setSiIdErr(b("Enter a Bangladesh mobile number or an email address.", "বাংলাদেশি মোবাইল নম্বর বা ইমেইল ঠিকানা দিন।"));
+      return;
+    }
+    setSiIdErr(null);
+    setSiErr(null);
+    setSiStep("pw");
+  };
+
+  /* Registration details are split in two: who you are, then a password and the terms (FR-IAM-001…004). */
+  const [regPart, setRegPart] = useState<1 | 2>(1);
+  const continueReg = () => {
+    const e: Record<string, string> = {};
+    setDupFound(false);
+    if (reg.name.trim().length < 3) e.name = b("Enter your full name.", "পূর্ণ নাম লিখুন।");
+    const n = normaliseId(reg.identifier);
+    if (n.kind !== reg.channel) e.identifier = reg.channel === "mobile" ? b("Enter a Bangladesh mobile number, e.g. 01711 234567.", "বাংলাদেশি মোবাইল নম্বর দিন, যেমন ০১৭১১ ২৩৪৫৬৭।") : b("Enter a valid email address.", "সঠিক ইমেইল ঠিকানা দিন।");
+    if (!e.identifier && accounts.some((a) => a.identifier === n.value)) {
+      e.identifier = b("An account already exists for this mobile/email.", "এই মোবাইল/ইমেইলে আগেই অ্যাকাউন্ট আছে।");
+      setDupFound(true);
+      api.logAccess("account.register.duplicate_blocked", n.value.replace(/.(?=.{3})/g, "•"), false);
+    }
+    setRegErr(e);
+    if (!Object.keys(e).length) setRegPart(2);
+  };
+  useEffect(() => {
+    if (regErr.name || regErr.identifier) setRegPart(1);
+  }, [regErr]);
+
+  const [inboxOpen, setInboxOpen] = useState(false);
+  const [seen, setSeen] = useState(0);
+  const unseen = inbox.length - seen;
+
+  const steps = tab === "register" ? (regStep === 1 ? regPart : regStep + 1) : 0;
+  const linkBtn = "font-semibold text-brand-700 hover:underline";
+  const idChip = (value: string, onChange: () => void) => (
+    <div className="flex items-center justify-between gap-3 rounded-xl bg-canvas px-4 py-3 text-sm">
+      <span className="min-w-0 truncate font-medium text-ink-900">{value}</span>
+      <button type="button" onClick={onChange} className={cx("shrink-0 text-[13px]", linkBtn)}>
+        {b("Change", "পরিবর্তন")}
+      </button>
+    </div>
+  );
+
   return (
     <div className="bg-canvas">
-      <div className="mx-auto grid min-h-[calc(100svh-72px)] max-w-[1400px] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-        {/* Brand panel (desktop) */}
-        <aside className="relative isolate hidden overflow-hidden bg-ink-950 text-white lg:m-4 lg:flex lg:flex-col lg:justify-between lg:rounded-[24px] lg:p-12 xl:p-14">
-          <div aria-hidden className="absolute inset-0 -z-10">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={photo("hero", 1400, 1600)} alt="" className="pn-banner-zoom h-full w-full object-cover" />
-            <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/30 to-black/80" />
-          </div>
-          <div className="relative">
-            <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-gold-200">
-              <ShieldCheck className="h-3.5 w-3.5" /> {b("Trust-first property marketplace", "আস্থাভিত্তিক প্রপার্টি মার্কেটপ্লেস")}
-            </p>
-            <h2 className="mt-5 max-w-md text-4xl font-bold leading-[1.1] tracking-tight [text-shadow:0_2px_24px_rgba(0,0,0,0.35)] xl:text-[44px]">
-              {b("Every listing tells you exactly what was ", "প্রতিটি লিস্টিং জানায় ঠিক কী ")}
-              <span className="text-gold-300">{b("checked", "যাচাই")}</span>
-              {b(".", " করা হয়েছে।")}
-            </h2>
-          </div>
-          <ul className="relative divide-y divide-white/15 border-y border-white/15">
-            {perks.map(([Icon, title, body]) => (
-              <li key={title} className="flex gap-3.5 py-4">
-                <Icon className="mt-0.5 h-[18px] w-[18px] shrink-0 text-gold-300" />
-                <span>
-                  <span className="block text-[15px] font-semibold">{title}</span>
-                  <span className="block text-sm text-white/70">{body}</span>
+      <div className="flex min-h-[calc(100svh-72px)] flex-col items-center px-4 pb-24 pt-10 sm:pt-16">
+        <div className="pn-rise w-full max-w-[420px]">
+          <div className="rounded-[24px] border border-ink-900/[0.06] bg-white p-6 shadow-[0_30px_80px_-40px_rgba(20,30,40,0.35)] sm:p-8">
+            {/* Header: back link on inner steps, logo mark on the first */}
+            <div className="mb-6 flex h-8 items-center justify-between">
+              {tab === "recover" || mfa || (tab === "signin" && siStep === "pw") || (tab === "register" && regStep === 1 && regPart === 2) ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (tab === "register") setRegPart(1);
+                    else if (tab === "signin" && siStep === "pw" && !mfa) setSiStep("id");
+                    else backToSignIn();
+                  }}
+                  className="-ml-2 inline-flex h-8 w-8 items-center justify-center rounded-full text-ink-600 transition hover:bg-ink-50 hover:text-ink-950"
+                  aria-label={b("Back", "পেছনে")}
+                >
+                  <ArrowLeft className="h-4 w-4" />
+                </button>
+              ) : (
+                <span className="grid h-9 w-9 place-items-center rounded-xl bg-brand-700" aria-hidden>
+                  <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]">
+                    <path d="M3 11.5 12 4l9 7.5" fill="none" stroke="#d8b97a" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                    <path d="M6 10v9h12v-9" fill="none" stroke="#fff" strokeWidth="2" strokeLinejoin="round" />
+                    <path d="m9.5 14.5 1.8 1.8 3.4-3.6" fill="none" stroke="#d8b97a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
                 </span>
-              </li>
-            ))}
-          </ul>
-          <p className="relative text-xs text-white/45">{b("Prototype · no real messages are sent", "প্রোটোটাইপ · কোনো আসল বার্তা পাঠানো হয় না")}</p>
-        </aside>
+              )}
+              {tab === "register" && (
+                <span className="flex items-center gap-1.5" aria-label={b(`Step ${steps} of 4`, `ধাপ ${steps} / ৪`)}>
+                  {[1, 2, 3, 4].map((i) => (
+                    <span key={i} className={cx("h-1.5 rounded-full transition-all duration-300", i === steps ? "w-6 bg-brand-600" : i < steps ? "w-1.5 bg-brand-600" : "w-1.5 bg-ink-200")} />
+                  ))}
+                </span>
+              )}
+            </div>
 
-        {/* Form panel */}
-        <section className="flex flex-col items-center px-4 py-10 sm:px-8 lg:justify-center lg:py-14">
-          <div className="w-full max-w-[440px]">
-            {signedOut && (
-              <div className="mb-5">
-                <Notice tone="success" icon={<LogOut className="h-4 w-4" />} title={b("You're signed out", "আপনি সাইন আউট হয়েছেন")}>
-                  {b("Your session was closed on this device.", "এই ডিভাইসে আপনার সেশন বন্ধ হয়েছে।")}
-                </Notice>
-              </div>
+            {signedOut && tab === "signin" && siStep === "id" && (
+              <p className="mb-5 flex items-center gap-2 rounded-xl bg-emerald-50 px-3.5 py-2.5 text-[13px] text-emerald-800">
+                <LogOut className="h-4 w-4 shrink-0" /> {b("You're signed out on this device.", "এই ডিভাইসে আপনি সাইন আউট হয়েছেন।")}
+              </p>
             )}
 
-            {tab !== "recover" && !mfa ? (
-              <div className="mb-7 grid grid-cols-2 rounded-full border border-ink-200 bg-white p-1 shadow-sm" role="tablist" aria-label={b("Account", "অ্যাকাউন্ট")}>
-                {(
-                  [
-                    ["signin", b("Sign in", "সাইন ইন")],
-                    ["register", b("Create account", "অ্যাকাউন্ট তৈরি")]
-                  ] as const
-                ).map(([id, label]) => (
-                  <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={cx("rounded-full py-2.5 text-sm font-semibold transition", tab === id ? "bg-ink-950 text-white shadow" : "text-ink-600 hover:text-ink-950")}>
-                    {label}
-                  </button>
-                ))}
-              </div>
-            ) : (
-              <button type="button" onClick={backToSignIn} className="mb-6 inline-flex items-center gap-1.5 text-sm font-medium text-ink-600 hover:text-ink-950">
-                <ArrowLeft className="h-4 w-4" /> {b("Back to sign in", "সাইন ইনে ফিরে যান")}
-              </button>
-            )}
-
-            <h1 className="font-display text-[32px] font-semibold leading-tight text-ink-950">{heading}</h1>
-            <p className="mt-2 text-[15px] text-ink-600">{sub}</p>
-
-            {tab === "register" && (
-              <ol className="mt-6 flex items-center gap-2 text-xs font-medium" aria-label={b("Progress", "অগ্রগতি")}>
-                {[b("Details", "তথ্য"), b("Verify", "যাচাই"), b("Done", "সম্পন্ন")].map((l, i) => (
-                  <li key={l} className="flex flex-1 items-center gap-2" aria-current={regStep === i + 1 ? "step" : undefined}>
-                    <span className={cx("grid h-6 w-6 shrink-0 place-items-center rounded-full text-[11px]", regStep > i + 1 ? "bg-brand-600 text-white" : regStep === i + 1 ? "bg-ink-950 text-white" : "bg-ink-100 text-ink-500")}>
-                      {regStep > i + 1 ? <Check className="h-3.5 w-3.5" /> : i + 1}
-                    </span>
-                    <span className={regStep >= i + 1 ? "text-ink-900" : "text-ink-400"}>{l}</span>
-                    {i < 2 && <span className={cx("h-px flex-1", regStep > i + 1 ? "bg-brand-500" : "bg-ink-200")} />}
-                  </li>
-                ))}
-              </ol>
-            )}
+            <h1 className="text-[26px] font-semibold leading-tight tracking-[-0.02em] text-ink-950">{heading}</h1>
+            <p className="mt-1.5 text-sm text-ink-500">{sub}</p>
 
             <div className="mt-7">
-              {/* ---------- Register: details ---------- */}
-              {tab === "register" && regStep === 1 && (
-                <form className="space-y-5" noValidate onSubmit={(e) => { e.preventDefault(); register(); }}>
-                  <Field label={b("Full name", "পূর্ণ নাম")} error={regErr.name} htmlFor="rg-name">
-                    <input id="rg-name" className={field} value={reg.name} onChange={(e) => setReg({ ...reg, name: e.target.value })} autoComplete="name" placeholder={b("e.g. Nusrat Jahan", "যেমন নুসরাত জাহান")} />
+              {/* ---------- Sign in: step 1, who ---------- */}
+              {tab === "signin" && !mfa && siStep === "id" && (
+                <form className="space-y-4" noValidate onSubmit={(e) => { e.preventDefault(); continueSignIn(); }}>
+                  <Field label={b("Mobile number or email", "মোবাইল নম্বর বা ইমেইল")} error={siIdErr ?? undefined} htmlFor="si-id">
+                    <input id="si-id" autoFocus className={field} value={si.identifier} onChange={(e) => setSi({ ...si, identifier: e.target.value })} autoComplete="username" placeholder="01711 234567 / name@example.com" />
                   </Field>
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between gap-3">
-                      <label htmlFor="rg-id" className="text-sm font-medium text-ink-800">
-                        {reg.channel === "mobile" ? b("Mobile number", "মোবাইল নম্বর") : b("Email address", "ইমেইল ঠিকানা")}
-                      </label>
-                      <div className="flex rounded-full bg-ink-100 p-0.5 text-xs font-semibold" role="radiogroup" aria-label={b("Sign up with", "যা দিয়ে নিবন্ধন")}>
-                        {(
-                          [
-                            ["mobile", Smartphone, b("Mobile", "মোবাইল")],
-                            ["email", Mail, b("Email", "ইমেইল")]
-                          ] as const
-                        ).map(([c, Icon, l]) => (
-                          <button
-                            key={c}
-                            type="button"
-                            role="radio"
-                            aria-checked={reg.channel === c}
-                            onClick={() => {
-                              setReg({ ...reg, channel: c, identifier: "" });
-                              setRegErr({ ...regErr, identifier: "" });
-                              setDupFound(false);
-                            }}
-                            className={cx("inline-flex items-center gap-1 rounded-full px-2.5 py-1 transition", reg.channel === c ? "bg-white text-ink-950 shadow-sm" : "text-ink-500 hover:text-ink-800")}
-                          >
-                            <Icon className="h-3.5 w-3.5" /> {l}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                    {reg.channel === "mobile" ? (
-                      <div className="flex">
-                        <span className="inline-flex h-12 shrink-0 items-center rounded-l-xl border border-r-0 border-ink-200 bg-ink-50 px-3 text-sm font-medium text-ink-600">+880</span>
-                        <input id="rg-id" inputMode="tel" autoComplete="tel-national" className={cx(field, "rounded-l-none")} placeholder="01711 234567" value={reg.identifier} onChange={(e) => setReg({ ...reg, identifier: e.target.value })} />
-                      </div>
-                    ) : (
-                      <input id="rg-id" type="email" inputMode="email" autoComplete="email" className={field} placeholder="name@example.com" value={reg.identifier} onChange={(e) => setReg({ ...reg, identifier: e.target.value })} />
-                    )}
-                    {regErr.identifier ? (
-                      <p className="text-xs font-medium text-red-700" role="alert">
-                        {regErr.identifier}{" "}
-                        {dupFound && (
-                          <button type="button" className="font-semibold underline" onClick={() => { setTab("recover"); setRc({ ...rc, identifier: reg.identifier }); }}>
-                            {b("Recover account", "অ্যাকাউন্ট রিকভার")}
-                          </button>
-                        )}
-                      </p>
-                    ) : (
-                      <p className="text-xs text-ink-500">{reg.channel === "mobile" ? b("We'll text you a 6-digit code.", "আমরা ৬ সংখ্যার কোড এসএমএস করব।") : b("We'll email you a one-time link.", "আমরা একবার-ব্যবহারযোগ্য লিংক ইমেইল করব।")}</p>
-                    )}
-                  </div>
-                  <div className="space-y-2">
-                    <Field label={b("Password", "পাসওয়ার্ড")} error={regErr.password} htmlFor="rg-pw">
-                      {pwInput("rg-pw", reg.password, (v) => setReg({ ...reg, password: v }), "new-password")}
-                    </Field>
-                    {reg.password ? <PolicyList list={rules} /> : <p className="text-xs text-ink-500">{b("10+ characters with upper and lower case and a number.", "১০+ অক্ষর, বড় ও ছোট হাতের অক্ষর এবং একটি সংখ্যা।")}</p>}
-                  </div>
-                  <input tabIndex={-1} aria-hidden className="hidden" name="company_website" value={reg.hp} onChange={(e) => setReg({ ...reg, hp: e.target.value })} autoComplete="off" />
-                  <div>
-                    <Checkbox checked={reg.terms} onChange={(v) => setReg({ ...reg, terms: v })}>
-                      <span className="text-sm text-ink-700">
-                        {b("I agree to the ", "আমি সম্মত ")}
-                        <Link href="/scope" className="font-medium text-brand-700 underline">{b("Terms of Service", "সেবার শর্ত")}</Link>
-                        {b(" and ", " ও ")}
-                        <Link href="/scope" className="font-medium text-brand-700 underline">{b("Privacy Notice", "গোপনীয়তা নোটিশ")}</Link>
-                      </span>
-                    </Checkbox>
-                    {regErr.terms && <p className="mt-1 text-xs font-medium text-red-700" role="alert">{regErr.terms}</p>}
-                  </div>
                   <Button type="submit" size="lg" className="w-full">
-                    {b("Create account", "অ্যাকাউন্ট তৈরি")} <ArrowRight className="h-4 w-4" />
+                    {b("Continue", "চালিয়ে যান")} <ArrowRight className="h-4 w-4" />
                   </Button>
-                  <p className="text-center text-sm text-ink-600">
-                    {b("Already have an account? ", "আগে থেকেই অ্যাকাউন্ট আছে? ")}
-                    <button type="button" className="font-semibold text-brand-700 hover:underline" onClick={() => setTab("signin")}>{b("Sign in", "সাইন ইন")}</button>
+                  <p className="pt-2 text-center text-sm text-ink-500">
+                    {b("New to PropertyNeer? ", "প্রপার্টিনিয়ারে নতুন? ")}
+                    <button type="button" className={linkBtn} onClick={() => { setTab("register"); setRegPart(1); }}>{b("Create an account", "অ্যাকাউন্ট তৈরি করুন")}</button>
                   </p>
                 </form>
               )}
 
-              {/* ---------- Register: verify ---------- */}
-              {tab === "register" && regStep === 2 && pending && pending.acc.channel === "mobile" && (
-                <form className="space-y-5" noValidate onSubmit={(e) => { e.preventDefault(); checkOtp(); }}>
-                  <Field label={b("Verification code", "যাচাই কোড")} htmlFor="rg-otp">
-                    <input id="rg-otp" inputMode="numeric" maxLength={6} autoComplete="one-time-code" autoFocus className={otpCls} placeholder="••••••" value={otpInput} onChange={(e) => setOtpInput(e.target.value.replace(/\D/g, ""))} />
-                  </Field>
-                  <div className="flex items-center justify-between text-xs text-ink-500" aria-live="polite">
-                    <span>{otpLeft > 0 ? b(`Code expires in ${Math.floor(otpLeft / 60)}:${String(otpLeft % 60).padStart(2, "0")}`, `কোডের মেয়াদ ${Math.floor(otpLeft / 60)}:${String(otpLeft % 60).padStart(2, "0")}`) : b("Code expired", "কোডের মেয়াদ শেষ")}</span>
-                    <button type="button" disabled={resendLeft > 0} onClick={resend} className="font-semibold text-brand-700 hover:underline disabled:cursor-not-allowed disabled:text-ink-400 disabled:no-underline">
-                      {resendLeft > 0 ? b(`Resend in ${resendLeft}s`, `${resendLeft} সেকেন্ড পর আবার`) : b("Resend code", "আবার কোড পাঠান")}
-                    </button>
-                  </div>
-                  {otpMsg && <Notice tone={otpMsg.tone}>{otpMsg.text}</Notice>}
-                  <Button type="submit" size="lg" className="w-full" disabled={otpInput.length !== 6}>{b("Verify", "যাচাই")}</Button>
-                  <button type="button" className="w-full text-center text-sm font-medium text-ink-600 hover:text-ink-950" onClick={() => setPending(null)}>{b("Use a different number", "অন্য নম্বর ব্যবহার করুন")}</button>
-                </form>
-              )}
-              {tab === "register" && regStep === 2 && pending && pending.acc.channel === "email" && (
-                <div className="space-y-5">
-                  <div className="flex items-center gap-4 rounded-2xl border border-ink-100 bg-white p-5">
-                    <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-700"><Mail className="h-6 w-6" /></span>
-                    <p className="text-sm text-ink-700">{b("The link works once and expires in 24 hours. Check spam if you don't see it.", "লিংকটি একবার কাজ করে এবং ২৪ ঘণ্টায় মেয়াদ শেষ হয়। না পেলে স্প্যাম দেখুন।")}</p>
-                  </div>
-                  {otpMsg && <Notice tone={otpMsg.tone}>{otpMsg.text}</Notice>}
-                  <Button size="lg" className="w-full" onClick={openLink}>{b("Open the link from the test inbox", "টেস্ট ইনবক্সের লিংক খুলুন")}</Button>
-                  <button type="button" className="w-full text-center text-sm font-medium text-ink-600 hover:text-ink-950" onClick={() => setPending(null)}>{b("Use a different email", "অন্য ইমেইল ব্যবহার করুন")}</button>
-                </div>
-              )}
-
-              {/* ---------- Register: done ---------- */}
-              {tab === "register" && regStep === 3 && pending && (
-                <div className="space-y-5 text-center">
-                  <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-brand-50 text-brand-600 ring-8 ring-brand-50/60"><CheckCircle2 className="h-8 w-8" /></span>
-                  <p className="text-sm text-ink-600">
-                    {b(`${pending.acc.channel === "mobile" ? "Mobile" : "Email"} verified on ${dateTime(pending.acc.verifiedAt!, lang)}.`, `${pending.acc.channel === "mobile" ? "মোবাইল" : "ইমেইল"} যাচাই হয়েছে ${dateTime(pending.acc.verifiedAt!, lang)}।`)}
-                  </p>
-                  <Button size="lg" className="w-full" onClick={() => { setTab("signin"); setSi({ identifier: pending.acc.identifier, password: "" }); setPending(null); setOtpMsg(null); }}>
-                    {b("Continue to sign in", "সাইন ইনে যান")} <ArrowRight className="h-4 w-4" />
-                  </Button>
-                </div>
-              )}
-
-              {/* ---------- Sign in ---------- */}
-              {tab === "signin" && !mfa && (
-                <form className="space-y-5" noValidate onSubmit={(e) => { e.preventDefault(); signIn(); }}>
-                  <Field label={b("Mobile number or email", "মোবাইল নম্বর বা ইমেইল")} htmlFor="si-id">
-                    <input id="si-id" className={field} value={si.identifier} onChange={(e) => setSi({ ...si, identifier: e.target.value })} autoComplete="username" placeholder="01711 234567 / name@example.com" />
-                  </Field>
+              {/* ---------- Sign in: step 2, password ---------- */}
+              {tab === "signin" && !mfa && siStep === "pw" && (
+                <form className="space-y-4" noValidate onSubmit={(e) => { e.preventDefault(); signIn(); }}>
+                  {idChip(si.identifier, () => setSiStep("id"))}
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between">
                       <label htmlFor="si-pw" className="text-sm font-medium text-ink-800">{b("Password", "পাসওয়ার্ড")}</label>
-                      <button type="button" className="text-xs font-semibold text-brand-700 hover:underline" onClick={() => { setTab("recover"); setRc({ ...rc, identifier: si.identifier }); }}>
+                      <button type="button" className={cx("text-xs", linkBtn)} onClick={() => { setTab("recover"); setRc({ ...rc, identifier: si.identifier }); }}>
                         {b("Forgot password?", "পাসওয়ার্ড ভুলে গেছেন?")}
                       </button>
                     </div>
@@ -592,10 +488,6 @@ function AuthInner() {
                   </div>
                   {siErr && <Notice tone="danger">{siErr}</Notice>}
                   <Button type="submit" size="lg" className="w-full"><LogIn className="h-4 w-4" /> {b("Sign in", "সাইন ইন")}</Button>
-                  <p className="text-center text-sm text-ink-600">
-                    {b("New to PropertyNeer? ", "প্রপার্টিনিয়ারে নতুন? ")}
-                    <button type="button" className="font-semibold text-brand-700 hover:underline" onClick={() => setTab("register")}>{b("Create an account", "অ্যাকাউন্ট তৈরি করুন")}</button>
-                  </p>
                   {session && !session.acc.personaId && (
                     <Notice tone="success" title={b("Signed in", "সাইন ইন হয়েছে")}>
                       {session.acc.name} · {dateTime(session.at, lang)}.{" "}
@@ -610,7 +502,7 @@ function AuthInner() {
               {/* ---------- MFA ---------- */}
               {tab === "signin" && mfa && (
                 <form
-                  className="space-y-5"
+                  className="space-y-4"
                   noValidate
                   onSubmit={(e) => {
                     e.preventDefault();
@@ -621,97 +513,237 @@ function AuthInner() {
                     }
                   }}
                 >
-                  <Field label={b("6-digit code", "৬ সংখ্যার কোড")} htmlFor="si-mfa">
-                    <input id="si-mfa" inputMode="numeric" maxLength={6} autoComplete="one-time-code" autoFocus className={otpCls} placeholder="••••••" value={mfaInput} onChange={(e) => setMfaInput(e.target.value.replace(/\D/g, ""))} />
-                  </Field>
+                  <label htmlFor="si-mfa" className="sr-only">{b("6-digit code", "৬ সংখ্যার কোড")}</label>
+                  <input id="si-mfa" inputMode="numeric" maxLength={6} autoComplete="one-time-code" autoFocus className={otpCls} placeholder="••••••" value={mfaInput} onChange={(e) => setMfaInput(e.target.value.replace(/\D/g, ""))} />
                   {siErr && <Notice tone="danger">{siErr}</Notice>}
                   <Button type="submit" size="lg" className="w-full" disabled={mfaInput.length !== 6}><ShieldCheck className="h-4 w-4" /> {b("Verify and sign in", "যাচাই করে সাইন ইন")}</Button>
                 </form>
               )}
 
+              {/* ---------- Register: part 1, who ---------- */}
+              {tab === "register" && regStep === 1 && regPart === 1 && (
+                <form className="space-y-4" noValidate onSubmit={(e) => { e.preventDefault(); continueReg(); }}>
+                  <div className="grid grid-cols-2 rounded-xl bg-canvas p-1 text-[13px] font-semibold" role="radiogroup" aria-label={b("Sign up with", "যা দিয়ে নিবন্ধন")}>
+                    {(
+                      [
+                        ["mobile", Smartphone, b("Mobile", "মোবাইল")],
+                        ["email", Mail, b("Email", "ইমেইল")]
+                      ] as const
+                    ).map(([c, Icon, l]) => (
+                      <button
+                        key={c}
+                        type="button"
+                        role="radio"
+                        aria-checked={reg.channel === c}
+                        onClick={() => {
+                          setReg({ ...reg, channel: c, identifier: "" });
+                          setRegErr({ ...regErr, identifier: "" });
+                          setDupFound(false);
+                        }}
+                        className={cx("inline-flex items-center justify-center gap-1.5 rounded-lg py-2 transition", reg.channel === c ? "bg-white text-ink-950 shadow-sm" : "text-ink-500 hover:text-ink-800")}
+                      >
+                        <Icon className="h-3.5 w-3.5" /> {l}
+                      </button>
+                    ))}
+                  </div>
+                  <Field label={b("Full name", "পূর্ণ নাম")} error={regErr.name} htmlFor="rg-name">
+                    <input id="rg-name" className={field} value={reg.name} onChange={(e) => setReg({ ...reg, name: e.target.value })} autoComplete="name" placeholder={b("e.g. Nusrat Jahan", "যেমন নুসরাত জাহান")} />
+                  </Field>
+                  <div className="space-y-1.5">
+                    <label htmlFor="rg-id" className="text-sm font-medium text-ink-800">
+                      {reg.channel === "mobile" ? b("Mobile number", "মোবাইল নম্বর") : b("Email address", "ইমেইল ঠিকানা")}
+                    </label>
+                    {reg.channel === "mobile" ? (
+                      <div className="flex">
+                        <span className="inline-flex h-12 shrink-0 items-center rounded-l-xl border border-r-0 border-ink-200 bg-canvas px-3 text-sm font-medium text-ink-600">+880</span>
+                        <input id="rg-id" inputMode="tel" autoComplete="tel-national" className={cx(field, "rounded-l-none")} placeholder="01711 234567" value={reg.identifier} onChange={(e) => setReg({ ...reg, identifier: e.target.value })} />
+                      </div>
+                    ) : (
+                      <input id="rg-id" type="email" inputMode="email" autoComplete="email" className={field} placeholder="name@example.com" value={reg.identifier} onChange={(e) => setReg({ ...reg, identifier: e.target.value })} />
+                    )}
+                    {regErr.identifier && (
+                      <p className="text-xs font-medium text-red-700" role="alert">
+                        {regErr.identifier}{" "}
+                        {dupFound && (
+                          <button type="button" className="font-semibold underline" onClick={() => { setTab("recover"); setRc({ ...rc, identifier: reg.identifier }); }}>
+                            {b("Recover account", "অ্যাকাউন্ট রিকভার")}
+                          </button>
+                        )}
+                      </p>
+                    )}
+                  </div>
+                  <input tabIndex={-1} aria-hidden className="hidden" name="company_website" value={reg.hp} onChange={(e) => setReg({ ...reg, hp: e.target.value })} autoComplete="off" />
+                  <Button type="submit" size="lg" className="w-full">
+                    {b("Continue", "চালিয়ে যান")} <ArrowRight className="h-4 w-4" />
+                  </Button>
+                  <p className="pt-2 text-center text-sm text-ink-500">
+                    {b("Already have an account? ", "আগে থেকেই অ্যাকাউন্ট আছে? ")}
+                    <button type="button" className={linkBtn} onClick={backToSignIn}>{b("Sign in", "সাইন ইন")}</button>
+                  </p>
+                </form>
+              )}
+
+              {/* ---------- Register: part 2, password and terms ---------- */}
+              {tab === "register" && regStep === 1 && regPart === 2 && (
+                <form className="space-y-4" noValidate onSubmit={(e) => { e.preventDefault(); register(); }}>
+                  {idChip(reg.identifier, () => setRegPart(1))}
+                  <div className="space-y-2">
+                    <Field label={b("Create a password", "পাসওয়ার্ড তৈরি করুন")} error={regErr.password} htmlFor="rg-pw">
+                      {pwInput("rg-pw", reg.password, (v) => setReg({ ...reg, password: v }), "new-password")}
+                    </Field>
+                    {reg.password ? <PolicyList list={rules} /> : <p className="text-xs text-ink-500">{b("10+ characters with upper and lower case and a number.", "১০+ অক্ষর, বড় ও ছোট হাতের অক্ষর এবং একটি সংখ্যা।")}</p>}
+                  </div>
+                  <div>
+                    <Checkbox checked={reg.terms} onChange={(v) => setReg({ ...reg, terms: v })}>
+                      <span className="text-[13px] text-ink-600">
+                        {b("I agree to the ", "আমি সম্মত ")}
+                        <Link href="/scope" className="font-medium text-ink-900 underline underline-offset-2">{b("Terms", "শর্তাবলি")}</Link>
+                        {b(" and ", " ও ")}
+                        <Link href="/scope" className="font-medium text-ink-900 underline underline-offset-2">{b("Privacy Notice", "গোপনীয়তা নোটিশ")}</Link>
+                      </span>
+                    </Checkbox>
+                    {regErr.terms && <p className="mt-1 text-xs font-medium text-red-700" role="alert">{regErr.terms}</p>}
+                  </div>
+                  <Button type="submit" size="lg" className="w-full">
+                    {b("Create account", "অ্যাকাউন্ট তৈরি")} <ArrowRight className="h-4 w-4" />
+                  </Button>
+                </form>
+              )}
+
+              {/* ---------- Register: verify ---------- */}
+              {tab === "register" && regStep === 2 && pending && pending.acc.channel === "mobile" && (
+                <form className="space-y-4" noValidate onSubmit={(e) => { e.preventDefault(); checkOtp(); }}>
+                  <label htmlFor="rg-otp" className="sr-only">{b("Verification code", "যাচাই কোড")}</label>
+                  <input id="rg-otp" inputMode="numeric" maxLength={6} autoComplete="one-time-code" autoFocus className={otpCls} placeholder="••••••" value={otpInput} onChange={(e) => setOtpInput(e.target.value.replace(/\D/g, ""))} />
+                  <div className="flex items-center justify-between text-xs text-ink-500" aria-live="polite">
+                    <span>{otpLeft > 0 ? b(`Expires in ${Math.floor(otpLeft / 60)}:${String(otpLeft % 60).padStart(2, "0")}`, `মেয়াদ ${Math.floor(otpLeft / 60)}:${String(otpLeft % 60).padStart(2, "0")}`) : b("Code expired", "কোডের মেয়াদ শেষ")}</span>
+                    <button type="button" disabled={resendLeft > 0} onClick={resend} className="font-semibold text-brand-700 hover:underline disabled:cursor-not-allowed disabled:text-ink-400 disabled:no-underline">
+                      {resendLeft > 0 ? b(`Resend in ${resendLeft}s`, `${resendLeft} সেকেন্ড পর আবার`) : b("Resend code", "আবার কোড পাঠান")}
+                    </button>
+                  </div>
+                  {otpMsg && <Notice tone={otpMsg.tone}>{otpMsg.text}</Notice>}
+                  <Button type="submit" size="lg" className="w-full" disabled={otpInput.length !== 6}>{b("Verify", "যাচাই")}</Button>
+                  <button type="button" className="w-full text-center text-sm font-medium text-ink-500 hover:text-ink-950" onClick={() => { setPending(null); setRegPart(1); }}>{b("Use a different number", "অন্য নম্বর ব্যবহার করুন")}</button>
+                </form>
+              )}
+              {tab === "register" && regStep === 2 && pending && pending.acc.channel === "email" && (
+                <div className="space-y-4">
+                  <p className="rounded-xl bg-canvas px-4 py-3 text-[13px] text-ink-600">{b("The link works once and expires in 24 hours. Check spam if you don't see it.", "লিংকটি একবার কাজ করে এবং ২৪ ঘণ্টায় মেয়াদ শেষ হয়। না পেলে স্প্যাম দেখুন।")}</p>
+                  {otpMsg && <Notice tone={otpMsg.tone}>{otpMsg.text}</Notice>}
+                  <Button size="lg" className="w-full" onClick={openLink}>{b("Open the link from the test inbox", "টেস্ট ইনবক্সের লিংক খুলুন")}</Button>
+                  <button type="button" className="w-full text-center text-sm font-medium text-ink-500 hover:text-ink-950" onClick={() => { setPending(null); setRegPart(1); }}>{b("Use a different email", "অন্য ইমেইল ব্যবহার করুন")}</button>
+                </div>
+              )}
+
+              {/* ---------- Register: done ---------- */}
+              {tab === "register" && regStep === 3 && pending && (
+                <div className="space-y-4">
+                  <p className="flex items-center gap-2 text-sm text-ink-600">
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-brand-600" />
+                    {b(`${pending.acc.channel === "mobile" ? "Mobile" : "Email"} verified on ${dateTime(pending.acc.verifiedAt!, lang)}.`, `${pending.acc.channel === "mobile" ? "মোবাইল" : "ইমেইল"} যাচাই হয়েছে ${dateTime(pending.acc.verifiedAt!, lang)}।`)}
+                  </p>
+                  <Button size="lg" className="w-full" onClick={() => { setTab("signin"); setSiStep("pw"); setSi({ identifier: pending.acc.identifier, password: "" }); setPending(null); setOtpMsg(null); setRegPart(1); }}>
+                    {b("Continue to sign in", "সাইন ইনে যান")} <ArrowRight className="h-4 w-4" />
+                  </Button>
+                </div>
+              )}
+
               {/* ---------- Recover ---------- */}
               {tab === "recover" && (
-                <div className="space-y-5">
+                <div className="space-y-4">
                   {rcMsg?.tone === "success" ? (
                     <>
                       <Notice tone="success">{rcMsg.text}</Notice>
-                      <Button size="lg" className="w-full" onClick={() => { setTab("signin"); setSi({ identifier: rc.identifier, password: "" }); setRcMsg(null); }}>{b("Back to sign in", "সাইন ইনে ফিরে যান")}</Button>
+                      <Button size="lg" className="w-full" onClick={() => { setTab("signin"); setSiStep("pw"); setSi({ identifier: rc.identifier, password: "" }); setRcMsg(null); }}>{b("Back to sign in", "সাইন ইনে ফিরে যান")}</Button>
                     </>
-                  ) : (
-                    <>
-                      <form className="space-y-3" noValidate onSubmit={(e) => { e.preventDefault(); requestReset(); }}>
-                        <Field label={b("Mobile number or email", "মোবাইল নম্বর বা ইমেইল")} htmlFor="rc-id">
-                          <input id="rc-id" className={field} value={rc.identifier} onChange={(e) => setRc({ ...rc, identifier: e.target.value })} autoComplete="username" />
-                        </Field>
-                        <Button type="submit" variant={tokens.length ? "secondary" : "primary"} size="lg" className="w-full">
-                          <KeyRound className="h-4 w-4" /> {tokens.length ? b("Send a new code", "নতুন কোড পাঠান") : b("Send reset code", "রিসেট কোড পাঠান")}
-                        </Button>
-                      </form>
+                  ) : tokens.length === 0 ? (
+                    <form className="space-y-4" noValidate onSubmit={(e) => { e.preventDefault(); requestReset(); }}>
+                      <Field label={b("Mobile number or email", "মোবাইল নম্বর বা ইমেইল")} htmlFor="rc-id">
+                        <input id="rc-id" autoFocus className={field} value={rc.identifier} onChange={(e) => setRc({ ...rc, identifier: e.target.value })} autoComplete="username" />
+                      </Field>
                       {rcMsg && <Notice tone={rcMsg.tone}>{rcMsg.text}</Notice>}
-                      {tokens.length > 0 && (
-                        <form className="space-y-4 border-t border-ink-100 pt-5" noValidate onSubmit={(e) => { e.preventDefault(); doReset(); }}>
-                          <Field label={b("Reset code", "রিসেট কোড")} htmlFor="rc-tk">
-                            <input id="rc-tk" className={cx(field, "font-mono uppercase tracking-widest")} value={rc.token} onChange={(e) => setRc({ ...rc, token: e.target.value })} autoComplete="one-time-code" />
-                          </Field>
-                          <Field label={b("New password", "নতুন পাসওয়ার্ড")} htmlFor="rc-pw">
-                            {pwInput("rc-pw", rc.password, (v) => setRc({ ...rc, password: v }), "new-password")}
-                          </Field>
-                          {rc.password && <PolicyList list={rcRules} />}
-                          <Button type="submit" size="lg" className="w-full">{b("Set new password", "নতুন পাসওয়ার্ড সেট করুন")}</Button>
-                        </form>
-                      )}
-                    </>
+                      <Button type="submit" size="lg" className="w-full"><KeyRound className="h-4 w-4" /> {b("Send reset code", "রিসেট কোড পাঠান")}</Button>
+                    </form>
+                  ) : (
+                    <form className="space-y-4" noValidate onSubmit={(e) => { e.preventDefault(); doReset(); }}>
+                      {idChip(rc.identifier, () => { setTokens([]); setRcMsg(null); })}
+                      {rcMsg && <Notice tone={rcMsg.tone}>{rcMsg.text}</Notice>}
+                      <Field label={b("Reset code", "রিসেট কোড")} htmlFor="rc-tk">
+                        <input id="rc-tk" autoFocus className={cx(field, "font-mono uppercase tracking-widest")} value={rc.token} onChange={(e) => setRc({ ...rc, token: e.target.value })} autoComplete="one-time-code" />
+                      </Field>
+                      <Field label={b("New password", "নতুন পাসওয়ার্ড")} htmlFor="rc-pw">
+                        {pwInput("rc-pw", rc.password, (v) => setRc({ ...rc, password: v }), "new-password")}
+                      </Field>
+                      {rc.password && <PolicyList list={rcRules} />}
+                      <Button type="submit" size="lg" className="w-full">{b("Set new password", "নতুন পাসওয়ার্ড সেট করুন")}</Button>
+                      <button type="button" onClick={requestReset} className="w-full text-center text-sm font-medium text-ink-500 hover:text-ink-950">{b("Send a new code", "নতুন কোড পাঠান")}</button>
+                    </form>
                   )}
                 </div>
               )}
             </div>
-
-            {/* ---------- Test helpers (prototype only) ---------- */}
-            <div className="mt-10 rounded-2xl border border-dashed border-ink-200 bg-white/60">
-              <div className="flex items-center justify-between gap-2 px-4 py-3">
-                <p className="flex items-center gap-2 text-sm font-semibold text-ink-900">
-                  <MessageSquareText className="h-4 w-4 text-brand-700" /> {b("Test inbox", "টেস্ট ইনবক্স")}
-                </p>
-                <Badge tone="amber">{b("Prototype", "প্রোটোটাইপ")}</Badge>
-              </div>
-              <ul className="max-h-48 divide-y divide-ink-100 overflow-y-auto border-t border-ink-100" aria-live="polite">
-                {inbox.length === 0 && <li className="px-4 py-3 text-xs text-ink-500">{b("Codes and links you'd normally receive by SMS or email appear here.", "সাধারণত এসএমএস বা ইমেইলে আসা কোড ও লিংক এখানে দেখাবে।")}</li>}
-                {inbox.map((m, i) => (
-                  <li key={i} className="px-4 py-2.5">
-                    <span className="flex items-center gap-2 text-[11px] text-ink-500">
-                      <Badge tone={m.channel === "sms" ? "amber" : m.channel === "email" ? "blue" : "violet"}>{m.channel}</Badge>
-                      <span className="truncate">{m.to}</span>
-                    </span>
-                    <span className="mt-1 block break-all font-mono text-[12px] text-ink-900">{m.text}</span>
-                  </li>
-                ))}
-              </ul>
-              <details className="border-t border-ink-100 px-4 py-3 text-xs text-ink-600">
-                <summary className="cursor-pointer font-semibold text-ink-800">{b("Demo accounts and test tools", "ডেমো অ্যাকাউন্ট ও টেস্ট টুল")}</summary>
-                <p className="mt-2">
-                  {b("Any persona signs in as", "যেকোনো পারসোনা")} <code>&lt;id&gt;@example.com</code> / <code>{DEMO_PASSWORD}</code>. {b("Admins (e.g. arif) get an MFA step.", "অ্যাডমিন (যেমন arif) এমএফএ ধাপ পাবেন।")}
-                </p>
-                <div className="mt-2 flex flex-wrap gap-1.5">
-                  {demoIds.map((d) => (
-                    <button key={d} type="button" className="rounded-full bg-ink-100 px-2.5 py-1 font-mono text-[11px] hover:bg-ink-200" onClick={() => { setTab("signin"); setMfa(null); setSi({ identifier: d, password: DEMO_PASSWORD }); }}>
-                      {d}
-                    </button>
-                  ))}
-                </div>
-                <p className="mt-3">{b("Move the clock to test expiry:", "মেয়াদ পরীক্ষায় ঘড়ি এগিয়ে নিন:")}</p>
-                <div className="mt-1.5 flex flex-wrap gap-1.5">
-                  <Button size="sm" variant="secondary" onClick={() => setSkew((s) => s + 6 * 60 * 1000)}><TimerReset className="h-3.5 w-3.5" /> +6 {b("min", "মিনিট")}</Button>
-                  <Button size="sm" variant="secondary" onClick={() => setSkew((s) => s + 25 * 3600 * 1000)}>+25 {b("h", "ঘণ্টা")}</Button>
-                  <Button size="sm" variant="ghost" onClick={() => setSkew(0)}>{b("Reset", "রিসেট")}</Button>
-                </div>
-                <p className="mt-3 text-[11px] text-ink-500">
-                  FR-IAM-001…008 · FR-IAM-014 · {b("every step is written to the", "প্রতিটি ধাপ লেখা হয়")}{" "}
-                  <Link href="/workspace/security" className="font-medium text-brand-700 hover:underline">{b("audit log", "অডিট লগে")}</Link>
-                </p>
-              </details>
-            </div>
           </div>
-        </section>
+          <p className="mt-5 text-center text-xs text-ink-400">{b("Your number is shared with a publisher only after you agree.", "আপনার সম্মতির পরই নম্বর প্রকাশকের সাথে শেয়ার হয়।")}</p>
+        </div>
+      </div>
+
+      {/* ---------- Test inbox (prototype only): codes that would arrive by SMS or email ---------- */}
+      <div className="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-2">
+        {inboxOpen && (
+          <div role="dialog" aria-label={b("Test inbox", "টেস্ট ইনবক্স")} className="w-[min(92vw,340px)] overflow-hidden rounded-2xl border border-ink-900/[0.07] bg-white shadow-[0_24px_60px_-20px_rgba(20,30,40,0.4)]">
+            <div className="flex items-center justify-between gap-2 border-b border-ink-100 px-4 py-3">
+              <p className="text-sm font-semibold text-ink-950">{b("Test inbox", "টেস্ট ইনবক্স")}</p>
+              <span className="text-[11px] text-ink-400">{b("Prototype · nothing is really sent", "প্রোটোটাইপ · আসলে কিছু পাঠানো হয় না")}</span>
+            </div>
+            <ul className="max-h-56 divide-y divide-ink-100 overflow-y-auto" aria-live="polite">
+              {inbox.length === 0 && <li className="px-4 py-4 text-xs text-ink-500">{b("Codes and links you'd normally receive by SMS or email appear here.", "সাধারণত এসএমএস বা ইমেইলে আসা কোড ও লিংক এখানে দেখাবে।")}</li>}
+              {inbox.map((m, i) => (
+                <li key={i} className="px-4 py-2.5">
+                  <span className="flex items-center gap-2 text-[11px] text-ink-500">
+                    <Badge tone={m.channel === "sms" ? "amber" : m.channel === "email" ? "blue" : "violet"}>{m.channel}</Badge>
+                    <span className="truncate">{m.to}</span>
+                  </span>
+                  <span className="mt-1 block break-all font-mono text-[12px] text-ink-900">{m.text}</span>
+                </li>
+              ))}
+            </ul>
+            <details className="border-t border-ink-100 px-4 py-3 text-xs text-ink-600">
+              <summary className="cursor-pointer font-semibold text-ink-800">{b("Demo accounts and test tools", "ডেমো অ্যাকাউন্ট ও টেস্ট টুল")}</summary>
+              <p className="mt-2">
+                {b("Any persona signs in as", "যেকোনো পারসোনা")} <code>&lt;id&gt;@example.com</code> / <code>{DEMO_PASSWORD}</code>. {b("Admins (e.g. arif) get an MFA step.", "অ্যাডমিন (যেমন arif) এমএফএ ধাপ পাবেন।")}
+              </p>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {demoIds.map((d) => (
+                  <button key={d} type="button" className="rounded-full bg-ink-100 px-2.5 py-1 font-mono text-[11px] hover:bg-ink-200" onClick={() => { setTab("signin"); setMfa(null); setSi({ identifier: d, password: DEMO_PASSWORD }); setSiStep("pw"); setInboxOpen(false); }}>
+                    {d}
+                  </button>
+                ))}
+              </div>
+              <p className="mt-3">{b("Move the clock to test expiry:", "মেয়াদ পরীক্ষায় ঘড়ি এগিয়ে নিন:")}</p>
+              <div className="mt-1.5 flex flex-wrap gap-1.5">
+                <Button size="sm" variant="secondary" onClick={() => setSkew((s) => s + 6 * 60 * 1000)}><TimerReset className="h-3.5 w-3.5" /> +6 {b("min", "মিনিট")}</Button>
+                <Button size="sm" variant="secondary" onClick={() => setSkew((s) => s + 25 * 3600 * 1000)}>+25 {b("h", "ঘণ্টা")}</Button>
+                <Button size="sm" variant="ghost" onClick={() => setSkew(0)}>{b("Reset", "রিসেট")}</Button>
+              </div>
+              <p className="mt-3 text-[11px] text-ink-500">
+                FR-IAM-001…008 · FR-IAM-014 · {b("every step is written to the", "প্রতিটি ধাপ লেখা হয়")}{" "}
+                <Link href="/workspace/security" className="font-medium text-brand-700 hover:underline">{b("audit log", "অডিট লগে")}</Link>
+              </p>
+            </details>
+          </div>
+        )}
+        <button
+          type="button"
+          onClick={() => {
+            setInboxOpen((o) => !o);
+            setSeen(inbox.length);
+          }}
+          aria-expanded={inboxOpen}
+          className="relative inline-flex h-11 items-center gap-2 rounded-full bg-ink-950 px-4 text-[13px] font-semibold text-white shadow-lg transition hover:bg-ink-800"
+        >
+          <MessageSquareText className="h-4 w-4 text-gold-300" /> {b("Test inbox", "টেস্ট ইনবক্স")}
+          {unseen > 0 && !inboxOpen && <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-gold-300 px-1 text-[11px] font-bold text-ink-950">{unseen}</span>}
+        </button>
       </div>
     </div>
   );
