@@ -10,9 +10,8 @@ import { photo } from "@/lib/photos";
  *  partners — light, drifting dot grid, a floating stack of three photos (people at work)
  *  pricing  — dark, centred, slowly turning gold rings
  *  scope    — editorial on paper, fine ruled grid with a light band passing over it
- *  uat      — dark "test console", grid with a scan line moving down
  */
-export type BannerArt = "search" | "matching" | "partners" | "pricing" | "scope" | "uat";
+export type BannerArt = "search" | "matching" | "partners" | "pricing" | "scope";
 
 type Props = { art: BannerArt; eyebrow?: React.ReactNode; title: React.ReactNode; children?: React.ReactNode; aside?: React.ReactNode };
 
@@ -30,8 +29,6 @@ export function PageBanner(props: Props) {
       return <BusinessBanner {...props} />;
     case "scope":
       return <EditorialBanner {...props} />;
-    case "uat":
-      return <ConsoleBanner {...props} />;
     default:
       return <PhotoBanner {...props} />;
   }
@@ -165,24 +162,6 @@ function EditorialBanner({ eyebrow, title, children, aside }: Props) {
             {aside && <div className="mt-5">{aside}</div>}
           </div>
         )}
-      </div>
-    </section>
-  );
-}
-
-/* UAT centre: dark test console, grid with a scan line moving down */
-function ConsoleBanner({ eyebrow, title, children, aside }: Props) {
-  return (
-    <section className="relative isolate overflow-hidden bg-brand-900 text-white">
-      <div aria-hidden className="pn-console-grid absolute inset-0 -z-10" />
-      <div aria-hidden className="pn-scan absolute inset-x-0 top-0 -z-10 h-24" />
-      <div className="container-pn flex flex-col gap-8 py-12 sm:py-14 lg:flex-row lg:items-end lg:justify-between lg:py-16">
-        <div className="pn-rise max-w-xl">
-          {eyebrow && <Eyebrow light>{eyebrow}</Eyebrow>}
-          <h1 className="mt-2 text-[30px] font-bold leading-[1.1] tracking-tight sm:text-[42px]">{title}</h1>
-          {children && <div className="mt-3 text-[15px] text-white/70">{children}</div>}
-        </div>
-        {aside && <div className="pn-rise">{aside}</div>}
       </div>
     </section>
   );

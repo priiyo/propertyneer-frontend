@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { ArrowDownUp, BadgeCheck, Ban, Check, ChevronRight, FileX, GitCompare, Layers, MapPin, Megaphone, Ruler, Scale, ShieldCheck, Star, Users, Wallet, X } from "lucide-react";
 import { useStore } from "@/lib/store";
-import { Badge, Card, ReleaseTag, StatusPill, Table } from "@/components/ui";
+import { Card, ReleaseTag, StatusPill, Table } from "@/components/ui";
 import { UnitConverter } from "@/components/marketplace";
 import { UNITS, UNIT_LABEL, SQFT_PER } from "@/lib/units";
 import { num } from "@/lib/format";
@@ -270,7 +270,6 @@ export default function ScopePage() {
 
         <p className="mt-12 flex flex-wrap items-center gap-2 text-xs text-ink-500">
           <StatusPill status="draft" label={b("Prototype", "প্রোটোটাইপ")} /> {b("All numbers are mock data.", "সব সংখ্যা মক ডেটা।")}
-          <Link href="/uat" className="font-medium text-brand-700 hover:underline">{b("UAT checklist", "ইউএটি চেকলিস্ট")}</Link>
         </p>
       </div>
     </>
@@ -299,7 +298,7 @@ const UATS: [string, string][] = [
 
 /** SRS references in one place: functional requirements, NFR targets and UAT scenarios behind a switch. */
 function Traceability() {
-  const { b, state } = useStore();
+  const { b } = useStore();
   const [view, setView] = useState<"fr" | "nfr" | "uat">("fr");
   const [group, setGroup] = useState(FR_GROUPS[0].code);
   const g = FR_GROUPS.find((x) => x.code === group)!;
@@ -377,11 +376,10 @@ function Traceability() {
         <Card className="mt-4">
           <Table
             dense
-            head={["ID", b("Scenario", "দৃশ্যপট"), b("Result", "ফলাফল")]}
+            head={["ID", b("Scenario", "দৃশ্যপট")]}
             rows={UATS.map(([id, text]) => [
-              <Link key="i" href="/uat" className="whitespace-nowrap font-mono text-[11px] text-brand-700 hover:underline">{id}</Link>,
-              <span key="t" lang="en">{text}</span>,
-              state.uat[id] ? <StatusPill key="s" status={state.uat[id] === "pass" ? "completed" : "failed"} label={state.uat[id] === "pass" ? b("Pass", "পাস") : b("Fail", "ফেল")} /> : <Badge key="s">{b("Not run", "চালানো হয়নি")}</Badge>
+              <code key="i" className="whitespace-nowrap text-[11px]">{id}</code>,
+              <span key="t" lang="en">{text}</span>
             ])}
           />
         </Card>
