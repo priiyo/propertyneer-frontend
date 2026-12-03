@@ -112,13 +112,14 @@ export function StreetMap({
     const animate = !dropped.current;
     dropped.current = true;
     listings.forEach((l, i) => {
-      const color = l.sponsored ? "#c49a52" : "#1f5e48";
+      const color = "#1f5e48";
+      const dot = l.sponsored ? "#d8b97a" : "#fff";
       const title = `${l.id} · ${l.title}`;
       const icon = L.divIcon({
         className: "",
         iconSize: [30, 40],
         iconAnchor: [15, 38],
-        html: `<div class="pn-pin${animate ? " pn-pin-drop" : ""}${l.precision === "approximate" ? " is-approx" : ""}" style="--d:${i * 160}ms"><span class="pn-pin-pulse" style="border-color:${color}"></span><svg width="30" height="40" viewBox="-15 -38 30 40" aria-hidden="true"><path class="pn-pin-body" d="M0 0 C-10 -12 -12 -18 -12 -24 A12 12 0 1 1 12 -24 C12 -18 10 -12 0 0Z" fill="${color}" stroke="#fff" stroke-width="2.5"/><circle cy="-24" r="4.5" fill="#fff"/></svg></div>`
+        html: `<div class="pn-pin${animate ? " pn-pin-drop" : ""}${l.precision === "approximate" ? " is-approx" : ""}" style="--d:${i * 160}ms"><span class="pn-pin-pulse" style="border-color:${color}"></span><svg width="30" height="40" viewBox="-15 -38 30 40" aria-hidden="true"><path class="pn-pin-body" d="M0 0 C-10 -12 -12 -18 -12 -24 A12 12 0 1 1 12 -24 C12 -18 10 -12 0 0Z" fill="${color}" stroke="#fff" stroke-width="2.5"/><circle class="pn-pin-dot" cy="-24" r="4.5" fill="${dot}"/></svg></div>`
       });
       const m = L.marker(pts[i], { icon, title, keyboard: true, riseOnHover: true })
         .bindTooltip(title)
@@ -158,7 +159,8 @@ export function StreetMap({
     listings.forEach((l) => {
       const c = displayCoords(l);
       pts.push([c.lat, c.lng]);
-      const color = l.sponsored ? "#c49a52" : "#1f5e48";
+      const color = l.id === selectedId ? "#c49a52" : "#1f5e48";
+      const dot = l.sponsored ? "#d8b97a" : "#fff";
       const sel = l.id === selectedId;
       const title = `${l.id} · ${l.title}`;
       if (l.precision === "approximate") {
@@ -174,7 +176,7 @@ export function StreetMap({
           className: "",
           iconSize: [28, 36],
           iconAnchor: [14, 34],
-          html: `<svg width="28" height="36" viewBox="-14 -34 28 36" aria-hidden="true"><path d="M0 0 C-10 -12 -12 -18 -12 -22 A12 12 0 1 1 12 -22 C12 -18 10 -12 0 0Z" fill="${color}" stroke="${sel ? "#11100e" : "#fff"}" stroke-width="2.5"/><circle cy="-22" r="4.5" fill="#fff"/></svg>`
+          html: `<svg width="28" height="36" viewBox="-14 -34 28 36" aria-hidden="true"><path d="M0 0 C-10 -12 -12 -18 -12 -22 A12 12 0 1 1 12 -22 C12 -18 10 -12 0 0Z" fill="${color}" stroke="${sel ? "#11100e" : "#fff"}" stroke-width="2.5"/><circle cy="-22" r="4.5" fill="${sel ? "#fff" : dot}"/></svg>`
         });
         L.marker([c.lat, c.lng], { icon, title, keyboard: true })
           .bindTooltip(title)

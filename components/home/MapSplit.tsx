@@ -47,7 +47,7 @@ export function MapSplit({ listings }: { listings: Listing[] }) {
         <SectionHead
           eyebrow={b("Map view", "মানচিত্র")}
           title={b("See where every listing sits", "প্রতিটি লিস্টিং কোথায় দেখুন")}
-          sub={b("Approximate listings are shown at a point snapped to a ~1 km grid, never the exact address.", "আনুমানিক লিস্টিং ~১ কিমি গ্রিডে সরানো বিন্দুতে দেখানো হয়, সঠিক ঠিকানায় নয়।")}
+          sub={b("Approximate locations are snapped to a ~1 km grid, never the exact address.", "আনুমানিক অবস্থান ~১ কিমি গ্রিডে, সঠিক ঠিকানায় নয়।")}
           action={
             <Link href="/search" className="inline-flex items-center gap-1.5 rounded-full border border-ink-200 bg-white px-4 py-2 text-sm font-semibold text-ink-900 transition hover:border-gold-400">
               {b("Open full search", "পূর্ণ সার্চ খুলুন")} <ArrowUpRight className="h-4 w-4" />
@@ -55,8 +55,8 @@ export function MapSplit({ listings }: { listings: Listing[] }) {
           }
         />
       </Reveal>
-      <Reveal delay={110} className="mt-8 grid overflow-hidden rounded-[28px] border border-ink-100 bg-white shadow-card lg:h-[600px] lg:grid-cols-[minmax(320px,0.85fr)_1.6fr]">
-        <ul ref={listBox} className="scrollbar-thin relative max-h-[420px] divide-y divide-ink-100 overflow-y-auto lg:max-h-none" aria-label={b("Listings on the map", "মানচিত্রের লিস্টিং")}>
+      <Reveal delay={110} className="mt-8 grid overflow-hidden rounded-[28px] border border-ink-900/[0.06] bg-white shadow-[0_1px_2px_rgba(16,24,20,0.04),0_24px_60px_-30px_rgba(16,24,20,0.25)] lg:h-[600px] lg:grid-cols-[minmax(320px,0.85fr)_1.6fr]">
+        <ul ref={listBox} className="scrollbar-thin relative max-h-[420px] space-y-1 overflow-y-auto p-2 lg:max-h-none" aria-label={b("Listings on the map", "মানচিত্রের লিস্টিং")}>
           {listings.map((l) => {
             const hot = hovered === l.id;
             const sel = selected === l.id;
@@ -69,10 +69,9 @@ export function MapSplit({ listings }: { listings: Listing[] }) {
                 onMouseLeave={() => setHovered(null)}
                 onFocus={() => setHovered(l.id)}
                 onBlur={() => setHovered(null)}
-                className={cx("relative flex gap-3 p-3 transition-colors", sel ? "bg-brand-50" : hot ? "bg-canvas" : "bg-white")}
+                className={cx("relative flex gap-3 rounded-2xl p-2.5 transition-colors", sel ? "bg-gold-50 ring-1 ring-gold-300" : hot ? "bg-canvas" : "bg-white")}
               >
-                <span aria-hidden className={cx("absolute inset-y-2 left-0 w-1 rounded-r-full transition-colors", sel ? "bg-brand-600" : hot ? "bg-gold-400" : "bg-transparent")} />
-                <div className="h-20 w-24 shrink-0 overflow-hidden rounded-xl">
+                                 <div className="h-[72px] w-24 shrink-0 overflow-hidden rounded-xl">
                   <PropertyVisual category={l.category} seed={l.images[0] ?? l.id} className={cx("h-full w-full transition-transform duration-500", (hot || sel) && "scale-[1.08]")} />
                 </div>
                 <div className="min-w-0 flex-1">
@@ -80,7 +79,7 @@ export function MapSplit({ listings }: { listings: Listing[] }) {
                     <span className="text-ink-950 [&>span]:text-sm">
                       <PriceTag l={l} lang={lang} />
                     </span>
-                    <span className="shrink-0 rounded-full bg-ink-50 px-2 py-0.5 text-[10px] font-semibold text-ink-600">{cat(l.category)}</span>
+                    <span className="flex shrink-0 gap-1">{l.sponsored && <span className="rounded-full bg-gold-100 px-2 py-0.5 text-[10px] font-semibold text-gold-600">{b("Sponsored", "স্পনসরড")}</span>}<span className="rounded-full bg-ink-50 px-2 py-0.5 text-[10px] font-semibold text-ink-600">{cat(l.category)}</span></span>
                   </div>
                   <button type="button" onClick={() => select(l.id)} aria-pressed={sel} className="mt-0.5 block w-full truncate text-left text-sm font-semibold text-ink-900 hover:text-brand-700">
                     {title}
@@ -115,15 +114,20 @@ export function MapSplit({ listings }: { listings: Listing[] }) {
           ) : (
             <Schematic listings={listings} hovered={hovered} selected={selected} onHover={setHovered} onSelect={select} reveal={reveal} still={still} />
           )}
-          <div className="absolute right-3 top-3 z-[500] flex gap-1 rounded-lg bg-white/95 p-0.5 shadow">
+          <div className="absolute right-3 top-3 z-[500] flex gap-0.5 rounded-full bg-white/90 p-1 shadow-[0_6px_20px_-8px_rgba(0,0,0,0.35)] backdrop-blur">
             {(["street", "schematic"] as const).map((m) => (
-              <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)} className={cx("rounded-md px-2.5 py-1 text-[11px] font-semibold", mode === m ? "bg-ink-950 text-white" : "text-ink-600 hover:text-ink-950")}>
+              <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)} className={cx("rounded-full px-3 py-1 text-[11px] font-semibold transition", mode === m ? "bg-ink-950 text-white" : "text-ink-600 hover:text-ink-950")}>
                 {m === "street" ? b("Street", "রাস্তা") : b("Schematic", "স্কিম্যাটিক")}
               </button>
             ))}
           </div>
+          <ul aria-label={b("Map legend", "মানচিত্রের চিহ্ন")} className="absolute bottom-3 left-3 z-[500] flex flex-wrap items-center gap-3 rounded-full bg-white/90 px-3.5 py-1.5 text-[11px] font-medium text-ink-700 shadow-[0_6px_20px_-8px_rgba(0,0,0,0.35)] backdrop-blur">
+            <li className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-brand-600" aria-hidden />{b("Listing", "লিস্টিং")}</li>
+            <li className="flex items-center gap-1.5"><span className="grid h-2.5 w-2.5 place-items-center rounded-full bg-brand-600" aria-hidden><span className="h-1 w-1 rounded-full bg-gold-300" /></span>{b("Sponsored", "স্পনসরড")}</li>
+            <li className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-gold-500 ring-1 ring-ink-900" aria-hidden />{b("Selected", "নির্বাচিত")}</li>
+          </ul>
           {failed && mode === "schematic" && (
-            <p role="status" className="absolute bottom-3 left-3 z-[500] max-w-xs rounded-lg bg-amber-50 px-3 py-1.5 text-xs text-amber-900 shadow">
+            <p role="status" className="absolute bottom-12 left-3 z-[500] max-w-xs rounded-lg bg-amber-50 px-3 py-1.5 text-xs text-amber-900 shadow">
               {b("Street map tiles could not load (offline?). Showing the schematic map.", "রাস্তার মানচিত্র লোড হয়নি (অফলাইন?)। স্কিম্যাটিক দেখানো হচ্ছে।")}
             </p>
           )}
@@ -167,10 +171,10 @@ function Schematic({ listings, hovered, selected, onHover, onSelect, reveal, sti
         const p = px(c.lat, c.lng);
         const hot = hovered === l.id;
         const sel = selected === l.id;
-        const fill = hot ? "#c49a52" : l.sponsored ? "#c49a52" : "#1f5e48";
+        const fill = sel ? "#c49a52" : hot ? "#174a39" : "#1f5e48";
         return (
           <g key={l.id} transform={`translate(${p.x},${p.y})`}>
-            {reveal && <ellipse rx="13" ry="5" fill="none" stroke={l.sponsored ? "#c49a52" : "#1f5e48"} strokeWidth="2" className="pn-pin-pulse-svg" style={{ animationDelay: `${i * 160 + 600}ms` }} />}
+            {reveal && <ellipse rx="13" ry="5" fill="none" stroke="#1f5e48" strokeWidth="2" className="pn-pin-pulse-svg" style={{ animationDelay: `${i * 160 + 600}ms` }} />}
             <motion.g
               initial={false}
               animate={reveal ? { y: 0, opacity: 1 } : { y: -70, opacity: 0 }}
@@ -191,7 +195,7 @@ function Schematic({ listings, hovered, selected, onHover, onSelect, reveal, sti
                 style={{ transform: hot || sel ? "translateY(-4px) scale(1.18)" : undefined, transition: "transform .2s" }}
               >
                 <path d="M0 0 C-10 -12 -12 -18 -12 -24 A12 12 0 1 1 12 -24 C12 -18 10 -12 0 0Z" fill={fill} stroke={sel ? "#11100e" : "#fff"} strokeWidth="2.5" />
-                <circle cy="-24" r="4.5" fill="#fff" />
+                <circle cy="-24" r="4.5" fill={!sel && l.sponsored ? "#d8b97a" : "#fff"} />
               </g>
             </motion.g>
           </g>
