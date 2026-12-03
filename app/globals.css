@@ -1,0 +1,209 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-canvas text-ink-800 antialiased;
+  font-feature-settings: "ss01";
+  letter-spacing: -0.005em;
+}
+
+html[lang="bn"] body {
+  line-height: 1.6;
+}
+
+:focus-visible {
+  outline: 2px solid #2c745a;
+  outline-offset: 2px;
+}
+
+.container-pn {
+  @apply mx-auto w-full px-4 sm:px-6 lg:px-10 2xl:px-14;
+}
+
+.skip-link {
+  @apply sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-ink-900 focus:px-4 focus:py-2 focus:text-white;
+}
+
+.scrollbar-thin::-webkit-scrollbar {
+  height: 6px;
+  width: 6px;
+}
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background: #ddd7cb;
+  border-radius: 99px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Grid and flex children may shrink below their content width, so wide tables and Kanban boards scroll inside their card instead of widening the page. */
+.grid > *,
+main {
+  min-width: 0;
+}
+
+/* v0.4 luxury theme helpers */
+.font-display {
+  letter-spacing: -0.015em;
+}
+html[lang="bn"] .font-display {
+  letter-spacing: 0;
+}
+.eyebrow {
+  @apply text-[11px] font-semibold uppercase tracking-[0.2em] text-gold-600;
+}
+.hairline {
+  background-image: linear-gradient(90deg, transparent, rgba(196, 154, 82, 0.55), transparent);
+  height: 1px;
+}
+.grain {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 3px 3px;
+}
+
+/* ---------------- v0.5 motion system (home page scenes) ---------------- */
+@keyframes pn-float { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(0, -14px, 0); } }
+@keyframes pn-drift { 0%, 100% { transform: translate3d(-6%, 0, 0) scale(1); } 50% { transform: translate3d(6%, -5%, 0) scale(1.12); } }
+@keyframes pn-twinkle { 0%, 100% { opacity: 0.2; } 50% { opacity: 1; } }
+@keyframes pn-shimmer { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes pn-draw { 0% { stroke-dashoffset: var(--len, 600); opacity: 0; } 10% { opacity: 1; } 55% { stroke-dashoffset: 0; } 85% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes pn-spin { to { transform: rotate(360deg); } }
+@keyframes pn-ring { 0% { transform: scale(0.55); opacity: 0.55; } 100% { transform: scale(1.5); opacity: 0; } }
+@keyframes pn-dash { to { stroke-dashoffset: -48; } }
+@keyframes pn-cloud { from { transform: translateX(-30vw); } to { transform: translateX(115vw); } }
+@keyframes pn-cue { 0% { transform: translateY(0); opacity: 1; } 70% { transform: translateY(10px); opacity: 0; } 100% { opacity: 0; } }
+@keyframes pn-rise { from { opacity: 0; transform: translate3d(0, 28px, 0); } to { opacity: 1; transform: none; } }
+
+.pn-float { animation: pn-float 7s ease-in-out infinite; }
+.pn-drift { animation: pn-drift 22s ease-in-out infinite; }
+.pn-twinkle { animation: pn-twinkle 3.4s ease-in-out infinite; }
+.pn-shimmer { animation: pn-shimmer 14s linear infinite; }
+.pn-draw { stroke-dasharray: var(--len, 600); animation: pn-draw 9s ease-in-out infinite; }
+.pn-spin { animation: pn-spin 60s linear infinite; transform-origin: center; transform-box: fill-box; }
+.pn-ring { animation: pn-ring 5s ease-out infinite; transform-origin: center; transform-box: fill-box; }
+.pn-dash { stroke-dasharray: 6 10; animation: pn-dash 2.4s linear infinite; }
+.pn-cloud { animation: pn-cloud 70s linear infinite; }
+.pn-cue { animation: pn-cue 1.8s ease-in-out infinite; }
+.pn-rise { animation: pn-rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+
+/* Scroll reveal: hidden state is only applied by JS for content below the fold */
+.pn-reveal { transition: opacity 0.8s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.pn-reveal[data-hidden="true"] { opacity: 0; transform: translate3d(0, 32px, 0); }
+
+/* The person can pause all decorative motion (WCAG 2.2.2) */
+.motion-paused *, .motion-paused *::before, .motion-paused *::after { animation-play-state: paused !important; }
+.motion-paused .pn-reveal[data-hidden="true"] { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-iteration-count: 1 !important; }
+  .pn-reveal[data-hidden="true"] { opacity: 1; transform: none; }
+}
+
+/* ---------------- v0.6 home page (15 approved ideas) ---------------- */
+
+/* Hero skyline windows: lit windows glow, the flicker loop toggles data-on */
+.pn-win { fill: #f3d999; opacity: 0.07; transition: opacity 0.6s ease; }
+.pn-win[data-on] { opacity: 0.85; }
+
+/* Card hover: lift ~6px, pine-tinted glow, inner image zoom 1.08 (same on keyboard focus) */
+.pn-card {
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.35s ease, border-color 0.35s ease;
+  box-shadow: 0 1px 0 rgba(26, 24, 21, 0.03), 0 10px 30px -14px rgba(26, 24, 21, 0.14);
+}
+.pn-card:hover,
+.pn-card:focus-within {
+  transform: translate3d(0, -6px, 0);
+  box-shadow: 0 0 0 1px rgba(31, 94, 72, 0.1), 0 24px 48px -18px rgba(31, 94, 72, 0.42), 0 0 40px -8px rgba(44, 116, 90, 0.22);
+}
+.pn-card .pn-zoom { transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); transform-origin: center; }
+.pn-card:hover .pn-zoom,
+.pn-card:focus-within .pn-zoom { transform: scale(1.08); }
+
+/* Map pins (Leaflet divIcons on the home map): drop from above with a slight bounce, then a pulse ring */
+.pn-pin { position: relative; width: 30px; height: 40px; }
+.pn-pin svg { display: block; transition: transform 0.2s ease; transform-origin: 50% 100%; overflow: visible; }
+.pn-pin-drop svg { animation: pn-pin-drop 0.7s cubic-bezier(0.3, 1.2, 0.5, 1) both; animation-delay: var(--d, 0ms); }
+.pn-pin-pulse {
+  position: absolute; left: 50%; bottom: 0; width: 26px; height: 10px; margin-left: -13px;
+  border: 2px solid #1f5e48; border-radius: 50%; opacity: 0;
+  animation: pn-pin-pulse 2.4s ease-out infinite; animation-delay: calc(var(--d, 0ms) + 700ms);
+}
+.pn-pin.is-approx path { stroke-dasharray: 4 3; }
+.pn-pin.is-hot svg, .pn-pin.is-sel svg { transform: translateY(-4px) scale(1.18); }
+.pn-pin.is-hot .pn-pin-body { fill: #c49a52; }
+.pn-pin.is-sel .pn-pin-body { stroke: #11100e; }
+.pn-pin-pulse-svg { transform-box: fill-box; transform-origin: center; opacity: 0; animation: pn-pin-pulse 2.4s ease-out infinite; }
+@keyframes pn-pin-drop {
+  0% { transform: translate3d(0, -70px, 0); opacity: 0; }
+  55% { transform: translate3d(0, 4px, 0); opacity: 1; }
+  75% { transform: translate3d(0, -5px, 0); }
+  100% { transform: none; opacity: 1; }
+}
+@keyframes pn-pin-pulse { 0% { transform: scale(0.4); opacity: 0.85; } 100% { transform: scale(2.3); opacity: 0; } }
+
+/* Partner marquee: loops, pauses on hover / focus */
+.pn-marquee-track { animation: pn-shimmer 38s linear infinite; }
+.pn-marquee:hover .pn-marquee-track,
+.pn-marquee:focus-within .pn-marquee-track { animation-play-state: paused; }
+
+/* Paused motion must never leave content hidden mid-animation */
+.motion-paused .pn-pin-drop svg { animation: none; }
+.motion-paused .pn-pin-pulse, .motion-paused .pn-pin-pulse-svg { animation: none; opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pn-card:hover, .pn-card:focus-within { transform: none; }
+  .pn-card:hover .pn-zoom, .pn-card:focus-within .pn-zoom { transform: none; }
+  .pn-pin-drop svg { animation: none; }
+  .pn-pin-pulse, .pn-pin-pulse-svg { animation: none; opacity: 0; }
+  .pn-marquee-track { animation: none; flex-wrap: wrap; width: auto; justify-content: center; }
+  .pn-marquee-track > ul[aria-hidden] { display: none; }
+  .pn-marquee-track > ul { flex-wrap: wrap; justify-content: center; }
+}
+
+/* ---------------- Page banners for the six main navigation pages ---------------- */
+@keyframes pn-bpin { 0% { transform: translateY(-34px); opacity: 0; } 18% { opacity: 1; } 30% { transform: translateY(0); } 38% { transform: translateY(-6px); } 46%, 88% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(0); opacity: 0; } }
+@keyframes pn-grow { 0% { transform: scaleY(0.15); } 40%, 85% { transform: scaleY(1); } 100% { transform: scaleY(0.15); } }
+@keyframes pn-tick { 0%, 8% { stroke-dashoffset: 24; opacity: 0; } 20%, 85% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes pn-orbit { to { transform: rotate(360deg); } }
+@keyframes pn-counter { to { transform: rotate(-360deg); } }
+@keyframes pn-travel { 0% { transform: translateX(0); opacity: 0; } 10%, 90% { opacity: 1; } 100% { transform: translateX(var(--travel, 140px)); opacity: 0; } }
+@keyframes pn-fill { 0% { stroke-dashoffset: var(--len, 160); } 55%, 85% { stroke-dashoffset: var(--to, 30); } 100% { stroke-dashoffset: var(--len, 160); } }
+@keyframes pn-bar { 0% { transform: scaleX(0); } 60%, 85% { transform: scaleX(1); } 100% { transform: scaleX(0); } }
+.pn-bpin { animation: pn-bpin 6s cubic-bezier(0.3, 0.7, 0.3, 1) infinite both; transform-box: fill-box; transform-origin: bottom center; }
+.pn-grow { animation: pn-grow 6s cubic-bezier(0.3, 0.7, 0.3, 1) infinite both; transform-box: fill-box; transform-origin: bottom center; }
+.pn-tick { stroke-dasharray: 24; animation: pn-tick 6s ease-out infinite both; }
+.pn-orbit { animation: pn-orbit 40s linear infinite; }
+.pn-counter { animation: pn-counter 40s linear infinite; }
+.pn-travel { animation: pn-travel 3.6s ease-in-out infinite; transform-box: fill-box; }
+.pn-fill { stroke-dasharray: var(--len, 160); animation: pn-fill 6s ease-in-out infinite; }
+.pn-bar { animation: pn-bar 6s ease-in-out infinite; transform-origin: left center; transform-box: fill-box; }
+@media (prefers-reduced-motion: reduce) {
+  .pn-bpin, .pn-grow, .pn-tick, .pn-orbit, .pn-counter, .pn-travel, .pn-fill, .pn-bar { animation: none; }
+  .pn-fill { stroke-dashoffset: var(--to, 30); }
+}
+.motion-paused .pn-bpin, .motion-paused .pn-grow, .motion-paused .pn-tick, .motion-paused .pn-orbit, .motion-paused .pn-counter, .motion-paused .pn-travel, .motion-paused .pn-fill, .motion-paused .pn-bar { animation: none; }
+
+/* Tables become stacked label/value cards on phones (shared Table component) */
+@media (max-width: 639px) {
+  .pn-rtable thead { display: none; }
+  .pn-rtable, .pn-rtable tbody, .pn-rtable tr { display: block; width: 100%; }
+  .pn-rtable tr { padding: 12px 16px; }
+  .pn-rtable td { display: grid; grid-template-columns: minmax(84px, 36%) minmax(0, 1fr); gap: 12px; padding: 4px 0 !important; overflow-wrap: anywhere; }
+  .pn-rtable td:not([data-label]) { grid-template-columns: minmax(0, 1fr); }
+  .pn-rtable td[data-label]::before { content: attr(data-label); padding-top: 2px; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: #8a8478; }
+  .pn-rtable td[colspan] { display: block; text-align: center; }
+}
