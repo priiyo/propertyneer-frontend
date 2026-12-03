@@ -3,13 +3,12 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useMemo, useState } from "react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { Search } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { cx, num } from "@/lib/format";
 import { applyFilters, EMPTY_FILTERS, type Filters } from "@/lib/search";
 import { photo, type PhotoKey } from "@/lib/photos";
-import { Reveal } from "./motion";
 
 type Tab = "buy" | "rent" | "land";
 
@@ -113,7 +112,7 @@ export function HomeHero() {
         <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/25 to-black/10" />
         <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-white via-white/70 to-transparent" />
       </div>
-      <div className="container-pn flex min-h-[520px] flex-col items-center pb-28 pt-14 sm:pb-44 text-center sm:min-h-[640px] sm:pt-24 lg:h-[78svh] lg:max-h-[820px]">
+      <div className="container-pn flex min-h-[520px] flex-col items-center pb-28 pt-14 sm:pb-36 text-center sm:min-h-[640px] sm:pt-24 lg:h-[78svh] lg:max-h-[820px]">
         <h1 data-hero-row={1} className="max-w-3xl text-[34px] font-bold leading-[1.1] tracking-tight [text-shadow:0_2px_24px_rgba(0,0,0,0.35)] sm:text-5xl lg:text-[56px]">
           {t("hero.title")}
         </h1>
@@ -246,27 +245,36 @@ const TILES: Tile[] = [
 
 export function PhotoTiles() {
   const { b, lang, state } = useStore();
+  const reduce = useReducedMotion();
   const counts = useMemo(() => TILES.map((x) => applyFilters(state.listings, { ...EMPTY_FILTERS, ...x.f }, state.clock).length), [state.listings, state.clock]);
   return (
-    <section id="categories" aria-labelledby="browse-h" className="container-pn relative z-10 -mt-14 scroll-mt-24 sm:-mt-36">
-      <h2 id="browse-h" className="text-lg font-bold text-ink-950 sm:text-xl">
-        {b("Browse property in Bangladesh", "বাংলাদেশে প্রপার্টি দেখুন")}
-      </h2>
-      <ul className="mt-3 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        {TILES.map((x, i) => (
-          <Reveal as="li" key={x.key} delay={(i % 4) * 80} y={16}>
-            <Link href={x.href} className="group relative block aspect-[4/3] overflow-hidden rounded-xl bg-ink-100 shadow-card ring-1 ring-black/5 sm:aspect-[16/10]">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={photo(x.key, 640, 400)} alt="" loading="lazy" className="h-full w-full object-cover transition duration-700 ease-out group-hover:scale-[1.06]" />
-              <span className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/10 to-transparent" aria-hidden />
-              <span className="absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-3">
-                <span className="text-sm font-semibold leading-tight text-white [text-shadow:0_1px_8px_rgba(0,0,0,0.5)] sm:text-[15px]">{b(x.en, x.bn)}</span>
-                <span className="shrink-0 rounded-md bg-white px-1.5 py-0.5 text-[11px] font-bold text-ink-900 tabular-nums">{num(counts[i], lang)}</span>
-              </span>
-            </Link>
-          </Reveal>
-        ))}
-      </ul>
+    <section id="categories" aria-labelledby="browse-h" className="container-pn relative z-10 -mt-14 scroll-mt-24 sm:-mt-24">
+      <div className="mx-auto max-w-5xl">
+        <h2 id="browse-h" className="text-base font-bold text-ink-950 sm:text-lg">
+          {b("Browse property in Bangladesh", "বাংলাদেশে প্রপার্টি দেখুন")}
+        </h2>
+        <ul className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
+          {TILES.map((x, i) => (
+            <motion.li
+              key={x.key}
+              initial={reduce ? false : { opacity: 0, scale: 0.82, y: 18 }}
+              whileInView={{ opacity: 1, scale: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ type: "spring", stiffness: 260, damping: 18, delay: i * 0.06 }}
+            >
+              <Link href={x.href} className="group relative block aspect-[3/2] overflow-hidden rounded-lg bg-ink-100 shadow-card ring-1 ring-black/5 transition duration-300 hover:-translate-y-1 hover:shadow-lg">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={photo(x.key, 480, 320)} alt="" loading="lazy" className="h-full w-full object-cover transition duration-700 ease-out group-hover:scale-[1.08]" />
+                <span className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/10 to-transparent" aria-hidden />
+                <span className="absolute inset-x-0 top-0 flex items-start justify-between gap-1.5 p-2 sm:p-2.5">
+                  <span className="text-[13px] font-semibold leading-tight text-white [text-shadow:0_1px_8px_rgba(0,0,0,0.5)]">{b(x.en, x.bn)}</span>
+                  <span className="shrink-0 rounded bg-white px-1.5 py-px text-[10px] font-bold text-ink-900 tabular-nums">{num(counts[i], lang)}</span>
+                </span>
+              </Link>
+            </motion.li>
+          ))}
+        </ul>
+      </div>
     </section>
   );
 }
