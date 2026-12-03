@@ -86,7 +86,7 @@ export function FeaturedCarousel({ listings }: { listings: Listing[] }) {
             move(-1);
           }
         }}
-        className="scrollbar-thin mt-6 flex snap-x snap-mandatory gap-5 overflow-x-auto overflow-y-hidden scroll-px-4 px-4 pb-6 pt-4 focus-visible:outline-offset-[-4px] sm:scroll-px-6 sm:px-6 lg:scroll-px-10 lg:px-10 2xl:scroll-px-14 2xl:px-14"
+        className="scrollbar-thin mt-6 flex snap-x snap-mandatory gap-5 overflow-x-auto overflow-y-hidden scroll-px-4 px-4 pb-6 pt-4 focus-visible:outline-offset-[-4px] sm:scroll-px-6 sm:px-6 lg:scroll-px-[max(2rem,calc((100vw_-_80rem)/2_+_2rem))] lg:px-[max(2rem,calc((100vw_-_80rem)/2_+_2rem))]"
       >
         {listings.map((l, i) => {
           const title = lang === "bn" ? l.titleBn : l.title;
