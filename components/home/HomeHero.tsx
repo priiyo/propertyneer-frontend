@@ -189,10 +189,10 @@ export function HomeHero() {
             className={cx("absolute inset-0 h-full w-full object-cover transition-opacity duration-[1800ms] ease-out", i === slide ? "pn-kenburns opacity-100" : i === (slide + HERO_SLIDES.length - 1) % HERO_SLIDES.length ? "pn-kenburns opacity-0" : "opacity-0")}
           />
         ))}
-        <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/25 to-black/10" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/5 to-black/35 sm:from-black/55 sm:via-black/25 sm:to-black/10" />
         <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-white via-white/70 to-transparent" />
       </div>
-      <div className="container-pn flex min-h-[520px] flex-col items-center pb-28 pt-14 sm:pb-36 text-center sm:min-h-[640px] sm:pt-24 lg:h-[78svh] lg:max-h-[820px]">
+      <div className="container-pn flex min-h-[min(calc(100svh-72px),760px)] flex-col items-center pb-28 pt-10 sm:pb-36 text-center sm:min-h-[640px] sm:pt-24 lg:h-[78svh] lg:max-h-[820px]">
         <h1 data-hero-row={1} className="max-w-3xl text-[34px] font-bold leading-[1.1] tracking-tight [text-shadow:0_2px_24px_rgba(0,0,0,0.35)] sm:text-5xl lg:text-[56px]">
           <span className="sr-only">{t("hero.title")}</span>
           <span aria-hidden>
@@ -214,7 +214,7 @@ export function HomeHero() {
           {b("Homes, offices, land and industrial space across Bangladesh, with scope-labelled checks.", "বাংলাদেশজুড়ে বাড়ি, অফিস, জমি ও শিল্প স্থাপনা, পরিধি-চিহ্নিত যাচাইসহ।")}
         </p>
 
-        <div data-hero-row={3} className="mt-7 w-full max-w-2xl">
+        <div data-hero-row={3} className="mt-auto w-full max-w-2xl pt-10 sm:mt-7 sm:pt-0">
           <div className="flex items-end justify-center gap-6" role="group" aria-label={b("What are you looking for?", "আপনি কী খুঁজছেন?")}>
             {TABS.map((x) => (
               <button
