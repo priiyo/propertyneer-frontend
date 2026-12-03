@@ -89,14 +89,14 @@ export function StatusPill({ status, label }: { status: string; label?: string }
 /* ------------------------------ Cards ------------------------------ */
 
 export function Card({ children, className, as: As = "section" }: { children: React.ReactNode; className?: string; as?: "section" | "article" | "div" }) {
-  return <As className={cx("rounded-[22px] border border-ink-100/90 bg-white shadow-card", className)}>{children}</As>;
+  return <As className={cx("rounded-[18px] border border-ink-100/90 bg-white shadow-card", className)}>{children}</As>;
 }
 
 export function CardHeader({ title, subtitle, action, icon }: { title: React.ReactNode; subtitle?: React.ReactNode; action?: React.ReactNode; icon?: React.ReactNode }) {
   return (
     <div className="flex flex-wrap items-start justify-between gap-3 border-b border-ink-100/70 px-5 py-4">
       <div className="flex min-w-0 items-start gap-3">
-        {icon && <div className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-canvas text-brand-700 ring-1 ring-ink-100">{icon}</div>}
+        {icon && <div className="mt-px shrink-0 text-brand-600 [&>svg]:h-[18px] [&>svg]:w-[18px]">{icon}</div>}
         <div className="min-w-0">
           <h3 className="text-[15px] font-semibold tracking-[-0.01em] text-ink-900">{title}</h3>
           {subtitle && <p className="mt-0.5 text-xs text-ink-500">{subtitle}</p>}
@@ -111,11 +111,10 @@ export function Stat({ label, value, hint, tone = "neutral", icon, progress }: {
   const hintTone = { neutral: "text-ink-500", good: "text-emerald-700", warn: "text-amber-700", bad: "text-red-700" }[tone];
   const dot = { neutral: "bg-ink-300", good: "bg-emerald-500", warn: "bg-amber-500", bad: "bg-red-500" }[tone];
   return (
-    <div className="group relative min-w-0 overflow-hidden rounded-[18px] border border-ink-100/90 bg-white p-4 shadow-card sm:rounded-[22px] sm:p-5 transition hover:-translate-y-0.5 hover:shadow-lift">
-      <div className="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-gradient-to-br from-gold-100/70 to-transparent opacity-0 transition group-hover:opacity-100" aria-hidden />
+    <div className="relative min-w-0 overflow-hidden rounded-[18px] border border-ink-100/90 bg-white p-4 shadow-card transition-colors hover:border-ink-200 sm:p-5">
       <div className="relative flex min-h-9 items-start justify-between gap-2">
         <p className="min-w-0 pt-1 text-xs font-medium leading-snug text-ink-500 sm:text-[13px]">{label}</p>
-        {icon && <span className="hidden h-9 w-9 shrink-0 place-items-center rounded-full bg-canvas text-ink-700 ring-1 ring-ink-100 sm:grid [&>svg]:h-4 [&>svg]:w-4">{icon}</span>}
+        {icon && <span className="hidden shrink-0 pt-0.5 text-ink-400 sm:block [&>svg]:h-4 [&>svg]:w-4">{icon}</span>}
       </div>
       <p className="relative mt-1 break-words text-[22px] font-semibold leading-tight sm:text-[28px] sm:leading-none tracking-[-0.02em] text-ink-950 tabular-nums">{value}</p>
       {progress !== undefined && (
@@ -349,8 +348,8 @@ export function Notice({ tone = "info", title, children, icon }: { tone?: "info"
 
 export function EmptyState({ icon, title, body, action }: { icon: React.ReactNode; title: string; body?: string; action?: React.ReactNode }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-[22px] border border-dashed border-ink-200 bg-canvas/60 px-6 py-12 text-center">
-      <div className="grid h-12 w-12 place-items-center rounded-full bg-white text-gold-500 shadow-card ring-1 ring-ink-100">{icon}</div>
+    <div className="flex flex-col items-center justify-center rounded-[18px] border border-ink-100 bg-white px-6 py-12 text-center">
+      <div className="text-ink-300 [&>svg]:h-7 [&>svg]:w-7">{icon}</div>
       <p className="mt-4 font-semibold text-ink-900">{title}</p>
       {body && <p className="mt-1 max-w-sm text-sm text-ink-500">{body}</p>}
       {action && <div className="mt-4">{action}</div>}
@@ -397,7 +396,7 @@ export function Table({ head, rows, empty, dense }: { head: React.ReactNode[]; r
 
 export function Avatar({ text, size = "md", tone = "brand" }: { text: string; size?: "sm" | "md" | "lg"; tone?: "brand" | "gold" | "ink" }) {
   const s = { sm: "h-7 w-7 text-[10px]", md: "h-9 w-9 text-xs", lg: "h-12 w-12 text-sm" }[size];
-  const c = { brand: "bg-gradient-to-br from-brand-100 to-brand-200 text-brand-800", gold: "bg-gradient-to-br from-gold-100 to-gold-200 text-gold-600", ink: "bg-ink-900 text-gold-200" }[tone];
+  const c = { brand: "bg-brand-100 text-brand-800", gold: "bg-gold-100 text-gold-600", ink: "bg-ink-900 text-gold-200" }[tone];
   return <span className={cx("grid shrink-0 place-items-center rounded-full font-bold", s, c)} aria-hidden>{text.slice(0, 3)}</span>;
 }
 

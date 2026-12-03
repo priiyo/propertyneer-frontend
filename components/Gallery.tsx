@@ -50,39 +50,39 @@ export function Gallery({ listing, title }: { listing: Listing; title: string })
   const illustrative = !shots[0].photo;
 
   return (
-    <div className="overflow-hidden rounded-[26px] border border-ink-100 bg-white shadow-card">
-      <div className="grid gap-1 sm:grid-cols-[2fr_1fr]">
+    <div className="overflow-hidden rounded-[22px] border border-ink-100 bg-white p-2 shadow-card">
+      <div className="grid gap-2 sm:grid-cols-[2fr_1fr]">
         <button
           type="button"
           onClick={(e) => {
             opener.current = e.currentTarget;
             setOpen(true);
           }}
-          className="group relative block text-left"
+          className="group relative block overflow-hidden rounded-[16px] text-left"
           aria-label={b(`Open gallery, ${n} images`, `গ্যালারি খুলুন, ${num(n, lang)}টি ছবি`)}
         >
           <PropertyVisual category={listing.category} seed={cur.src} scene={cur.scene} className="aspect-[16/10] sm:aspect-auto sm:h-full sm:min-h-[340px]" label={`${title} — ${cap(cur, i)}`} />
-          <span className="absolute bottom-3 left-3 rounded-lg bg-ink-900/75 px-2.5 py-1 text-xs font-medium text-white">{cap(cur, i)}</span>
-          <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-lg bg-white/95 px-3 py-1.5 text-xs font-semibold text-ink-900 shadow transition group-hover:bg-white">
+          <span className="absolute bottom-3 left-3 rounded-full bg-black/40 px-3 py-1 text-xs font-medium text-white backdrop-blur-md">{cap(cur, i)}</span>
+          <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3.5 py-1.5 text-xs font-semibold text-ink-900 shadow-sm transition group-hover:bg-white">
             <Images className="h-3.5 w-3.5" /> {b(`View all ${n}`, `সব ${num(n, lang)}টি দেখুন`)}
           </span>
         </button>
-        <div className="hidden grid-rows-2 gap-1 sm:grid">
+        <div className="hidden grid-rows-2 gap-2 sm:grid">
           {[1, 2].map((k) => {
             const s = shots[(i + k) % n];
-            if (n <= k) return <div key={k} className="bg-ink-50" />;
+            if (n <= k) return <div key={k} className="rounded-[16px] bg-canvas" />;
             return (
-              <button key={k} type="button" onClick={() => setI((i + k) % n)} className="relative block" aria-label={b(`Show ${cap(s, (i + k) % n)}`, `${cap(s, (i + k) % n)} দেখান`)}>
+              <button key={k} type="button" onClick={() => setI((i + k) % n)} className="group relative block overflow-hidden rounded-[16px]" aria-label={b(`Show ${cap(s, (i + k) % n)}`, `${cap(s, (i + k) % n)} দেখান`)}>
                 <PropertyVisual category={listing.category} seed={s.src} scene={s.scene} className="h-full min-h-[168px]" />
-                <span className="absolute bottom-2 left-2 rounded bg-ink-900/70 px-2 py-0.5 text-[11px] text-white">{cap(s, (i + k) % n)}</span>
+                <span className="absolute bottom-2 left-2 rounded-full bg-black/40 px-2.5 py-0.5 text-[11px] text-white backdrop-blur-md">{cap(s, (i + k) % n)}</span>
               </button>
             );
           })}
         </div>
       </div>
-      <div className="flex items-center gap-2 overflow-x-auto p-3 scrollbar-thin">
+      <div className="flex items-center gap-2 overflow-x-auto px-1 pb-1 pt-2 scrollbar-thin">
         {shots.map((s, k) => (
-          <button key={s.src + k} type="button" onClick={() => setI(k)} aria-label={cap(s, k)} aria-pressed={i === k} className={cx("shrink-0 overflow-hidden rounded-xl ring-2", i === k ? "ring-brand-500" : "ring-transparent")}>
+          <button key={s.src + k} type="button" onClick={() => setI(k)} aria-label={cap(s, k)} aria-pressed={i === k} className={cx("shrink-0 overflow-hidden rounded-xl ring-2 ring-offset-1 transition", i === k ? "ring-brand-500" : "ring-transparent opacity-70 hover:opacity-100")}>
             <PropertyVisual category={listing.category} seed={s.src} scene={s.scene} className="h-14 w-20" />
           </button>
         ))}

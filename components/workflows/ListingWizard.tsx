@@ -197,9 +197,11 @@ export function ListingWizard() {
   if (!ready) return <p className="text-sm text-ink-600" role="status">{b("Loading…", "লোড হচ্ছে…")}</p>;
   if (!allowed)
     return (
-      <Notice tone="warn" title={b("Your role cannot publish listings", "আপনার ভূমিকা লিস্টিং প্রকাশ করতে পারে না")}>
-        {b("Switch to an owner, agent, developer, institution or property-manager persona from the top bar.", "উপরের বার থেকে মালিক, এজেন্ট, ডেভেলপার বা প্রতিষ্ঠান পারসোনা বাছুন।")}
-      </Notice>
+      <div className="mx-auto max-w-xl rounded-[18px] border border-ink-100 bg-white p-7 shadow-card sm:p-8">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-gold-600">{b("Create listing", "লিস্টিং তৈরি")}</p>
+        <h1 className="mt-2 text-xl font-semibold text-ink-950">{b("Your role cannot publish listings", "আপনার ভূমিকা লিস্টিং প্রকাশ করতে পারে না")}</h1>
+        <p className="mt-2 text-sm text-ink-600">{b("Switch to an owner, agent, developer, institution or property-manager persona from the top bar.", "উপরের বার থেকে মালিক, এজেন্ট, ডেভেলপার বা প্রতিষ্ঠান পারসোনা বাছুন।")}</p>
+      </div>
     );
   if (existing && existing.publisherId !== persona.id && existing.orgId !== persona.orgId && persona.role !== "PRODUCT_OWNER")
     return (

@@ -11,6 +11,7 @@ import { EntitlementPanel } from "@/components/dashboards/partner";
 import { PLANS, VAT_RATE } from "@/lib/mock-data";
 import { bdt, cx, dateTime } from "@/lib/format";
 import type { Invoice, PaymentEvent } from "@/lib/types";
+import { PageBanner } from "@/components/PageBanner";
 
 const GATEWAYS: { id: Invoice["gateway"]; en: string; bn: string; icon: typeof Smartphone; tone: string }[] = [
   { id: "bkash", en: "bKash", bn: "বিকাশ", icon: Smartphone, tone: "bg-pink-600" },
@@ -34,9 +35,12 @@ function CheckoutInner() {
 
   if (!plan || !org)
     return (
-      <Card className="mx-auto max-w-lg p-8 text-center">
-        <p className="font-medium text-ink-900">{b("Choose a plan first.", "আগে একটি প্ল্যান বাছুন।")}</p>
-        <Link href="/pricing" className="mt-4 inline-block rounded-full bg-ink-950 px-4 py-2 text-sm font-semibold text-white">{b("See plans", "প্ল্যান দেখুন")}</Link>
+      <Card className="mx-auto flex max-w-2xl flex-col items-start gap-5 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+        <div>
+          <p className="text-lg font-semibold text-ink-950">{b("Choose a plan first.", "আগে একটি প্ল্যান বাছুন।")}</p>
+          <p className="mt-1 text-sm text-ink-500">{b("Checkout opens from a plan on the pricing page. Prices are in Taka with 15% VAT shown before you pay.", "প্রাইসিং পেজের একটি প্ল্যান থেকে চেকআউট খোলে। মূল্য টাকায়, পরিশোধের আগে ১৫% ভ্যাট দেখানো হয়।")}</p>
+        </div>
+        <Link href="/pricing" className="inline-flex shrink-0 items-center gap-2 rounded-full bg-ink-950 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-ink-800">{b("See plans", "প্ল্যান দেখুন")}</Link>
       </Card>
     );
 
@@ -159,12 +163,17 @@ function CheckoutInner() {
 }
 
 export default function CheckoutPage() {
+  const { b } = useStore();
   return (
-    <div className="container-pn py-10">
-      <h1 className="mb-6 font-display text-3xl font-semibold text-ink-900">Checkout · চেকআউট</h1>
-      <Suspense fallback={<p className="text-sm text-ink-600">Loading…</p>}>
-        <CheckoutInner />
-      </Suspense>
-    </div>
+    <>
+      <PageBanner art="pricing" eyebrow="FR-BIL-001…010" title={b("Checkout", "চেকআউট")}>
+        {b("Pay for a plan with bKash, Nagad or card. 15% VAT is shown before you pay.", "বিকাশ, নগদ বা কার্ডে প্ল্যানের মূল্য পরিশোধ করুন। পরিশোধের আগে ১৫% ভ্যাট দেখানো হয়।")}
+      </PageBanner>
+      <div className="container-pn py-10">
+        <Suspense fallback={<p className="text-sm text-ink-600">Loading…</p>}>
+          <CheckoutInner />
+        </Suspense>
+      </div>
+    </>
   );
 }

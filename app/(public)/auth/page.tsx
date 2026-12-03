@@ -5,6 +5,7 @@ import { Suspense, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, ArrowRight, BadgeCheck, Check, CheckCircle2, Circle, Eye, EyeOff, Home, KeyRound, Lock, LogIn, LogOut, Mail, MessageSquareText, ShieldCheck, Smartphone, TimerReset } from "lucide-react";
 import { useStore } from "@/lib/store";
+import { photo } from "@/lib/photos";
 import { PERSONAS, SELF_ID, applySelfAccount } from "@/lib/dashboards";
 import { Badge, Button, Checkbox, Field, Notice, inputCls } from "@/components/ui";
 import { cx, dateTime } from "@/lib/format";
@@ -370,29 +371,29 @@ function AuthInner() {
     <div className="bg-canvas">
       <div className="mx-auto grid min-h-[calc(100svh-72px)] max-w-[1400px] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
         {/* Brand panel (desktop) */}
-        <aside className="relative hidden overflow-hidden bg-brand-900 text-white lg:flex lg:flex-col lg:justify-between lg:p-12 xl:p-14">
-          <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(216,185,122,0.22),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(75,145,116,0.35),transparent_60%)]" />
-          <div aria-hidden className="pointer-events-none absolute -bottom-24 -right-24 h-80 w-80 rounded-full border border-gold-300/20" />
-          <div aria-hidden className="pointer-events-none absolute -bottom-10 -right-10 h-48 w-48 rounded-full border border-gold-300/30" />
+        <aside className="relative isolate hidden overflow-hidden bg-ink-950 text-white lg:m-4 lg:flex lg:flex-col lg:justify-between lg:rounded-[24px] lg:p-12 xl:p-14">
+          <div aria-hidden className="absolute inset-0 -z-10">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={photo("hero", 1400, 1600)} alt="" className="pn-banner-zoom h-full w-full object-cover" />
+            <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/30 to-black/80" />
+          </div>
           <div className="relative">
-            <p className="inline-flex items-center gap-2 rounded-full border border-gold-300/30 bg-white/5 px-3 py-1 text-xs font-medium text-gold-200">
+            <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-gold-200">
               <ShieldCheck className="h-3.5 w-3.5" /> {b("Trust-first property marketplace", "আস্থাভিত্তিক প্রপার্টি মার্কেটপ্লেস")}
             </p>
-            <h2 className="mt-6 max-w-md font-display text-4xl font-medium leading-tight xl:text-[44px]">
+            <h2 className="mt-5 max-w-md text-4xl font-bold leading-[1.1] tracking-tight [text-shadow:0_2px_24px_rgba(0,0,0,0.35)] xl:text-[44px]">
               {b("Every listing tells you exactly what was ", "প্রতিটি লিস্টিং জানায় ঠিক কী ")}
-              <span className="italic text-gold-300">{b("checked", "যাচাই")}</span>
+              <span className="text-gold-300">{b("checked", "যাচাই")}</span>
               {b(".", " করা হয়েছে।")}
             </h2>
           </div>
-          <ul className="relative space-y-5">
+          <ul className="relative divide-y divide-white/15 border-y border-white/15">
             {perks.map(([Icon, title, body]) => (
-              <li key={title} className="flex gap-4">
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/10 text-gold-300 ring-1 ring-white/10">
-                  <Icon className="h-5 w-5" />
-                </span>
+              <li key={title} className="flex gap-3.5 py-4">
+                <Icon className="mt-0.5 h-[18px] w-[18px] shrink-0 text-gold-300" />
                 <span>
-                  <span className="block font-semibold">{title}</span>
-                  <span className="block text-sm text-white/65">{body}</span>
+                  <span className="block text-[15px] font-semibold">{title}</span>
+                  <span className="block text-sm text-white/70">{body}</span>
                 </span>
               </li>
             ))}

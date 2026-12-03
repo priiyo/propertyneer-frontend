@@ -498,7 +498,7 @@ export function DashHeader({ def, actions }: { def: DashboardDef; actions?: Reac
   const { lang, t, b } = useStore();
   const cat = CATEGORIES.find((c) => c.id === def.category)!;
   return (
-    <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+    <div className="mb-7 flex flex-wrap items-end justify-between gap-4 border-b border-ink-900/[0.07] pb-6">
       <div className="min-w-0">
         <p className="flex flex-wrap items-center gap-2 text-xs font-medium text-ink-500">
           <span>
@@ -509,20 +509,10 @@ export function DashHeader({ def, actions }: { def: DashboardDef; actions?: Reac
           <ReleaseTag release={def.release} />
           <span className="hidden sm:inline">{b("Phase", "ফেজ")} {def.phase}</span>
         </p>
-        <h1 className="mt-2 flex items-center gap-3.5 font-display text-[28px] font-medium leading-tight text-ink-950 sm:text-[38px]">
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-ink-950 text-gold-300 shadow-lg shadow-ink-950/20">
-            <DashIcon name={def.icon} className="h-5 w-5" />
-          </span>
-          {lang === "bn" ? def.titleBn : def.title}
-        </h1>
-        <p className="mt-2 max-w-3xl text-sm text-ink-600">{lang === "bn" ? def.summaryBn : def.summary}</p>
-        <p className="mt-2 flex flex-wrap gap-1">
-          <span className="text-[11px] text-ink-500">{t("common.srs")}:</span>
-          {def.srs.map((s) => (
-            <code key={s} className="rounded-full border border-ink-200 bg-white px-2 text-[11px] text-ink-700">
-              {s}
-            </code>
-          ))}
+        <h1 className="mt-2 text-[26px] font-semibold leading-tight tracking-[-0.02em] text-ink-950 sm:text-[32px]">{lang === "bn" ? def.titleBn : def.title}</h1>
+        <p className="mt-1.5 max-w-3xl text-sm text-ink-600">{lang === "bn" ? def.summaryBn : def.summary}</p>
+        <p className="mt-2 text-[11px] text-ink-400">
+          {t("common.srs")}: <span className="font-mono text-ink-500">{def.srs.join(" · ")}</span>
         </p>
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
@@ -541,17 +531,17 @@ export function AccessDenied({ dashId }: { dashId: string }) {
     api.logAccess("dashboard.open", `dashboard:${dashId}`, false);
   }, [api, persona.id, dashId]);
   return (
-    <div className="mx-auto max-w-xl rounded-[28px] border border-red-100 bg-white p-8 text-center shadow-card">
-      <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-red-50 text-red-600">
-        <Lock className="h-6 w-6" />
-      </div>
-      <h1 className="mt-4 text-xl font-semibold text-ink-900">{t("ws.denied")}</h1>
+    <div className="mx-auto max-w-xl rounded-[18px] border border-ink-100 bg-white p-7 shadow-card sm:p-8">
+      <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-red-600">
+        <Lock className="h-3.5 w-3.5" /> 403
+      </p>
+      <h1 className="mt-2 text-xl font-semibold text-ink-950">{t("ws.denied")}</h1>
       <p className="mt-2 text-sm text-ink-600">{t("ws.deniedBody")}</p>
       <p className="mt-3 text-xs text-ink-500">
         {persona.role} → {def ? (lang === "bn" ? def.titleBn : def.title) : dashId} · {b("HTTP 403 · default-deny RBAC (§4.1)", "এইচটিটিপি ৪০৩ · ডিফল্ট-অস্বীকার আরবিএসি")}
       </p>
-      <div className="mt-6 flex justify-center gap-2">
-        <Link href={`/workspace/${persona.home}`} className="rounded-full bg-ink-950 px-5 py-2.5 text-sm font-semibold text-white">
+      <div className="mt-6 flex gap-2">
+        <Link href={`/workspace/${persona.home}`} className="rounded-full bg-ink-950 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-ink-800">
           {b("Go to my dashboard", "আমার ড্যাশবোর্ডে যান")}
         </Link>
       </div>
