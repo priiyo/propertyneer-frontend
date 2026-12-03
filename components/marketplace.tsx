@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   AlertTriangle,
   BadgeCheck,
@@ -188,84 +189,118 @@ export function TrustSummary({ l, onDetails }: { l: Listing; onDetails: () => vo
   );
 }
 
+/** "3 days ago" style age of the publisher's last availability confirmation (FR-LST freshness). */
+export function useAgo() {
+  const { state, b, lang } = useStore();
+  return (iso?: string) => {
+    if (!iso) return b("Not confirmed", "নিশ্চিত হয়নি");
+    const d = Math.max(0, -relDays(iso, state.clock));
+    if (d === 0) return b("today", "আজ");
+    if (d === 1) return b("yesterday", "গতকাল");
+    if (d < 30) return b(`${d} days ago`, `${num(d, lang)} দিন আগে`);
+    const m = Math.round(d / 30);
+    if (m < 12) return b(`${m} mo ago`, `${num(m, lang)} মাস আগে`);
+    return b(`${Math.round(m / 12)} yr ago`, `${num(Math.round(m / 12), lang)} বছর আগে`);
+  };
+}
+
 export function ListingCard({ l, onOpenChecks, highlight }: { l: Listing; onOpenChecks?: (l: Listing) => void; highlight?: boolean }) {
   const { lang, t, state, api } = useStore();
   const { cat, intent } = useLabels();
+  const ago = useAgo();
+  const reduced = useReducedMotion() ?? false;
   const saved = state.shortlist.includes(l.id);
   const title = lang === "bn" ? l.titleBn : l.title;
+  const desc = lang === "bn" ? l.descriptionBn : l.description;
+  const facts: { key: string; icon: React.ReactNode; label: string }[] = [];
+  if (l.bedrooms !== undefined) facts.push({ key: "bd", icon: <BedDouble className="h-4 w-4" />, label: `${num(l.bedrooms, lang)} ${lang === "bn" ? "বেড" : "bd"}` });
+  if (l.bathrooms !== undefined) facts.push({ key: "bt", icon: <Bath className="h-4 w-4" />, label: `${num(l.bathrooms, lang)} ${lang === "bn" ? "বাথ" : "bt"}` });
+  facts.push({ key: "sz", icon: <Maximize2 className="h-4 w-4" />, label: formatArea(l.sizeSqft, l.sizeUnit, lang) });
   return (
-    <article className={cx("group relative flex flex-col rounded-[26px] border bg-white p-2 shadow-card transition duration-300 hover:-translate-y-1 hover:shadow-lift", highlight ? "border-brand-400 ring-2 ring-brand-200" : l.sponsored ? "border-gold-200" : "border-ink-100/90")}>
-      <div className="relative overflow-hidden rounded-[20px]">
-        <div className="transition duration-500 group-hover:scale-[1.04]">
-          <PropertyVisual category={l.category} seed={l.images[0] ?? l.id} className="aspect-[4/3]" label={title} />
+    <motion.article
+      initial={reduced ? false : { opacity: 0, y: 28 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "0px 0px -40px 0px" }}
+      transition={{ duration: 0.55, ease: [0.2, 0.7, 0.2, 1] }}
+      className={cx(
+        "pn-card group relative flex h-full flex-col rounded-[22px] bg-[#fbfaf7] p-2.5 ring-1",
+        highlight ? "ring-2 ring-brand-400" : l.sponsored ? "ring-gold-200" : "ring-ink-900/[0.06]"
+      )}
+    >
+      <div className="relative overflow-hidden rounded-[16px] bg-ink-100">
+        <div className="pn-zoom">
+          <PropertyVisual category={l.category} seed={l.images[0] ?? l.id} className="aspect-[16/10]" label={title} />
         </div>
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-ink-950/70 via-ink-950/20 to-transparent" aria-hidden />
-        <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
-          <Badge tone="dark">{cat(l.category)}</Badge>
-          <Badge tone="neutral" className="bg-white/95 ring-white">{intent(l.intent)}</Badge>
+        <div className="absolute left-2.5 top-2.5 flex flex-wrap gap-1.5 text-[11px] font-semibold">
+          <span className="rounded-full bg-white/90 px-2.5 py-1 text-ink-900 shadow-sm backdrop-blur">{cat(l.category)}</span>
+          <span className="rounded-full bg-ink-950/60 px-2.5 py-1 text-white backdrop-blur">{intent(l.intent)}</span>
+          {(l.sponsored || l.featured) && <span className="rounded-full bg-gold-300 px-2.5 py-1 text-ink-950">{l.sponsored ? t("badge.sponsored") : t("badge.featured")}</span>}
         </div>
         <button
           type="button"
           onClick={() => api.toggleShortlist(l.id)}
           aria-pressed={saved}
           aria-label={`${saved ? t("detail.shortlisted") : t("detail.shortlist")}: ${title}`}
-          className={cx("absolute right-3 top-3 z-10 grid h-9 w-9 place-items-center rounded-full shadow-lg backdrop-blur transition", saved ? "bg-gold-300 text-ink-950" : "bg-white/90 text-ink-800 hover:bg-white hover:text-gold-600")}
+          className={cx("absolute right-2.5 top-2.5 z-10 grid h-8 w-8 place-items-center rounded-full shadow-sm backdrop-blur transition active:scale-90", saved ? "bg-gold-300 text-ink-950" : "bg-white/90 text-ink-700 hover:bg-white hover:text-gold-600")}
         >
           <Heart className={cx("h-4 w-4", saved && "fill-current")} />
         </button>
-        <div className="absolute inset-x-3 bottom-3 flex items-end justify-between gap-2 text-white">
-          <span className="rounded-full bg-white/95 px-3 py-1 text-ink-950 shadow-lg [&>span]:text-base">
-            <PriceTag l={l} lang={lang} />
-          </span>
-          {l.availability !== "available" ? (
-            <span className="rounded-full bg-amber-500 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-white">{l.availability.replace("_", " ")}</span>
-          ) : (
-            <span className="rounded-full bg-ink-950/55 px-2.5 py-1 text-[11px] font-medium backdrop-blur">{l.negotiable ? t("card.negotiable") : t("card.fixed")}</span>
-          )}
-        </div>
+        {l.availability !== "available" && (
+          <span className="absolute bottom-2.5 left-2.5 rounded-full bg-amber-500 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-white">{l.availability.replace("_", " ")}</span>
+        )}
       </div>
-      <div className="flex flex-1 flex-col gap-2.5 px-3 pb-3 pt-4">
-        <Link href={`/listings/${l.id}`} className="line-clamp-2 text-[16px] font-semibold leading-snug tracking-[-0.01em] text-ink-950 after:absolute after:inset-0 after:rounded-[26px] after:content-[''] hover:text-brand-700">
+
+      <div className="flex flex-1 flex-col px-1.5 pb-1 pt-3.5">
+        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 [&>span:first-child]:text-[22px]">
+          <PriceTag l={l} lang={lang} />
+          <span className="text-[11px] text-ink-400" title={`${t("card.confirmed")}: ${l.lastConfirmedAt ? date(l.lastConfirmedAt, lang) : "—"}`}>
+            {ago(l.lastConfirmedAt)}
+          </span>
+          {l.availability === "available" && <span className="ml-auto text-[11px] font-medium text-ink-500">{l.negotiable ? t("card.negotiable") : t("card.fixed")}</span>}
+        </div>
+        <Link href={`/listings/${l.id}`} className="mt-1.5 line-clamp-1 text-[17px] font-medium leading-snug text-ink-950 transition-colors after:absolute after:inset-0 after:rounded-[22px] after:content-[''] hover:text-brand-700">
           {title}
         </Link>
-        <p className="flex items-center gap-1.5 text-[13px] text-ink-600">
+        <p className="mt-1 flex items-center gap-1 text-[12px] text-ink-500">
           <MapPin className="h-3.5 w-3.5 shrink-0 text-gold-500" />
           <span className="truncate">
-            {lang === "bn" ? l.areaBn : l.area}, {l.district}
+            {lang === "bn" ? l.areaBn : l.area}, {l.district} · {l.precision === "exact" ? t("badge.exact") : t("badge.approx")}
           </span>
-          <span className="shrink-0 text-ink-400">· {l.precision === "exact" ? t("badge.exact") : t("badge.approx")}</span>
         </p>
-        <div className="flex flex-wrap items-center gap-1.5 text-xs text-ink-700">
-          {l.bedrooms !== undefined && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-canvas px-2.5 py-1">
-              <BedDouble className="h-3.5 w-3.5 text-ink-500" /> {num(l.bedrooms, lang)}
-            </span>
-          )}
-          {l.bathrooms !== undefined && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-canvas px-2.5 py-1">
-              <Bath className="h-3.5 w-3.5 text-ink-500" /> {num(l.bathrooms, lang)}
-            </span>
-          )}
-          <span className="inline-flex items-center gap-1 rounded-full bg-canvas px-2.5 py-1">
-            <Maximize2 className="h-3.5 w-3.5 text-ink-500" /> {formatArea(l.sizeSqft, l.sizeUnit, lang)}
-            {l.sizeUnit !== "sqft" && <span className="text-ink-500">({formatArea(l.sizeSqft, "sqft", lang)})</span>}
-          </span>
-        </div>
-        <div className="relative z-10 mt-auto space-y-2 border-t border-dashed border-ink-200 pt-3">
-          <TrustBadges l={l} />
-          <div className="flex items-center justify-between gap-2 text-[11px] text-ink-500">
-            <span>
-              {t("card.confirmed")}: {l.lastConfirmedAt ? date(l.lastConfirmedAt, lang) : "—"}
-            </span>
-            {onOpenChecks && l.checks.length > 0 && (
-              <button type="button" onClick={() => onOpenChecks(l)} className="font-semibold text-brand-700 hover:underline">
-                {t("detail.viewChecks")}
-              </button>
-            )}
+        <p className="mt-2 line-clamp-2 text-[13px] leading-relaxed text-ink-500">{desc}</p>
+
+        {(l.contactVerified || l.checks.length > 0) && (
+          <div className="relative z-10 mt-3 flex items-center justify-between gap-2">
+            {l.contactVerified ? (
+              <span title={lang === "bn" ? "শুধু প্রকাশকের ফোন নম্বর ওটিপি দিয়ে যাচাই; পরিচয় বা মালিকানা নয়" : "Only the publisher's phone number was verified by OTP; not identity or ownership"} className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700">
+                <Phone className="h-3 w-3" /> {t("badge.contact")}
+              </span>
+            ) : <span />}
+            {l.checks.length > 0 &&
+              (onOpenChecks ? (
+                <button type="button" onClick={() => onOpenChecks(l)} className="inline-flex shrink-0 items-center gap-1 rounded-full bg-brand-50 px-2.5 py-1 text-[11px] font-semibold text-brand-700 transition hover:bg-brand-100">
+                  <ShieldCheck className="h-3.5 w-3.5" /> {num(l.checks.length, lang)} {t("badge.checks")}
+                </button>
+              ) : (
+                <span title={l.checks.map((c) => `• ${lang === "bn" ? c.scopeBn : c.scope} (${date(c.date, lang)})`).join("\n")} className="inline-flex shrink-0 items-center gap-1 rounded-full bg-brand-50 px-2.5 py-1 text-[11px] font-semibold text-brand-700">
+                  <ShieldCheck className="h-3.5 w-3.5" /> {num(l.checks.length, lang)} {t("badge.checks")}
+                </span>
+              ))}
           </div>
+        )}
+
+        <div className="mt-auto pt-3">
+          <ul className="flex items-center justify-between border-t border-ink-900/[0.07] pt-3 text-[12.5px] text-ink-600">
+            {facts.map((f, i) => (
+              <li key={f.key} className={cx("flex items-center gap-1.5", i > 0 && "border-l border-ink-900/[0.08] pl-3", facts.length === 1 && "w-full")}>
+                <span className="text-brand-500/80" aria-hidden>{f.icon}</span>
+                {f.label}
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
-    </article>
+    </motion.article>
   );
 }
 

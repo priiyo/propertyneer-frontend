@@ -135,7 +135,7 @@ export function Stat({ label, value, hint, tone = "neutral", icon, progress }: {
 
 /* ------------------------------ Overlays ------------------------------ */
 
-function useEscape(open: boolean, onClose: () => void) {
+export function useEscape(open: boolean, onClose: () => void) {
   useEffect(() => {
     if (!open) return;
     const h = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -144,7 +144,7 @@ function useEscape(open: boolean, onClose: () => void) {
   }, [open, onClose]);
 }
 
-function useFocusTrap(open: boolean) {
+export function useFocusTrap(open: boolean) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open || !ref.current) return;

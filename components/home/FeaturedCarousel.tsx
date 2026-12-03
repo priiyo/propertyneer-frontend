@@ -2,18 +2,15 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, BedDouble, MapPin, Maximize2, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useStore } from "@/lib/store";
-import { cx, num } from "@/lib/format";
 import type { Listing } from "@/lib/types";
-import { PriceTag, useLabels } from "@/components/marketplace";
-import { PropertyVisual } from "@/components/PropertyVisual";
+import { ListingCard } from "@/components/marketplace";
 import { Reveal, SectionHead, useMotion } from "./motion";
 
 /** Horizontal scroll-snap carousel of glass cards. Prev/next buttons and ←/→ keys move one card. */
 export function FeaturedCarousel({ listings }: { listings: Listing[] }) {
-  const { b, lang } = useStore();
-  const { cat, intent } = useLabels();
+  const { b } = useStore();
   const { still } = useMotion();
   const track = useRef<HTMLUListElement>(null);
   const [edge, setEdge] = useState({ start: true, end: false });
@@ -88,53 +85,10 @@ export function FeaturedCarousel({ listings }: { listings: Listing[] }) {
         }}
         className="scrollbar-thin mt-6 flex snap-x snap-mandatory gap-5 overflow-x-auto overflow-y-hidden scroll-px-4 px-4 pb-6 pt-4 focus-visible:outline-offset-[-4px] sm:scroll-px-6 sm:px-6 lg:scroll-px-[max(2rem,calc((100vw_-_80rem)/2_+_2rem))] lg:px-[max(2rem,calc((100vw_-_80rem)/2_+_2rem))]"
       >
-        {listings.map((l, i) => {
-          const title = lang === "bn" ? l.titleBn : l.title;
+        {listings.map((l) => {
           return (
             <li key={l.id} className="w-[82%] shrink-0 snap-start sm:w-[340px] lg:w-[360px]">
-              <Reveal delay={Math.min(i, 3) * 110} className="h-full">
-                <article className="pn-card group relative flex h-full flex-col overflow-hidden rounded-[26px] border border-white/60 bg-white/40 p-2 shadow-[0_20px_50px_-24px_rgba(20,61,48,0.45)] backdrop-blur-xl">
-                  <div className="relative overflow-hidden rounded-[20px]">
-                    <div className="pn-zoom">
-                      <PropertyVisual category={l.category} seed={l.images[0] ?? l.id} className="aspect-[4/3]" label={title} />
-                    </div>
-                    <div className="absolute left-3 top-3 flex flex-wrap gap-1.5 text-[11px] font-semibold">
-                      <span className="rounded-full bg-ink-950/75 px-2.5 py-1 text-white backdrop-blur">{cat(l.category)}</span>
-                      <span className="rounded-full bg-white/85 px-2.5 py-1 text-ink-900 backdrop-blur">{intent(l.intent)}</span>
-                    </div>
-                    {l.sponsored && <span className="absolute right-3 top-3 rounded-full bg-gold-300 px-2.5 py-1 text-[11px] font-bold text-ink-950">{b("Sponsored", "স্পনসরড")}</span>}
-                  </div>
-                  <div className="flex flex-1 flex-col gap-2 px-3 pb-3 pt-4">
-                    <div className="text-ink-950 [&>span]:text-lg">
-                      <PriceTag l={l} lang={lang} />
-                    </div>
-                    <Link href={`/listings/${l.id}`} className="line-clamp-2 font-semibold leading-snug text-ink-950 after:absolute after:inset-0 after:content-[''] hover:text-brand-700">
-                      {title}
-                    </Link>
-                    <p className="flex items-center gap-1.5 text-[13px] text-ink-600">
-                      <MapPin className="h-3.5 w-3.5 shrink-0 text-gold-600" />
-                      <span className="truncate">
-                        {lang === "bn" ? l.areaBn : l.area}, {l.district}
-                      </span>
-                    </p>
-                    <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-2 text-xs text-ink-700">
-                      {l.bedrooms !== undefined && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-white/70 px-2.5 py-1">
-                          <BedDouble className="h-3.5 w-3.5 text-ink-500" /> {num(l.bedrooms, lang)}
-                        </span>
-                      )}
-                      <span className="inline-flex items-center gap-1 rounded-full bg-white/70 px-2.5 py-1">
-                        <Maximize2 className="h-3.5 w-3.5 text-ink-500" /> {num(l.sizeSqft, lang)} {b("sqft", "বর্গফুট")}
-                      </span>
-                      {l.checks.length > 0 && (
-                        <span className={cx("inline-flex items-center gap-1 rounded-full bg-brand-600/90 px-2.5 py-1 text-white")}>
-                          <ShieldCheck className="h-3.5 w-3.5" /> {num(l.checks.length, lang)} {b(l.checks.length === 1 ? "check" : "checks", "যাচাই")}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                </article>
-              </Reveal>
+              <ListingCard l={l} />
             </li>
           );
         })}
