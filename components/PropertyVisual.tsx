@@ -1,5 +1,18 @@
 import type { AssetCategory } from "@/lib/types";
 import { cx } from "@/lib/format";
+import { LISTING_PHOTOS, photoById } from "@/lib/photos";
+
+/** Which stock photo pool stands in for a listing image of this category and scene. */
+function stockPool(category: AssetCategory, scene: Scene): readonly string[] {
+  if (scene === "living") return LISTING_PHOTOS.living;
+  if (scene === "bedroom") return LISTING_PHOTOS.bedroom;
+  if (scene === "kitchen") return LISTING_PHOTOS.kitchen;
+  if (category === "land") return LISTING_PHOTOS.land;
+  if (category === "industrial") return LISTING_PHOTOS.industrial;
+  if (category === "commercial") return scene === "interior" ? LISTING_PHOTOS.commercialInterior : LISTING_PHOTOS.commercialExterior;
+  if (category === "project") return scene === "interior" ? LISTING_PHOTOS.living : LISTING_PHOTOS.project;
+  return scene === "interior" ? LISTING_PHOTOS.living : LISTING_PHOTOS.residentialExterior;
+}
 
 const PALETTES: Record<AssetCategory, [string, string, string]> = {
   residential: ["#ecdcbf", "#8fb09f", "#1f3d33"],
@@ -49,7 +62,17 @@ export function PropertyVisual({ category, seed, className, label, scene = "exte
       </div>
     );
   }
-  if (scene !== "exterior") return <SceneVisual category={category} seed={seed} className={className} label={label} scene={scene} />;
+  if (scene !== "plan") {
+    const pool = stockPool(category, scene);
+    const src = photoById(pool[hash(seed) % pool.length]);
+    return (
+      <div className={cx("relative overflow-hidden bg-ink-100", className)}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={src} alt={label ?? `${category} property photo`} loading="lazy" className="h-full w-full object-cover" />
+      </div>
+    );
+  }
+  if (scene === "plan") return <SceneVisual category={category} seed={seed} className={className} label={label} scene={scene} />;
   const [bg, mid, dark] = PALETTES[category];
   const h = hash(seed);
   const towers = 3 + (h % 3);

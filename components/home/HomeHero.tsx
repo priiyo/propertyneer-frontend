@@ -4,11 +4,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useMemo, useState } from "react";
 import { motion } from "framer-motion";
-import { ArrowRight, BadgeCheck, Building2, ChevronDown, Clock, KeyRound, LandPlot, MapPin, Search, ShieldCheck, Sparkles, TrendingDown } from "lucide-react";
+import { Search } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { cx, num } from "@/lib/format";
 import { applyFilters, EMPTY_FILTERS, type Filters } from "@/lib/search";
-import { HeroScene } from "./HeroScene";
+import { photo, type PhotoKey } from "@/lib/photos";
 import { Reveal } from "./motion";
 
 type Tab = "buy" | "rent" | "land";
@@ -58,18 +58,15 @@ const TYPES: Record<Tab, { v: string; en: string; bn: string }[]> = {
   ]
 };
 
-const TABS: { id: Tab; en: string; bn: string; icon: React.ReactNode }[] = [
-  { id: "buy", en: "Buy", bn: "কিনুন", icon: <Building2 className="h-4 w-4" /> },
-  { id: "rent", en: "Rent", bn: "ভাড়া", icon: <KeyRound className="h-4 w-4" /> },
-  { id: "land", en: "Land", bn: "জমি", icon: <LandPlot className="h-4 w-4" /> }
+const TABS: { id: Tab; en: string; bn: string }[] = [
+  { id: "buy", en: "Buy", bn: "কিনুন" },
+  { id: "rent", en: "Rent", bn: "ভাড়া" },
+  { id: "land", en: "Land", bn: "জমি" }
 ];
 
-/** Hero copy is in the first viewport, so it renders visible immediately (no entrance fade). */
-const fade = (i: number) => ({ "data-hero-row": i });
-
-/** Full-viewport hero: fills the screen below the 72px header; `bottom` (the KPI strip) sits on its lower edge. */
-export function HomeHero({ bottom }: { bottom?: React.ReactNode }) {
-  const { b, t, lang } = useStore();
+/** Photo hero: a real house photo, headline, Buy / Rent / Land tabs and one compact search bar. */
+export function HomeHero() {
+  const { b, t } = useStore();
   const router = useRouter();
   const ids = useId();
   const [tab, setTab] = useState<Tab>("buy");
@@ -105,48 +102,37 @@ export function HomeHero({ bottom }: { bottom?: React.ReactNode }) {
 
   const typeLabel = tab === "land" ? b("Deal type", "লেনদেনের ধরন") : b("Property type", "প্রপার্টির ধরন");
   const anyType = tab === "land" ? b("Any deal type", "যেকোনো ধরন") : b("Any type", "যেকোনো ধরন");
-  const selectCls = "max-w-[170px] cursor-pointer appearance-none rounded-full bg-transparent px-3 py-2.5 text-sm text-ink-700 hover:bg-canvas focus:bg-canvas focus:outline-none";
-  const mobileSelectCls = "w-full appearance-none rounded-full border border-white/20 bg-white/10 px-4 py-2 text-[13px] text-white backdrop-blur [&>option]:text-ink-900 focus:border-gold-300 focus:outline-none";
-
-
-  const title = t("hero.title");
-  const word = lang === "bn" ? "যাচাই" : "check";
-  const at = title.indexOf(word);
+  const selectCls = "max-w-[170px] cursor-pointer appearance-none rounded-full bg-transparent px-3 py-2.5 text-sm text-ink-700 hover:bg-ink-50 focus:bg-ink-50 focus:outline-none";
+  const mobileSelectCls = "w-full appearance-none rounded-full border border-white/40 bg-black/25 px-4 py-2 text-[13px] text-white backdrop-blur [&>option]:text-ink-900 focus:border-white focus:outline-none";
 
   return (
-    <section id="hero" className="relative isolate flex min-h-[calc(100svh-72px)] flex-col overflow-hidden text-white">
-      <HeroScene />
-      <div className="container-pn relative flex flex-1 flex-col items-center justify-center py-12 text-center sm:py-14">
-        <motion.p {...fade(0)} className="inline-flex max-w-full items-center gap-2 rounded-full border border-gold-300/30 bg-white/5 px-3 py-1.5 text-[11px] font-medium sm:px-3.5 sm:text-xs text-gold-200 backdrop-blur">
-          <Sparkles className="h-3.5 w-3.5" /> {t("hero.kicker")}
-        </motion.p>
-        <motion.h1 {...fade(1)} className="mt-5 max-w-4xl font-display text-[36px] font-medium leading-[1.06] sm:text-5xl lg:text-6xl">
-          {at < 0 ? (
-            title
-          ) : (
-            <>
-              {title.slice(0, at)}
-              <span className="font-display italic text-gold-300">{word}</span>
-              {title.slice(at + word.length)}
-            </>
-          )}
-        </motion.h1>
-        <motion.p {...fade(2)} className="mt-4 max-w-2xl text-sm leading-relaxed text-white/70 sm:text-base">
-          {t("hero.sub")}
-        </motion.p>
+    <section id="hero" className="relative isolate overflow-hidden text-white">
+      <div className="absolute inset-0 -z-10" aria-hidden>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={photo("hero", 2200)} alt="" className="pn-kenburns h-full w-full object-cover" fetchPriority="high" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/25 to-black/10" />
+        <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-white via-white/70 to-transparent" />
+      </div>
+      <div className="container-pn flex min-h-[520px] flex-col items-center pb-28 pt-14 sm:pb-44 text-center sm:min-h-[640px] sm:pt-24 lg:h-[78svh] lg:max-h-[820px]">
+        <h1 data-hero-row={1} className="max-w-3xl text-[34px] font-bold leading-[1.1] tracking-tight [text-shadow:0_2px_24px_rgba(0,0,0,0.35)] sm:text-5xl lg:text-[56px]">
+          {t("hero.title")}
+        </h1>
+        <p data-hero-row={2} className="mt-3 max-w-xl text-sm text-white/90 [text-shadow:0_1px_12px_rgba(0,0,0,0.4)] sm:text-base">
+          {b("Homes, offices, land and industrial space across Bangladesh, with scope-labelled checks.", "বাংলাদেশজুড়ে বাড়ি, অফিস, জমি ও শিল্প স্থাপনা, পরিধি-চিহ্নিত যাচাইসহ।")}
+        </p>
 
-        <motion.div {...fade(3)} className="mt-7 w-full max-w-3xl">
-          <div className="flex items-end justify-center gap-6 sm:justify-start sm:pl-6" role="group" aria-label={b("What are you looking for?", "আপনি কী খুঁজছেন?")}>
+        <div data-hero-row={3} className="mt-7 w-full max-w-2xl">
+          <div className="flex items-end justify-center gap-6" role="group" aria-label={b("What are you looking for?", "আপনি কী খুঁজছেন?")}>
             {TABS.map((x) => (
               <button
                 key={x.id}
                 type="button"
                 aria-pressed={tab === x.id}
                 onClick={() => switchTab(x.id)}
-                className={cx("relative inline-flex items-center gap-1.5 pb-2.5 text-[15px] font-semibold transition", tab === x.id ? "text-white" : "text-white/60 hover:text-white")}
+                className={cx("relative pb-2 text-[15px] font-semibold transition [text-shadow:0_1px_10px_rgba(0,0,0,0.4)]", tab === x.id ? "text-white" : "text-white/75 hover:text-white")}
               >
-                {x.icon} {b(x.en, x.bn)}
-                {tab === x.id && <motion.span layoutId="hero-tab" className="absolute inset-x-0 bottom-0 h-[3px] rounded-full bg-gold-300" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
+                {b(x.en, x.bn)}
+                {tab === x.id && <motion.span layoutId="hero-tab" className="absolute inset-x-0 bottom-0 h-[3px] rounded-full bg-white" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
               </button>
             ))}
           </div>
@@ -158,17 +144,16 @@ export function HomeHero({ bottom }: { bottom?: React.ReactNode }) {
               e.preventDefault();
               go();
             }}
-            className="group/search mt-1 text-left text-ink-900"
+            className="mt-2 text-left text-ink-900"
           >
-            <div className="flex items-center rounded-full bg-white p-1.5 pl-5 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.75)] ring-1 ring-white/30 transition focus-within:ring-4 focus-within:ring-gold-300/40">
+            <div className="flex items-center rounded-full bg-white p-1.5 pl-5 shadow-[0_18px_50px_-18px_rgba(0,0,0,0.55)] ring-2 ring-transparent transition focus-within:ring-brand-500">
               <label className="flex min-w-0 flex-1 items-center gap-2.5">
-                <MapPin className="h-4 w-4 shrink-0 text-gold-600" aria-hidden />
                 <span className="sr-only">{b("Area", "এলাকা")}</span>
                 <input
                   value={area}
                   onChange={(e) => setArea(e.target.value)}
                   list={`${ids}-areas`}
-                  placeholder={b("Area, e.g. Gulshan 2", "এলাকা, যেমন গুলশান ২")}
+                  placeholder={b("Area, e.g. Gulshan 2 or Dhanmondi", "এলাকা, যেমন গুলশান ২ বা ধানমন্ডি")}
                   className="w-full min-w-0 bg-transparent py-2.5 text-[15px] text-ink-900 placeholder:text-ink-400 focus:outline-none"
                 />
                 <datalist id={`${ids}-areas`}>
@@ -177,7 +162,7 @@ export function HomeHero({ bottom }: { bottom?: React.ReactNode }) {
                   ))}
                 </datalist>
               </label>
-              <span className="mx-1 hidden h-7 w-px bg-ink-100 md:block" aria-hidden />
+              <span className="mx-1 hidden h-6 w-px bg-ink-100 md:block" aria-hidden />
               <label className="hidden md:block">
                 <span className="sr-only">{typeLabel}</span>
                 <select value={type} onChange={(e) => setType(e.target.value)} className={selectCls}>
@@ -189,7 +174,7 @@ export function HomeHero({ bottom }: { bottom?: React.ReactNode }) {
                   ))}
                 </select>
               </label>
-              <span className="mx-1 hidden h-7 w-px bg-ink-100 md:block" aria-hidden />
+              <span className="mx-1 hidden h-6 w-px bg-ink-100 md:block" aria-hidden />
               <label className="hidden md:block">
                 <span className="sr-only">{b("Budget", "বাজেট")}</span>
                 <select value={budget} onChange={(e) => setBudget(e.target.value)} className={selectCls}>
@@ -202,10 +187,9 @@ export function HomeHero({ bottom }: { bottom?: React.ReactNode }) {
                 </select>
               </label>
               <button type="submit" aria-label={t("hero.cta")} className="ml-1 inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-brand-600 px-4 text-sm font-semibold text-white transition hover:bg-brand-700 active:scale-95 sm:px-5">
-                <Search className="h-4 w-4" /> <span className="hidden sm:inline">{t("hero.cta")}</span>
+                <span className="hidden sm:inline">{t("hero.cta")}</span> <Search className="h-4 w-4" />
               </button>
             </div>
-            {/* Phones: type and budget sit under the bar as two small pills */}
             <div className="mt-2 grid grid-cols-2 gap-2 md:hidden">
               <label>
                 <span className="sr-only">{typeLabel}</span>
@@ -232,59 +216,53 @@ export function HomeHero({ bottom }: { bottom?: React.ReactNode }) {
             </div>
           </form>
 
-          <div className="mt-3 flex flex-wrap items-center justify-center gap-x-2 gap-y-2 text-sm sm:justify-start sm:pl-6">
-            <span className="text-xs text-white/60">{b("Popular:", "জনপ্রিয়:")}</span>
+          <div className="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[13px] [text-shadow:0_1px_8px_rgba(0,0,0,0.45)]">
+            <span className="text-white/80">{b("Popular:", "জনপ্রিয়:")}</span>
             {POPULAR_AREAS.map((a) => (
-              <Link key={a} href={`/search?q=${encodeURIComponent(a)}`} className="rounded-full px-2 py-0.5 text-[13px] text-white/80 underline-offset-4 transition hover:text-gold-200 hover:underline">
+              <Link key={a} href={`/search?q=${encodeURIComponent(a)}`} className="font-medium text-white underline-offset-4 hover:underline">
                 {a}
               </Link>
             ))}
-            <Link href="/scope#verification" className="inline-flex w-full items-center justify-center gap-1.5 text-xs font-medium text-white/70 hover:text-gold-200 hover:underline sm:ml-auto sm:w-auto">
-              <ShieldCheck className="h-3.5 w-3.5" /> {b("Only scope-labelled checks", "শুধু পরিধি-চিহ্নিত যাচাই")}
-            </Link>
           </div>
-        </motion.div>
-
+        </div>
       </div>
-      {bottom && <div className="relative pb-6 sm:pb-8">{bottom}</div>}
-      <a href="#categories" aria-label={b("Scroll to explore", "নিচে দেখুন")} className="absolute bottom-1.5 left-1/2 hidden -translate-x-1/2 rounded-full p-1 text-white/60 transition hover:text-white motion-safe:animate-bounce [@media(min-height:760px)]:sm:block">
-        <ChevronDown className="h-5 w-5" />
-      </a>
     </section>
   );
 }
 
-/** Clean white quick-search row under the hero. Uses only the search page's own filters (SRS FR-SRC); counts are live. */
-export function QuickSearches() {
+type Tile = { key: PhotoKey; href: string; en: string; bn: string; f: Partial<Filters> };
+
+/** Photo tiles under the hero: categories and quick searches, all from the search page's own filters (SRS FR-SRC). Counts are live. */
+const TILES: Tile[] = [
+  { key: "newListings", href: "/search?sort=newest", en: "New listings", bn: "নতুন লিস্টিং", f: { sort: "newest" } },
+  { key: "newProjects", href: "/search?category=project", en: "New projects", bn: "নতুন প্রকল্প", f: { category: "project" } },
+  { key: "residential", href: "/search?category=residential", en: "Homes", bn: "বাড়ি ও অ্যাপার্টমেন্ট", f: { category: "residential" } },
+  { key: "commercial", href: "/search?category=commercial", en: "Commercial", bn: "বাণিজ্যিক", f: { category: "commercial" } },
+  { key: "land", href: "/search?category=land", en: "Land", bn: "জমি", f: { category: "land" } },
+  { key: "industrial", href: "/search?category=industrial", en: "Industrial", bn: "শিল্প", f: { category: "industrial" } },
+  { key: "review", href: "/search?professional=1", en: "Independent review", bn: "স্বাধীন পর্যালোচনা", f: { professional: true } },
+  { key: "lowPrice", href: "/search?sort=price_asc", en: "Lowest price first", bn: "কম দাম আগে", f: { sort: "price_asc" } }
+];
+
+export function PhotoTiles() {
   const { b, lang, state } = useStore();
-  const items = useMemo(() => {
-    const q = (f: Partial<Filters>, qs: string, en: string, bn: string, noteEn: string, noteBn: string, icon: React.ReactNode) => ({
-      href: `/search?${qs}`,
-      label: b(en, bn),
-      note: b(noteEn, noteBn),
-      icon,
-      count: applyFilters(state.listings, { ...EMPTY_FILTERS, ...f }, state.clock).length
-    });
-    return [
-      q({ sort: "newest" }, "sort=newest", "New listings", "নতুন লিস্টিং", "Most recent first", "সাম্প্রতিকগুলো আগে", <Clock className="h-5 w-5" />),
-      q({ category: "project" }, "category=project", "New projects", "নতুন প্রকল্প", "Under construction & ready", "নির্মাণাধীন ও প্রস্তুত", <Building2 className="h-5 w-5" />),
-      q({ professional: true }, "professional=1", "Independent review", "স্বাধীন পর্যালোচনা", "Checked by a professional", "পেশাদার দ্বারা যাচাই", <BadgeCheck className="h-5 w-5" />),
-      q({ sort: "price_asc" }, "sort=price_asc", "Lowest price first", "কম দাম আগে", "Sorted by asking price", "চাওয়া দাম অনুযায়ী", <TrendingDown className="h-5 w-5" />)
-    ];
-  }, [state.listings, state.clock, b]);
+  const counts = useMemo(() => TILES.map((x) => applyFilters(state.listings, { ...EMPTY_FILTERS, ...x.f }, state.clock).length), [state.listings, state.clock]);
   return (
-    <section aria-label={b("Quick searches", "দ্রুত সার্চ")} className="container-pn pt-12 sm:pt-16">
-      <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        {items.map((s, i) => (
-          <Reveal as="li" key={s.href} delay={i * 90}>
-            <Link href={s.href} className="group flex h-full items-center gap-3 rounded-2xl border border-ink-100 bg-white p-3.5 shadow-card transition duration-300 hover:-translate-y-1 hover:border-brand-200 hover:shadow-lift sm:gap-4 sm:p-5">
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-700 transition duration-300 group-hover:bg-brand-600 group-hover:text-white sm:h-12 sm:w-12">{s.icon}</span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm font-semibold leading-tight text-ink-950 sm:text-[15px]">{s.label}</span>
-                <span className="mt-0.5 hidden text-xs text-ink-500 sm:block">{s.note}</span>
-                <span className="mt-0.5 block text-xs font-medium text-brand-700 sm:mt-1">{b(`${s.count} listings`, `${num(s.count, lang)}টি লিস্টিং`)}</span>
+    <section id="categories" aria-labelledby="browse-h" className="container-pn relative z-10 -mt-14 scroll-mt-24 sm:-mt-36">
+      <h2 id="browse-h" className="text-lg font-bold text-ink-950 sm:text-xl">
+        {b("Browse property in Bangladesh", "বাংলাদেশে প্রপার্টি দেখুন")}
+      </h2>
+      <ul className="mt-3 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        {TILES.map((x, i) => (
+          <Reveal as="li" key={x.key} delay={(i % 4) * 80} y={16}>
+            <Link href={x.href} className="group relative block aspect-[4/3] overflow-hidden rounded-xl bg-ink-100 shadow-card ring-1 ring-black/5 sm:aspect-[16/10]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={photo(x.key, 640, 400)} alt="" loading="lazy" className="h-full w-full object-cover transition duration-700 ease-out group-hover:scale-[1.06]" />
+              <span className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/10 to-transparent" aria-hidden />
+              <span className="absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-3">
+                <span className="text-sm font-semibold leading-tight text-white [text-shadow:0_1px_8px_rgba(0,0,0,0.5)] sm:text-[15px]">{b(x.en, x.bn)}</span>
+                <span className="shrink-0 rounded-md bg-white px-1.5 py-0.5 text-[11px] font-bold text-ink-900 tabular-nums">{num(counts[i], lang)}</span>
               </span>
-              <ArrowRight className="hidden h-4 w-4 shrink-0 text-ink-300 transition duration-300 group-hover:translate-x-1 group-hover:text-brand-600 sm:block" aria-hidden />
             </Link>
           </Reveal>
         ))}

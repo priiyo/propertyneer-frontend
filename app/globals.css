@@ -207,3 +207,12 @@ html[lang="bn"] .font-display {
   .pn-rtable td[data-label]::before { content: attr(data-label); padding-top: 2px; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: #8a8478; }
   .pn-rtable td[colspan] { display: block; text-align: center; }
 }
+
+/* Photo hero: very slow zoom so the still photo feels alive */
+@keyframes pn-kenburns { from { transform: scale(1.02); } to { transform: scale(1.1); } }
+.pn-kenburns { animation: pn-kenburns 24s ease-out both; transform-origin: 55% 45%; }
+@media (prefers-reduced-motion: reduce) { .pn-kenburns { animation: none; } }
+.motion-paused .pn-kenburns { animation: none; }
+/* Split-feature photos settle in slowly when scrolled into view (scale only, no layout shift) */
+.pn-zoom-in { transition: transform 1.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.group\/split:hover .pn-zoom-in, .pn-zoom-in:hover { transform: scale(1.04); }
