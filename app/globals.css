@@ -144,8 +144,9 @@ html[lang="bn"] .font-display {
 }
 .pn-pin.is-approx path { stroke-dasharray: 4 3; }
 .pn-pin.is-hot svg, .pn-pin.is-sel svg { transform: translateY(-4px) scale(1.18); }
-.pn-pin.is-hot .pn-pin-body { fill: #c49a52; }
-.pn-pin.is-sel .pn-pin-body { stroke: #11100e; }
+.pn-pin.is-hot .pn-pin-body { fill: #174a39; }
+.pn-pin.is-sel .pn-pin-body { fill: #c49a52; stroke: #11100e; }
+.pn-pin.is-sel .pn-pin-dot { fill: #fff; }
 .pn-pin-pulse-svg { transform-box: fill-box; transform-origin: center; opacity: 0; animation: pn-pin-pulse 2.4s ease-out infinite; }
 @keyframes pn-pin-drop {
   0% { transform: translate3d(0, -70px, 0); opacity: 0; }
