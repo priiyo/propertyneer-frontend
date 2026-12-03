@@ -238,7 +238,7 @@ export function ListingWizard() {
         <div>
           <h1 className="font-display text-2xl font-semibold text-ink-900">{existing ? b("Edit listing", "লিস্টিং সম্পাদনা") : b("Create a listing", "লিস্টিং তৈরি")}</h1>
           <p className="text-sm text-ink-600">
-            FR-LST-001…010 · {form.id ? <code className="rounded bg-ink-100 px-1.5 text-xs">{form.id}</code> : b("Not saved yet", "এখনও সংরক্ষিত নয়")} {form.state && <StatusPill status={form.state} />}
+            {form.id ? <code className="rounded bg-ink-100 px-1.5 text-xs">{form.id}</code> : b("Not saved yet", "এখনও সংরক্ষিত নয়")} {form.state && <StatusPill status={form.state} />}
           </p>
         </div>
         <div className="flex items-center gap-2 text-sm text-ink-600">
@@ -262,7 +262,30 @@ export function ListingWizard() {
         </Notice>
       )}
 
-      <ol className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6" aria-label={b("Steps", "ধাপ")}>
+      <div className="rounded-2xl bg-white p-4 ring-1 ring-ink-900/[0.06] sm:hidden">
+        <div className="flex items-center justify-between gap-3 text-sm">
+          <p className="min-w-0 truncate font-semibold text-ink-950">{lang === "bn" ? STEPS[step].bn : STEPS[step].en}</p>
+          <p className="shrink-0 text-xs text-ink-500">{b(`Step ${step + 1} of ${STEPS.length}`, `ধাপ ${num(step + 1, lang)} / ${num(STEPS.length, lang)}`)}</p>
+        </div>
+        <div className="mt-3 flex gap-1.5" role="group" aria-label={b("Steps", "ধাপ")}>
+          {STEPS.map((s, i) => {
+            const bad = showErrors && stepMissing(i).length > 0;
+            const done = stepMissing(i).length === 0 && i < 5;
+            return (
+              <button
+                key={s.id}
+                type="button"
+                onClick={() => setStep(i)}
+                aria-current={step === i ? "step" : undefined}
+                aria-label={`${num(i + 1, lang)}. ${lang === "bn" ? s.bn : s.en}`}
+                className={cx("h-1.5 flex-1 rounded-full transition", step === i ? "bg-brand-600" : bad ? "bg-red-300" : done ? "bg-emerald-300" : "bg-ink-100")}
+              />
+            );
+          })}
+        </div>
+      </div>
+
+      <ol className="hidden grid-cols-2 gap-2 sm:grid sm:grid-cols-3 lg:grid-cols-6" aria-label={b("Steps", "ধাপ")}>
         {STEPS.map((s, i) => {
           const bad = showErrors && stepMissing(i).length > 0;
           return (

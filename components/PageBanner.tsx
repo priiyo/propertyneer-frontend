@@ -64,19 +64,19 @@ function LandBanner({ eyebrow, title, children, aside }: Props) {
           <path key={i} d={`M-50 ${60 + i * 38} C 200 ${20 + i * 38}, 380 ${120 + i * 38}, 620 ${70 + i * 38} S 1000 ${10 + i * 40}, 1260 ${80 + i * 36}`} />
         ))}
       </svg>
-      <div className="container-pn grid items-center gap-10 py-12 sm:py-14 lg:grid-cols-[1.05fr_1fr] lg:py-16">
+      <div className="container-pn grid items-center gap-7 py-10 sm:gap-10 sm:py-14 lg:grid-cols-[1.05fr_1fr] lg:py-16">
         <div className="pn-rise">
           {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
           <h1 className="mt-2 text-[32px] font-bold leading-[1.08] tracking-tight text-ink-950 sm:text-[44px]">{title}</h1>
           {children && <div className="mt-3 max-w-lg text-[15px] leading-relaxed text-ink-600">{children}</div>}
           {aside && <div className="mt-6">{aside}</div>}
         </div>
-        <div aria-hidden className="relative hidden lg:block">
-          <div className="relative aspect-[5/4] overflow-hidden rounded-[28px] shadow-[0_30px_70px_-35px_rgba(20,40,30,0.55)]">
+        <div aria-hidden className="relative">
+          <div className="relative aspect-[16/9] overflow-hidden rounded-[22px] shadow-[0_30px_70px_-35px_rgba(20,40,30,0.55)] lg:aspect-[5/4] lg:rounded-[28px]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={photo("landowner", 1100, 880)} alt="" className="pn-banner-zoom h-full w-full object-cover" />
             <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent" />
-            <svg viewBox="0 0 500 400" className="absolute inset-0 h-full w-full" fill="none">
+            <svg viewBox="0 0 500 400" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full" fill="none">
               <path className="pn-plot" style={{ ["--len" as string]: 760 }} d="M120 110 L300 80 L340 230 L150 265 Z" stroke="#f3e3b8" strokeWidth="2.5" strokeDasharray="760" strokeLinejoin="round" />
               <path className="pn-plot" style={{ ["--len" as string]: 560, animationDelay: "1.6s" }} d="M330 250 L430 230 L450 330 L350 345 Z" stroke="#fff" strokeOpacity=".85" strokeWidth="2" strokeDasharray="560" strokeLinejoin="round" />
               <circle cx="225" cy="172" r="6" fill="#d8b97a" />

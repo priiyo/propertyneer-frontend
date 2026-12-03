@@ -194,7 +194,7 @@ export function HomeHero() {
         <HeroFx />
         <div className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-canvas via-canvas/80 to-transparent" />
       </div>
-      <div className="container-pn flex min-h-[min(calc(100svh-72px),760px)] flex-col items-center pb-28 pt-10 sm:pb-36 text-center sm:min-h-[640px] sm:pt-24 lg:h-[78svh] lg:max-h-[820px]">
+      <div className="container-pn flex min-h-[540px] flex-col items-center pb-28 pt-10 sm:pb-36 text-center sm:min-h-[640px] sm:pt-24 lg:h-[78svh] lg:max-h-[820px]">
         <h1 data-hero-row={1} className="max-w-3xl text-[34px] font-bold leading-[1.1] tracking-tight [text-shadow:0_2px_24px_rgba(0,0,0,0.35)] sm:text-5xl lg:text-[56px]">
           <span className="sr-only">{t("hero.title")}</span>
           <span aria-hidden>
@@ -216,7 +216,7 @@ export function HomeHero() {
           {b("Homes, offices, land and industrial space across Bangladesh, with scope-labelled checks.", "বাংলাদেশজুড়ে বাড়ি, অফিস, জমি ও শিল্প স্থাপনা, পরিধি-চিহ্নিত যাচাইসহ।")}
         </p>
 
-        <div data-hero-row={3} className="mt-auto w-full max-w-2xl pt-10 sm:mt-7 sm:pt-0">
+        <div data-hero-row={3} className="mt-7 w-full max-w-2xl">
           <div className="flex items-end justify-center gap-6" role="group" aria-label={b("What are you looking for?", "আপনি কী খুঁজছেন?")}>
             {TABS.map((x) => (
               <button

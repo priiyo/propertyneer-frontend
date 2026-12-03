@@ -64,7 +64,7 @@ export function KpiRow() {
   return (
     <section id="kpis" aria-label={b("PropertyNeer in numbers", "সংখ্যায় প্রপার্টিনিয়ার")} className="container-pn pt-8 sm:pt-10">
       <div className="flex flex-col gap-3 rounded-2xl bg-white px-5 py-5 ring-1 ring-ink-100 sm:flex-row sm:items-center sm:gap-8 sm:px-6">
-        <p className="flex shrink-0 items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-500"><span className="h-3.5 w-1 rounded-full bg-gold-400" aria-hidden />{b("Month-12 targets", "১২তম মাসের লক্ষ্য")}</p>
+        <p title={b("SRS §2 target hypotheses, not live figures", "এসআরএস §২-এর লক্ষ্য, আসল সংখ্যা নয়")} className="flex shrink-0 cursor-help items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-500"><span className="h-3.5 w-1 rounded-full bg-gold-400" aria-hidden />{b("Month-12 targets", "১২তম মাসের লক্ষ্য")}</p>
         <dl className="grid flex-1 grid-cols-2 gap-x-6 gap-y-4 lg:grid-cols-4">
           {KPIS.map((k, i) => (
             <Reveal key={k.en} delay={i * 90} y={10} className="flex min-w-0 flex-col sm:border-l sm:border-ink-100 sm:pl-6 lg:first:border-l-0 lg:first:pl-0">
@@ -76,7 +76,6 @@ export function KpiRow() {
           ))}
         </dl>
       </div>
-      <p className="mt-2 text-right text-[11px] text-ink-400">{b("SRS §2 target hypotheses, not live figures", "এসআরএস §২-এর লক্ষ্য, আসল সংখ্যা নয়")}</p>
     </section>
   );
 }

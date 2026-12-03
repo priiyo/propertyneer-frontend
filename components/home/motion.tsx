@@ -60,7 +60,7 @@ export function MotionToggle() {
       aria-pressed={paused}
       aria-label={paused ? b("Play background animations", "ব্যাকগ্রাউন্ড অ্যানিমেশন চালু করুন") : b("Pause background animations", "ব্যাকগ্রাউন্ড অ্যানিমেশন থামান")}
       title={paused ? b("Play animations", "অ্যানিমেশন চালু") : b("Pause animations", "অ্যানিমেশন থামান")}
-      className="fixed bottom-4 right-4 z-40 grid h-10 w-10 place-items-center rounded-full border border-ink-200 bg-white/90 text-ink-800 shadow-lift backdrop-blur transition hover:border-gold-400"
+      className="fixed bottom-3 right-3 z-40 grid h-9 w-9 place-items-center sm:bottom-4 sm:right-4 sm:h-10 sm:w-10 rounded-full border border-ink-200 bg-white/90 text-ink-800 shadow-lift backdrop-blur transition hover:border-gold-400"
     >
       {paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
     </button>

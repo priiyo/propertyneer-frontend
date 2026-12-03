@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
-import { ArrowLeft, CalendarCheck2, CalendarClock, Copy, Flag, Heart, MapPin, MessageSquare, ShieldCheck, Video, Zap, AlertTriangle } from "lucide-react";
+import { ArrowLeft, Bath, BedDouble, Building2, Calculator, CalendarCheck2, CalendarClock, Car, Compass, Copy, Flag, Hash, Heart, Hourglass, Layers, MapPin, Maximize2, MessageSquare, ShieldCheck, Tag, Video, Zap, AlertTriangle } from "lucide-react";
 import { useStore, isPublic } from "@/lib/store";
 import { EnquiryModal, ListingCard, MapView, PriceTag, PublisherLine, ReportModal, TrustBadges, TrustSummary, VerificationDrawer, useLabels } from "@/components/marketplace";
 import { Gallery } from "@/components/Gallery";
@@ -44,18 +44,18 @@ export default function ListingDetailPage() {
 
   const title = lang === "bn" ? l.titleBn : l.title;
   const similar = state.listings.filter((x) => isPublic(x) && x.id !== l.id && (x.category === l.category || x.area === l.area)).slice(0, 3);
-  const specs: [string, string | undefined][] = [
-    [t("detail.id"), l.id],
-    [t("filter.category"), `${cat(l.category)} · ${l.subType}`],
-    [t("filter.intent"), intent(l.intent)],
-    [t("filter.size"), `${formatArea(l.sizeSqft, l.sizeUnit, lang)} ${b("(as entered)", "(যেভাবে দেওয়া)")}`],
-    [t("filter.beds"), l.bedrooms !== undefined ? num(l.bedrooms, lang) : undefined],
-    [b("Bathrooms", "বাথরুম"), l.bathrooms !== undefined ? num(l.bathrooms, lang) : undefined],
-    [b("Floor", "তলা"), l.floor],
-    [b("Building age", "ভবনের বয়স"), l.ageYears !== undefined ? `${num(l.ageYears, lang)} ${b("years", "বছর")}` : undefined],
-    [b("Facing", "মুখ"), l.bedrooms ? l.facing : undefined],
-    [b("Parking", "পার্কিং"), l.parking !== undefined ? num(l.parking, lang) : undefined],
-    [b("Price per sq ft", "প্রতি বর্গফুট"), l.priceBdt && l.intent === "sale" ? bdt(l.priceBdt / l.sizeSqft, lang) : undefined]
+  const specs: [string, string | undefined, React.ElementType][] = [
+    [t("detail.id"), l.id, Hash],
+    [t("filter.category"), `${cat(l.category)} · ${l.subType}`, Building2],
+    [t("filter.intent"), intent(l.intent), Tag],
+    [t("filter.size"), formatArea(l.sizeSqft, l.sizeUnit, lang), Maximize2],
+    [t("filter.beds"), l.bedrooms !== undefined ? num(l.bedrooms, lang) : undefined, BedDouble],
+    [b("Bathrooms", "বাথরুম"), l.bathrooms !== undefined ? num(l.bathrooms, lang) : undefined, Bath],
+    [b("Floor", "তলা"), l.floor, Layers],
+    [b("Building age", "ভবনের বয়স"), l.ageYears !== undefined ? `${num(l.ageYears, lang)} ${b("years", "বছর")}` : undefined, Hourglass],
+    [b("Facing", "মুখ"), l.bedrooms ? l.facing : undefined, Compass],
+    [b("Parking", "পার্কিং"), l.parking !== undefined ? num(l.parking, lang) : undefined, Car],
+    [b("Price per sq ft", "প্রতি বর্গফুট"), l.priceBdt && l.intent === "sale" ? bdt(l.priceBdt / l.sizeSqft, lang) : undefined, Calculator]
   ];
 
   return (
@@ -84,7 +84,7 @@ export default function ListingDetailPage() {
             </div>
             <h1 className="mt-3 font-display text-3xl font-semibold leading-tight text-ink-900 sm:text-4xl">{title}</h1>
             <p className="mt-2 flex items-center gap-1.5 text-ink-600">
-              <MapPin className="h-4 w-4" /> {lang === "bn" ? l.areaBn : l.area}, {l.district}, {l.division}
+              <MapPin className="h-4 w-4" /> {[lang === "bn" ? l.areaBn : l.area, l.district, l.division].filter((x, i, a) => x && a.indexOf(x) === i).join(", ")}
             </p>
             <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-ink-600">
               <button
@@ -108,13 +108,18 @@ export default function ListingDetailPage() {
 
           <Card>
             <CardHeader title={t("detail.specs")} />
-            <dl className="grid gap-px bg-ink-100 sm:grid-cols-2">
+            <dl className="grid grid-cols-2 gap-2.5 p-4 sm:grid-cols-3 sm:p-5">
               {specs
                 .filter(([, v]) => v)
-                .map(([k, v]) => (
-                  <div key={k} className="bg-white px-5 py-3">
-                    <dt className="text-xs text-ink-500">{k}</dt>
-                    <dd className="mt-0.5 font-medium text-ink-900">{v}</dd>
+                .map(([k, v, Icon]) => (
+                  <div key={k} className="flex min-w-0 items-center gap-3 rounded-2xl bg-canvas/70 px-3 py-2.5">
+                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white text-brand-700 ring-1 ring-ink-900/[0.05]" aria-hidden>
+                      <Icon className="h-4 w-4" />
+                    </span>
+                    <div className="min-w-0">
+                      <dt className="truncate text-[11px] text-ink-500">{k}</dt>
+                      <dd className="truncate text-sm font-semibold text-ink-900" title={v}>{v}</dd>
+                    </div>
                   </div>
                 ))}
             </dl>

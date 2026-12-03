@@ -31,28 +31,28 @@ function PricingInner() {
       {b("Prices in Taka, VAT shown before checkout. Free for buyers, tenants and owners.", "মূল্য টাকায়, চেকআউটের আগে ভ্যাট দেখানো হয়। ক্রেতা, ভাড়াটে ও মালিকদের জন্য ফ্রি।")}
     </PageBanner>
     <div className="container-pn py-10">
-      <div className="flex flex-wrap items-end gap-3">
-        <label className="text-sm text-ink-700">
-          <span className="mb-1 block font-medium">{b("Buying for", "যার জন্য কিনছেন")}</span>
-          <Select value={orgId} onChange={(e) => setOrgId(e.target.value)} className="min-w-[260px]">
+      <div className="flex flex-col gap-2 rounded-2xl bg-white p-3 ring-1 ring-ink-900/[0.06] sm:w-fit sm:flex-row sm:items-center sm:gap-3 sm:bg-transparent sm:p-0 sm:ring-0">
+        <label className="flex items-center gap-3 text-sm text-ink-700">
+          <span className="shrink-0 font-medium">{b("Buying for", "যার জন্য কিনছেন")}</span>
+          <div className="min-w-0 flex-1"><Select value={orgId} onChange={(e) => setOrgId(e.target.value)} className="w-full sm:min-w-[260px]">
             {b2bOrgs.map((o) => (
               <option key={o.id} value={o.id}>{o.name}</option>
             ))}
-          </Select>
+          </Select></div>
         </label>
         {sub && (
-          <p className="pb-2 text-sm text-ink-600">
+          <p className="text-sm text-ink-600">
             {b("Current plan", "বর্তমান প্ল্যান")}: <strong>{PLANS.find((p) => p.id === sub.planId)?.name}</strong> · {sub.status === "active" && sub.end > state.clock ? b("active", "সক্রিয়") : b("expired", "মেয়াদোত্তীর্ণ")}
           </p>
         )}
       </div>
-      <div className="mt-8 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
+      <div className="-mx-4 mt-8 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-4 pt-3 [scrollbar-width:none] sm:-mx-6 sm:scroll-px-6 sm:px-6 md:mx-0 md:grid md:snap-none md:grid-cols-2 md:gap-5 md:overflow-visible md:p-0 xl:grid-cols-4">
         {PLANS.map((p) => {
           const vat = Math.round(p.priceBdt * VAT_RATE);
           const current = sub?.planId === p.id && sub.status === "active";
           const popular = p.id === "plan-agency-pro";
           return (
-            <Card key={p.id} className={cx("pn-card relative flex flex-col overflow-hidden p-6", popular && "!border-ink-950 !bg-ink-950 text-white !shadow-[0_30px_60px_-30px_rgba(15,23,42,0.7)] xl:-mt-3 xl:mb-3")}>
+            <Card key={p.id} className={cx("pn-card relative flex w-[84%] shrink-0 snap-center flex-col overflow-hidden p-6 sm:w-[60%] md:w-auto", popular && "!border-ink-950 !bg-ink-950 text-white !shadow-[0_30px_60px_-30px_rgba(15,23,42,0.7)] xl:-mt-3 xl:mb-3")}>
               {popular && <span aria-hidden className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-gold-400/20 blur-3xl" />}
               <div className="flex items-center justify-between gap-2">
                 <h2 className={cx("text-lg font-semibold", popular ? "text-white" : "text-ink-900")}>{lang === "bn" ? p.nameBn : p.name}</h2>

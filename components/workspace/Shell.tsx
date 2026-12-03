@@ -203,7 +203,7 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
             <LogOut className="h-3.5 w-3.5" /> {b("Sign out", "সাইন আউট")}
           </Link>
         </div>
-        <p>{b("One centralized RBAC dashboard framework · 30 views", "একটি কেন্দ্রীয় আরবিএসি ড্যাশবোর্ড কাঠামো · ৩০টি ভিউ")}</p>
+        <div className="flex items-center justify-between text-ink-700 sm:hidden"><span>{b("Language", "ভাষা")}</span><LangToggle compact /></div>
       </div>
     </nav>
   );
@@ -233,7 +233,7 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
           <CompactNoticeScope>{children}</CompactNoticeScope>
         </main>
         <footer className="w-full px-4 pb-8 text-[11px] text-ink-500 sm:px-6 lg:px-8 2xl:px-12">
-          {t("footer.disclaimer")} · {b("Demo clock", "ডেমো ঘড়ি")}: {dateTime(state.clock, lang)} (Asia/Dhaka)
+          {t("footer.disclaimer")}
         </footer>
       </div>
     </div>
@@ -360,10 +360,10 @@ function TopBar({ onMenu }: { onMenu: () => void }) {
           <Menu className="h-5 w-5" />
         </button>
         <nav aria-label={b("Breadcrumb", "অবস্থান")} className="flex min-w-0 items-center gap-1.5 text-sm">
-          <Link href={`/workspace/${persona.home}`} aria-label={b("My dashboard", "আমার ড্যাশবোর্ড")} className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-ink-500 transition hover:bg-ink-50 hover:text-ink-950">
+          <Link href={`/workspace/${persona.home}`} aria-label={b("My dashboard", "আমার ড্যাশবোর্ড")} className="hidden h-8 w-8 shrink-0 place-items-center rounded-lg text-ink-500 transition hover:bg-ink-50 hover:text-ink-950 sm:grid">
             <Home className="h-[18px] w-[18px]" />
           </Link>
-          <ChevronRight className="h-3.5 w-3.5 shrink-0 text-ink-300" aria-hidden />
+          <ChevronRight className="hidden h-3.5 w-3.5 shrink-0 text-ink-300 sm:block" aria-hidden />
           {crumbCat && (
             <>
               <span className="hidden truncate text-ink-500 xl:inline">{crumbCat}</span>
@@ -409,7 +409,7 @@ function TopBar({ onMenu }: { onMenu: () => void }) {
           <Link href="/scope" aria-label={b("Scope, trust & release boundaries", "পরিধি, আস্থা ও রিলিজ সীমা")} title={b("Scope, trust & release boundaries", "পরিধি, আস্থা ও রিলিজ সীমা")} className="hidden h-9 w-9 place-items-center rounded-full text-ink-600 transition hover:bg-ink-50 hover:text-ink-950 sm:grid">
             <Info className="h-[18px] w-[18px]" />
           </Link>
-          <LangToggle compact />
+          <span className="hidden sm:contents"><LangToggle compact /></span>
           <button type="button" onClick={() => setResetOpen(true)} aria-label={t("common.reset")} title={t("common.reset")} className="hidden h-9 w-9 place-items-center rounded-full text-ink-600 transition hover:bg-ink-50 hover:text-ink-950 sm:grid">
             <RotateCcw className="h-4 w-4" />
           </button>

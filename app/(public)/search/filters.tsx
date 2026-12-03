@@ -439,7 +439,7 @@ export function FilterBar({ f, update, count, onOpenSheet, tools }: { f: Filters
               </button>
             )}
           </div>
-          <div className="flex flex-wrap items-center gap-2">{tools}</div>
+          <div className="flex min-w-0 items-center gap-1.5 overflow-x-auto [scrollbar-width:none] sm:flex-wrap sm:gap-2 sm:overflow-visible">{tools}</div>
         </div>
       </div>
     </div>

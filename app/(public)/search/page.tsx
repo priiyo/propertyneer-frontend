@@ -68,7 +68,7 @@ function SearchInner() {
             </label>
             <span className="relative">
               <ArrowUpDown className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-500" aria-hidden />
-              <select id="sort" value={f.sort} onChange={(e) => update({ sort: e.target.value as Filters["sort"] })} className="h-10 cursor-pointer appearance-none rounded-full border border-ink-900/10 bg-white pl-8 pr-8 text-[13px] font-medium text-ink-800 transition hover:border-ink-900/25 focus:border-brand-500 focus:outline-none">
+              <select id="sort" value={f.sort} onChange={(e) => update({ sort: e.target.value as Filters["sort"] })} className="h-10 max-w-[118px] cursor-pointer appearance-none rounded-full border border-ink-900/10 bg-white pl-8 pr-7 sm:max-w-none sm:pr-8 text-[13px] font-medium text-ink-800 transition hover:border-ink-900/25 focus:border-brand-500 focus:outline-none">
                 <option value="relevance">{t("sort.relevance")}</option>
                 <option value="newest">{t("sort.newest")}</option>
                 <option value="price_asc">{t("sort.priceAsc")}</option>
@@ -78,14 +78,14 @@ function SearchInner() {
             </span>
             <div className="flex h-10 rounded-full border border-ink-900/10 bg-white p-1" role="group" aria-label="View">
               <button type="button" aria-pressed={view === "list"} onClick={() => setView("list")} className={cx("flex items-center gap-1.5 rounded-full px-3 text-[13px] font-medium transition", view === "list" ? "bg-ink-950 text-white" : "text-ink-600 hover:text-ink-950")}>
-                <LayoutGrid className="h-3.5 w-3.5" /> {t("view.list")}
+                <LayoutGrid className="h-3.5 w-3.5" /> <span className="hidden sm:inline">{t("view.list")}</span>
               </button>
               <button type="button" aria-pressed={view === "map"} onClick={() => setView("map")} disabled={!state.flags["search.map_view"]} title={!state.flags["search.map_view"] ? "Disabled by feature flag search.map_view" : undefined} className={cx("flex items-center gap-1.5 rounded-full px-3 text-[13px] font-medium transition disabled:opacity-40", view === "map" ? "bg-ink-950 text-white" : "text-ink-600 hover:text-ink-950")}>
-                <MapIcon className="h-3.5 w-3.5" /> {t("view.map")}
+                <MapIcon className="h-3.5 w-3.5" /> <span className="hidden sm:inline">{t("view.map")}</span>
               </button>
             </div>
             <Link href="/workspace/buyer" aria-label={`${t("nav.shortlist")} (${state.shortlist.length})`} className="inline-flex h-10 items-center gap-1.5 rounded-full border border-ink-900/10 bg-white px-3.5 text-[13px] font-medium text-ink-800 transition hover:border-ink-900/25">
-              <Heart className="h-3.5 w-3.5" /> {t("nav.shortlist")}
+              <Heart className="h-3.5 w-3.5" /> <span className="hidden sm:inline">{t("nav.shortlist")}</span>
               {state.shortlist.length > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-gold-300 px-1 text-[11px] font-bold text-ink-950">{num(state.shortlist.length, lang)}</span>}
             </Link>
             <button
@@ -95,9 +95,10 @@ function SearchInner() {
                 setSaved(true);
               }}
               disabled={saved}
+              aria-label={saved ? b("Saved", "সংরক্ষিত") : b("Save search", "সার্চ সংরক্ষণ")}
               className="inline-flex h-10 items-center gap-1.5 rounded-full border border-ink-900/10 bg-white px-3.5 text-[13px] font-medium text-ink-800 transition hover:border-ink-900/25 disabled:text-brand-700"
             >
-              <BookmarkPlus className="h-3.5 w-3.5" /> {saved ? b("Saved", "সংরক্ষিত") : b("Save search", "সার্চ সংরক্ষণ")}
+              <BookmarkPlus className="h-3.5 w-3.5" /> <span className="hidden sm:inline">{saved ? b("Saved", "সংরক্ষিত") : b("Save search", "সার্চ সংরক্ষণ")}</span>
             </button>
           </>
         }
@@ -108,7 +109,7 @@ function SearchInner() {
             <section aria-label={t("badge.sponsored")} className="rounded-[26px] border border-gold-200/70 bg-gradient-to-br from-gold-50 to-white p-4 sm:p-5">
               <div className="mb-3 flex flex-wrap items-center gap-2">
                 <Badge tone="gold">{t("badge.sponsored")}</Badge>
-                <p className="text-xs text-gold-600">{b("Paid placement shown separately. Organic results below are ranked by relevance only (BR-006).", "পেইড প্লেসমেন্ট আলাদাভাবে দেখানো হয়। নিচের অর্গানিক ফলাফল শুধু প্রাসঙ্গিকতায় সাজানো (BR-006)।")}</p>
+                <p className="text-xs text-gold-600">{b("Shown separately. Organic results are ranked by relevance only.", "আলাদাভাবে দেখানো হয়। অর্গানিক ফলাফল শুধু প্রাসঙ্গিকতায়।")}</p>
               </div>
               <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 {sponsoredStrip.map((l) => (

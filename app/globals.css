@@ -280,3 +280,7 @@ html[lang="bn"] .font-display {
 @media (prefers-reduced-motion: reduce) { .fx-sweep, .fx-draw, .fx-topo, .fx-pin, .fx-pin-ring, .fx-aurora { animation: none; } .fx-sweep, .fx-pin-ring { display: none; } .fx-draw { stroke-dasharray: none; } }
 .motion-paused .fx-sweep, .motion-paused .fx-draw, .motion-paused .fx-topo, .motion-paused .fx-pin, .motion-paused .fx-pin-ring, .motion-paused .fx-aurora { animation: none; }
 .motion-paused .fx-draw { stroke-dasharray: none; }
+/* Image placeholder while a photo loads */
+@keyframes pn-shimmer { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+.pn-shimmer { background: linear-gradient(100deg, #ece7de 30%, #f6f2eb 50%, #ece7de 70%); background-size: 200% 100%; animation: pn-shimmer 1.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .pn-shimmer { animation: none; } }
