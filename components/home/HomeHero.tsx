@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useMemo, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { Search } from "lucide-react";
+import { ArrowRight, Search } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { cx, num } from "@/lib/format";
 import { applyFilters, EMPTY_FILTERS, type Filters } from "@/lib/search";
@@ -248,33 +248,50 @@ export function PhotoTiles() {
   const reduce = useReducedMotion();
   const counts = useMemo(() => TILES.map((x) => applyFilters(state.listings, { ...EMPTY_FILTERS, ...x.f }, state.clock).length), [state.listings, state.clock]);
   return (
-    <section id="categories" aria-labelledby="browse-h" className="container-pn relative z-10 -mt-14 scroll-mt-24 sm:-mt-24">
-      <div className="mx-auto max-w-5xl">
-        <h2 id="browse-h" className="text-base font-bold text-ink-950 sm:text-lg">
-          {b("Browse property in Bangladesh", "বাংলাদেশে প্রপার্টি দেখুন")}
-        </h2>
-        <ul className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
+    <section id="categories" aria-labelledby="browse-h" className="container-pn relative z-10 -mt-16 scroll-mt-24 sm:-mt-24">
+      <motion.div
+        initial={reduce ? false : { opacity: 0, y: 40 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.2 }}
+        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+        className="rounded-2xl bg-white p-3 shadow-[0_24px_60px_-28px_rgba(15,23,42,0.35)] ring-1 ring-ink-100 sm:p-5"
+      >
+        <div className="flex items-center justify-between gap-3 px-1 pb-3 sm:px-2">
+          <h2 id="browse-h" className="flex items-center gap-2.5 text-base font-bold text-brand-700 sm:text-lg">
+            <span className="h-4 w-1 rounded-full bg-gold-400" aria-hidden />
+            {b("Browse property in Bangladesh", "বাংলাদেশে প্রপার্টি দেখুন")}
+          </h2>
+          <Link href="/search" className="group inline-flex shrink-0 items-center gap-1 text-[13px] font-semibold text-brand-700 hover:text-brand-800">
+            {b("See all", "সব দেখুন")}
+            <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" aria-hidden />
+          </Link>
+        </div>
+        <ul className="grid grid-cols-1 gap-1 min-[420px]:grid-cols-2 lg:grid-cols-4">
           {TILES.map((x, i) => (
             <motion.li
               key={x.key}
-              initial={reduce ? false : { opacity: 0, scale: 0.82, y: 18 }}
+              initial={reduce ? false : { opacity: 0, scale: 0.9, y: 12 }}
               whileInView={{ opacity: 1, scale: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.3 }}
-              transition={{ type: "spring", stiffness: 260, damping: 18, delay: i * 0.06 }}
+              viewport={{ once: true, amount: 0.4 }}
+              transition={{ type: "spring", stiffness: 300, damping: 22, delay: 0.15 + i * 0.05 }}
             >
-              <Link href={x.href} className="group relative block aspect-[3/2] overflow-hidden rounded-lg bg-ink-100 shadow-card ring-1 ring-black/5 transition duration-300 hover:-translate-y-1 hover:shadow-lg">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={photo(x.key, 480, 320)} alt="" loading="lazy" className="h-full w-full object-cover transition duration-700 ease-out group-hover:scale-[1.08]" />
-                <span className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/10 to-transparent" aria-hidden />
-                <span className="absolute inset-x-0 top-0 flex items-start justify-between gap-1.5 p-2 sm:p-2.5">
-                  <span className="text-[13px] font-semibold leading-tight text-white [text-shadow:0_1px_8px_rgba(0,0,0,0.5)]">{b(x.en, x.bn)}</span>
-                  <span className="shrink-0 rounded bg-white px-1.5 py-px text-[10px] font-bold text-ink-900 tabular-nums">{num(counts[i], lang)}</span>
+              <Link href={x.href} className="group flex items-center gap-3 rounded-xl p-2 transition duration-300 hover:bg-canvas focus-visible:bg-canvas">
+                <span className="relative h-14 w-16 shrink-0 overflow-hidden rounded-lg bg-ink-100 ring-1 ring-black/5 sm:h-16 sm:w-20">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={photo(x.key, 240, 200)} alt="" loading="lazy" className="h-full w-full object-cover transition duration-500 ease-out group-hover:scale-110" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-semibold text-ink-900">{b(x.en, x.bn)}</span>
+                  <span className="mt-0.5 block text-xs text-ink-500 tabular-nums">{b(`${counts[i]} listings`, `${num(counts[i], lang)}টি লিস্টিং`)}</span>
+                </span>
+                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-ink-400 transition duration-300 group-hover:translate-x-0.5 group-hover:bg-ink-950 group-hover:text-white" aria-hidden>
+                  <ArrowRight className="h-3.5 w-3.5" />
                 </span>
               </Link>
             </motion.li>
           ))}
         </ul>
-      </div>
+      </motion.div>
     </section>
   );
 }

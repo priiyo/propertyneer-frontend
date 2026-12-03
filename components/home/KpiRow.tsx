@@ -62,8 +62,8 @@ const KPIS = [
 export function KpiRow() {
   const { b } = useStore();
   return (
-    <section id="kpis" aria-label={b("PropertyNeer in numbers", "সংখ্যায় প্রপার্টিনিয়ার")} className="container-pn pt-10 sm:pt-12">
-      <div className="flex flex-col gap-3 border-y border-ink-100 py-5 sm:flex-row sm:items-center sm:gap-8">
+    <section id="kpis" aria-label={b("PropertyNeer in numbers", "সংখ্যায় প্রপার্টিনিয়ার")} className="container-pn pt-8 sm:pt-10">
+      <div className="flex flex-col gap-3 rounded-2xl bg-white px-5 py-5 ring-1 ring-ink-100 sm:flex-row sm:items-center sm:gap-8 sm:px-6">
         <p className="shrink-0 text-xs font-semibold uppercase tracking-[0.12em] text-ink-500">{b("Month-12 targets", "১২তম মাসের লক্ষ্য")}</p>
         <dl className="grid flex-1 grid-cols-2 gap-x-6 gap-y-4 lg:grid-cols-4">
           {KPIS.map((k, i) => (
