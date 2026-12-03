@@ -2,7 +2,8 @@
 
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { ArrowUpDown, BookmarkPlus, ChevronDown, LayoutGrid, Map as MapIcon, SearchX } from "lucide-react";
+import Link from "next/link";
+import { ArrowUpDown, BookmarkPlus, ChevronDown, Heart, LayoutGrid, Map as MapIcon, SearchX } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { applyFilters, EMPTY_FILTERS, filtersFromParams, filtersToQuery, type Filters } from "@/lib/search";
 import { ListingCard, MapView, VerificationDrawer } from "@/components/marketplace";
@@ -83,6 +84,10 @@ function SearchInner() {
                 <MapIcon className="h-3.5 w-3.5" /> {t("view.map")}
               </button>
             </div>
+            <Link href="/workspace/buyer" aria-label={`${t("nav.shortlist")} (${state.shortlist.length})`} className="inline-flex h-10 items-center gap-1.5 rounded-full border border-ink-900/10 bg-white px-3.5 text-[13px] font-medium text-ink-800 transition hover:border-ink-900/25">
+              <Heart className="h-3.5 w-3.5" /> {t("nav.shortlist")}
+              {state.shortlist.length > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-gold-300 px-1 text-[11px] font-bold text-ink-950">{num(state.shortlist.length, lang)}</span>}
+            </Link>
             <button
               type="button"
               onClick={() => {

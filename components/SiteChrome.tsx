@@ -78,16 +78,9 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="flex items-center gap-2">
-          {/* Shortlist, language and sign-in sit together in one quiet pill */}
+          {/* Sign in sits alone in one quiet pill; shortlist and language live in the mobile menu, footer and search page */}
           <div className="flex items-center rounded-full border border-white/70 bg-white/35 p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.8),0_8px_24px_-12px_rgba(15,23,42,0.25)] ring-1 ring-ink-900/5 backdrop-blur-xl backdrop-saturate-150">
-            <Link href="/workspace/buyer" className="relative hidden h-8 w-8 place-items-center rounded-full text-ink-600 transition hover:bg-white hover:text-ink-950 hover:shadow-sm sm:grid" aria-label={`${t("nav.shortlist")} (${state.shortlist.length})`}>
-              <Heart className="h-[17px] w-[17px]" />
-              {state.shortlist.length > 0 && <span className="absolute right-0.5 top-0.5 grid h-3.5 min-w-3.5 place-items-center rounded-full bg-gold-400 px-0.5 text-[9px] font-bold leading-none text-ink-950">{state.shortlist.length}</span>}
-            </Link>
-            <span className="mx-0.5 hidden h-4 w-px bg-ink-200 sm:block" aria-hidden />
-            <LangToggle bare />
-            <span className="mx-0.5 hidden h-4 w-px bg-ink-200 sm:block" aria-hidden />
-            <Link href="/auth" aria-label={b("Sign in", "সাইন ইন")} className={cx("hidden h-8 items-center gap-1.5 whitespace-nowrap rounded-full px-2 text-[13px] font-medium text-ink-600 transition hover:bg-white hover:text-ink-950 hover:shadow-sm sm:inline-flex xl:px-3", path.startsWith("/auth") && "bg-ink-50 text-ink-950")}>
+            <Link href="/auth" aria-label={b("Sign in", "সাইন ইন")} className={cx("inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-full px-2 text-[13px] font-medium text-ink-600 transition hover:bg-white hover:text-ink-950 hover:shadow-sm xl:px-3", path.startsWith("/auth") && "bg-ink-50 text-ink-950")}>
               <LogIn className="h-4 w-4" />
               <span className="hidden xl:inline">{b("Sign in", "সাইন ইন")}</span>
             </Link>
@@ -112,6 +105,13 @@ export function SiteHeader() {
             <Link href="/auth" onClick={() => setOpen(false)} className="rounded-lg px-3 py-2.5 text-sm font-medium text-ink-800 hover:bg-ink-50">
               {b("Sign in / Register", "সাইন ইন / নিবন্ধন")}
             </Link>
+            <div className="my-1 flex items-center justify-between gap-2 border-y border-ink-200/60 py-2">
+              <Link href="/workspace/buyer" onClick={() => setOpen(false)} className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-ink-800 hover:bg-ink-50">
+                <Heart className="h-4 w-4" /> {t("nav.shortlist")}
+                {state.shortlist.length > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-gold-300 px-1 text-[11px] font-bold text-ink-950">{state.shortlist.length}</span>}
+              </Link>
+              <LangToggle />
+            </div>
             <Link href="/workspace" onClick={() => setOpen(false)} className="mt-1 rounded-full bg-ink-950 px-4 py-2.5 text-sm font-semibold text-white">
               {t("nav.workspace")}
             </Link>
@@ -157,7 +157,7 @@ export function SiteFooter() {
               {b("Prototype · mock data only · SRS PNB-SRS-001 v1.0", "প্রোটোটাইপ · শুধু নমুনা ডেটা · এসআরএস PNB-SRS-001 v1.0")}
             </p>
           </div>
-          <FooterCol className="lg:col-span-2 lg:col-start-6" title={b("Discover", "খুঁজুন")} links={[["/search?category=residential", t("cat.residential")], ["/search?category=commercial", t("cat.commercial")], ["/search?category=land", t("cat.land")], ["/search?category=industrial", t("cat.industrial")], ["/search?category=project", t("cat.project")]]} />
+          <FooterCol className="lg:col-span-2 lg:col-start-6" title={b("Discover", "খুঁজুন")} links={[["/search?category=residential", t("cat.residential")], ["/search?category=commercial", t("cat.commercial")], ["/search?category=land", t("cat.land")], ["/search?category=industrial", t("cat.industrial")], ["/search?category=project", t("cat.project")], ["/workspace/buyer", t("nav.shortlist")]]} />
           <FooterCol className="lg:col-span-2" title={b("Services", "সেবা")} links={[["/partners", t("nav.partners")], ["/matching", t("nav.matching")], ["/pricing", t("nav.pricing")], ["/workspace/nrb", b("NRB portal", "এনআরবি পোর্টাল")], ["/workspace/new-listing", t("ws.newListing")]]} />
           <FooterCol className="col-span-2 sm:col-span-1 lg:col-span-3" title={b("Trust & governance", "আস্থা ও নীতি")} links={[["/scope#verification", b("Verification label policy", "যাচাই লেবেল নীতি")], ["/scope#sponsored", b("Sponsored ranking policy", "স্পনসরড র‌্যাঙ্কিং নীতি")], ["/scope#releases", b("MVP vs R1/R2 scope", "এমভিপি বনাম আর১/আর২")], ["/scope#units", b("Land unit conversions", "জমির একক রূপান্তর")], ["/uat", t("nav.uat")]]} />
         </div>
@@ -166,8 +166,9 @@ export function SiteFooter() {
       <div className="relative border-t border-white/10">
         <div className="container-pn flex flex-col items-start justify-between gap-3 py-5 text-xs text-ink-500 sm:flex-row sm:items-center">
           <span>© 2026 PropertyNeer Bangladesh · {b("Frontend prototype v0.4", "ফ্রন্টএন্ড প্রোটোটাইপ v0.4")}</span>
-          <span className="flex items-center gap-4">
+          <span className="flex flex-wrap items-center gap-3 sm:gap-4">
             {b("Asia/Dhaka (UTC+6) · Prices in BDT", "এশিয়া/ঢাকা (ইউটিসি+৬) · মূল্য টাকায়")}
+            <LangToggle dark />
             <a href="#top" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="group inline-flex items-center gap-1.5 rounded-full border border-white/10 px-3 py-1.5 text-ink-300 transition hover:border-gold-300 hover:text-white">
               {b("Back to top", "উপরে যান")} <ArrowUp className="h-3.5 w-3.5 transition group-hover:-translate-y-0.5" />
             </a>
