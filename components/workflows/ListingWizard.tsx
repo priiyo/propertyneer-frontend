@@ -487,7 +487,7 @@ export function ListingWizard() {
                 )}
                 {form.category === "industrial" && (
                   <div className="rounded-xl border border-ink-100 p-4">
-                    <p className="mb-3 text-sm font-semibold text-ink-900">{b("Industrial utilities (FR-MAT-007)", "শিল্প সুবিধা")}</p>
+                    <p className="mb-3 text-sm font-semibold text-ink-900">{b("Industrial utilities", "শিল্প সুবিধা")}</p>
                     <div className="grid gap-3 sm:grid-cols-3">
                       <Field label={b("Power (kVA)", "বিদ্যুৎ (কেভিএ)")} htmlFor="w-kva">
                         <input id="w-kva" type="number" className={inputCls} value={form.industrial?.powerKva ?? ""} onChange={(e) => set("industrial", { ...(form.industrial ?? { updated: "" }), powerKva: Number(e.target.value) || undefined })} />
