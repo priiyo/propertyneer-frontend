@@ -84,11 +84,24 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="tools" className="container-pn grid scroll-mt-24 items-start gap-6 pb-4 pt-20 lg:grid-cols-[1fr_380px]">
-        <div className="max-w-xl">
-          <SectionHead eyebrow={b("Tools", "টুলস")} title={b("Convert Bangladeshi land units", "বাংলাদেশি জমির একক রূপান্তর")} sub={b("Katha, bigha, decimal, shotangsho and square feet, side by side.", "কাঠা, বিঘা, শতাংশ ও বর্গফুট পাশাপাশি।")} />
-        </div>
-        <UnitConverter />
+      <section id="tools" className="container-pn scroll-mt-24 pt-24">
+        <Reveal className="grid overflow-hidden rounded-3xl border border-ink-100 bg-white shadow-card lg:grid-cols-[1.1fr_1fr]">
+          <div className="relative min-h-[260px] overflow-hidden">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={photo("land", 1400, 900)} alt="" loading="lazy" className="pn-zoom-in absolute inset-0 h-full w-full object-cover" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/35 to-black/10" />
+            <div className="relative flex h-full flex-col justify-end p-6 text-white sm:p-10">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-gold-200">{b("Tools", "টুলস")}</p>
+              <h2 className="mt-2 max-w-md text-3xl font-bold leading-tight sm:text-[36px]">{b("Convert Bangladeshi land units", "বাংলাদেশি জমির একক রূপান্তর")}</h2>
+              <p className="mt-2 max-w-md text-sm text-white/80">{b("Katha, bigha, decimal, shotangsho and square feet, side by side.", "কাঠা, বিঘা, শতাংশ ও বর্গফুট পাশাপাশি।")}</p>
+            </div>
+          </div>
+          <div className="flex items-center p-5 sm:p-8 lg:p-10">
+            <div className="w-full">
+              <UnitConverter compact />
+            </div>
+          </div>
+        </Reveal>
       </section>
 
       <MotionToggle />

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, Search } from "lucide-react";
 import { useStore } from "@/lib/store";
@@ -63,13 +63,68 @@ const TABS: { id: Tab; en: string; bn: string }[] = [
   { id: "land", en: "Land", bn: "জমি" }
 ];
 
+const TYPED_AREAS = [
+  { en: "Gulshan 2", bn: "গুলশান ২" },
+  { en: "Dhanmondi", bn: "ধানমন্ডি" },
+  { en: "Bashundhara R/A", bn: "বসুন্ধরা আ/এ" },
+  { en: "Banani", bn: "বনানী" },
+  { en: "Uttara Sector 7", bn: "উত্তরা সেক্টর ৭" },
+  { en: "Purbachal", bn: "পূর্বাচল" }
+];
+
+/** Types area names into the search placeholder one letter at a time, then deletes them. Stops while the field is in use. */
+function useTypedPlaceholder(words: string[], running: boolean) {
+  const [text, setText] = useState(words[0] ?? "");
+  useEffect(() => {
+    if (!running) {
+      setText(words[0] ?? "");
+      return;
+    }
+    let w = 0;
+    let n = 0;
+    let deleting = false;
+    let timer: ReturnType<typeof setTimeout>;
+    const step = () => {
+      const word = words[w];
+      if (!deleting) {
+        n += 1;
+        setText(word.slice(0, n));
+        if (n >= word.length) {
+          deleting = true;
+          timer = setTimeout(step, 1600);
+          return;
+        }
+        timer = setTimeout(step, 85);
+      } else {
+        n -= 1;
+        setText(word.slice(0, n));
+        if (n <= 0) {
+          deleting = false;
+          w = (w + 1) % words.length;
+          timer = setTimeout(step, 350);
+          return;
+        }
+        timer = setTimeout(step, 40);
+      }
+    };
+    setText("");
+    timer = setTimeout(step, 600);
+    return () => clearTimeout(timer);
+  }, [running, words]);
+  return text;
+}
+
 /** Photo hero: a real house photo, headline, Buy / Rent / Land tabs and one compact search bar. */
 export function HomeHero() {
-  const { b, t } = useStore();
+  const { b, t, lang } = useStore();
   const router = useRouter();
   const ids = useId();
   const [tab, setTab] = useState<Tab>("buy");
   const [area, setArea] = useState("");
+  const [focused, setFocused] = useState(false);
+  const reduceMotion = useReducedMotion();
+  const words = useMemo(() => TYPED_AREAS.map((x) => (lang === "bn" ? x.bn : x.en)), [lang]);
+  const typed = useTypedPlaceholder(words, !reduceMotion && !focused && !area);
   const [type, setType] = useState("");
   const [budget, setBudget] = useState("");
 
@@ -151,8 +206,11 @@ export function HomeHero() {
                 <input
                   value={area}
                   onChange={(e) => setArea(e.target.value)}
+                  onFocus={() => setFocused(true)}
+                  onBlur={() => setFocused(false)}
                   list={`${ids}-areas`}
-                  placeholder={b("Area, e.g. Gulshan 2 or Dhanmondi", "এলাকা, যেমন গুলশান ২ বা ধানমন্ডি")}
+                  placeholder={focused || reduceMotion ? b("Area, e.g. Gulshan 2 or Dhanmondi", "এলাকা, যেমন গুলশান ২ বা ধানমন্ডি") : `${b("Search in ", "খুঁজুন ")}${typed}|`}
+                  aria-label={b("Area, e.g. Gulshan 2 or Dhanmondi", "এলাকা, যেমন গুলশান ২ বা ধানমন্ডি")}
                   className="w-full min-w-0 bg-transparent py-2.5 text-[15px] text-ink-900 placeholder:text-ink-400 focus:outline-none"
                 />
                 <datalist id={`${ids}-areas`}>

@@ -141,15 +141,16 @@ export function useActiveSection(ids: string[]) {
 export function SectionDots({ sections, active }: { sections: { id: string; label: string }[]; active: string }) {
   const { b } = useStore();
   return (
-    <nav aria-label={b("Page sections", "পেজের অংশ")} className="fixed right-5 top-1/2 z-30 hidden -translate-y-1/2 xl:block">
-      <ul className="flex flex-col items-end gap-3">
+    <nav aria-label={b("Page sections", "পেজের অংশ")} className="fixed right-4 top-1/2 z-30 hidden -translate-y-1/2 xl:block">
+      <ul className="flex flex-col items-center gap-1 rounded-full border border-ink-200/60 bg-white/75 px-1.5 py-2.5 shadow-[0_10px_30px_-12px_rgba(15,23,42,0.25)] backdrop-blur-md">
         {sections.map((s) => {
           const on = s.id === active;
           return (
-            <li key={s.id}>
-              <a href={`#${s.id}`} aria-current={on ? "true" : undefined} className="group flex items-center gap-3">
-                <span className={cx("rounded-full bg-ink-950/80 px-2.5 py-1 text-[11px] font-medium text-white opacity-0 backdrop-blur transition group-hover:opacity-100 group-focus-visible:opacity-100", on && "opacity-100")}>{s.label}</span>
-                <span className={cx("block rounded-full transition-all duration-500", on ? "h-7 w-2 bg-gold-400" : "h-2 w-2 bg-ink-300 group-hover:bg-ink-500")} />
+            <li key={s.id} className="relative">
+              <a href={`#${s.id}`} aria-current={on ? "true" : undefined} aria-label={s.label} className="group grid h-5 w-5 place-items-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
+                <span className={cx("block rounded-full transition-all duration-500", on ? "h-2.5 w-2.5 bg-brand-600 ring-4 ring-brand-600/15" : "h-1.5 w-1.5 bg-ink-300 group-hover:h-2 group-hover:w-2 group-hover:bg-ink-500")} />
+                {/* Label shows only on hover or keyboard focus, sliding out to the left */}
+                <span className="pointer-events-none absolute right-full top-1/2 mr-3 -translate-y-1/2 translate-x-1 whitespace-nowrap rounded-md bg-white px-2 py-1 text-[11px] font-medium text-ink-800 opacity-0 shadow-card ring-1 ring-ink-100 transition duration-200 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100">{s.label}</span>
               </a>
             </li>
           );

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { Heart, Languages, LayoutDashboard, LogIn, Menu, X, ShieldCheck } from "lucide-react";
+import { ArrowUp, ArrowUpRight, Heart, Languages, LayoutDashboard, LogIn, Menu, X, ShieldCheck } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { cx } from "@/lib/format";
 import type { DictKey } from "@/lib/i18n";
@@ -29,7 +29,7 @@ export function Logo({ light = false }: { light?: boolean }) {
   );
 }
 
-export function LangToggle({ compact = false, dark = false }: { compact?: boolean; dark?: boolean }) {
+export function LangToggle({ compact = false, dark = false, bare = false }: { compact?: boolean; dark?: boolean; bare?: boolean }) {
   const { lang, api, t } = useStore();
   return (
     <button
@@ -37,8 +37,12 @@ export function LangToggle({ compact = false, dark = false }: { compact?: boolea
       onClick={() => api.setLang(lang === "en" ? "bn" : "en")}
       aria-label={t("lang.label")}
       className={cx(
-        "inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-semibold transition",
-        dark ? "bg-white/10 text-white hover:bg-white/20" : "border border-ink-200 bg-white text-ink-800 hover:border-gold-400"
+        "inline-flex items-center gap-1.5 rounded-full transition",
+        bare
+          ? "h-8 px-2.5 text-[13px] font-medium text-ink-600 hover:bg-ink-50 hover:text-ink-950"
+          : dark
+            ? "bg-white/10 px-3.5 py-2 text-sm font-semibold text-white hover:bg-white/20"
+            : "border border-ink-200 bg-white px-3.5 py-2 text-sm font-semibold text-ink-800 hover:border-gold-400"
       )}
     >
       <Languages className="h-4 w-4" />
@@ -74,15 +78,20 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="flex items-center gap-2">
-          <Link href="/workspace/buyer" className="relative hidden rounded-full border border-ink-200 bg-white p-2 text-ink-700 hover:border-gold-400 sm:block" aria-label={`${t("nav.shortlist")} (${state.shortlist.length})`}>
-            <Heart className="h-5 w-5" />
-            {state.shortlist.length > 0 && <span className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-gold-400 px-1 text-[10px] font-bold text-ink-950">{state.shortlist.length}</span>}
-          </Link>
-          <LangToggle />
-          <Link href="/auth" aria-label={b("Sign in", "সাইন ইন")} className={cx("hidden items-center gap-1.5 whitespace-nowrap rounded-full border border-ink-200 bg-white p-2 text-sm font-semibold text-ink-800 hover:border-gold-400 sm:inline-flex xl:px-3.5", path.startsWith("/auth") && "border-gold-400")}>
-            <LogIn className="h-5 w-5 xl:h-4 xl:w-4" />
-            <span className="hidden xl:inline">{b("Sign in", "সাইন ইন")}</span>
-          </Link>
+          {/* Shortlist, language and sign-in sit together in one quiet pill */}
+          <div className="flex items-center rounded-full border border-ink-200/70 bg-white/70 p-1 shadow-sm">
+            <Link href="/workspace/buyer" className="relative hidden h-8 w-8 place-items-center rounded-full text-ink-600 transition hover:bg-ink-50 hover:text-ink-950 sm:grid" aria-label={`${t("nav.shortlist")} (${state.shortlist.length})`}>
+              <Heart className="h-[17px] w-[17px]" />
+              {state.shortlist.length > 0 && <span className="absolute right-0.5 top-0.5 grid h-3.5 min-w-3.5 place-items-center rounded-full bg-gold-400 px-0.5 text-[9px] font-bold leading-none text-ink-950">{state.shortlist.length}</span>}
+            </Link>
+            <span className="mx-0.5 hidden h-4 w-px bg-ink-200 sm:block" aria-hidden />
+            <LangToggle bare />
+            <span className="mx-0.5 hidden h-4 w-px bg-ink-200 sm:block" aria-hidden />
+            <Link href="/auth" aria-label={b("Sign in", "সাইন ইন")} className={cx("hidden h-8 items-center gap-1.5 whitespace-nowrap rounded-full px-2 text-[13px] font-medium text-ink-600 transition hover:bg-ink-50 hover:text-ink-950 sm:inline-flex xl:px-3", path.startsWith("/auth") && "bg-ink-50 text-ink-950")}>
+              <LogIn className="h-4 w-4" />
+              <span className="hidden xl:inline">{b("Sign in", "সাইন ইন")}</span>
+            </Link>
+          </div>
           <Link href="/workspace" aria-label={t("nav.workspace")} className="hidden items-center gap-2 whitespace-nowrap rounded-full bg-ink-950 px-4 py-2 text-sm font-semibold text-white ring-1 ring-gold-300/30 hover:bg-ink-800 sm:inline-flex lg:px-2.5 xl:px-4">
             <LayoutDashboard className="h-4 w-4 text-gold-300" />
             <span className="lg:hidden xl:inline">{t("nav.workspace")}</span>
@@ -118,38 +127,66 @@ export function SiteFooter() {
   return (
     <footer className="relative mt-24 overflow-hidden bg-ink-950 text-ink-300">
       <div className="hairline" aria-hidden />
-      <div className="container-pn grid gap-10 py-14 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
-        <div>
-          <Logo light />
-          <p className="mt-4 max-w-sm text-sm leading-relaxed text-ink-400">{t("footer.disclaimer")}</p>
-          <p className="mt-4 inline-flex items-center gap-2 rounded-lg bg-white/5 px-3 py-2 text-xs text-ink-300">
-            <ShieldCheck className="h-4 w-4 text-gold-300" />
-            {b("Prototype build · mock data only · SRS PNB-SRS-001 v1.0", "প্রোটোটাইপ · শুধু নমুনা ডেটা · এসআরএস PNB-SRS-001 v1.0")}
-          </p>
+      <div aria-hidden className="pointer-events-none absolute -right-40 -top-40 h-96 w-96 rounded-full bg-gold-400/10 blur-3xl" />
+      <div aria-hidden className="pointer-events-none absolute -bottom-48 -left-24 h-96 w-96 rounded-full bg-brand-600/15 blur-3xl" />
+
+      <div className="container-pn relative">
+        {/* Top row: brand + one line, and the two main ways in */}
+        <div className="flex flex-col gap-8 border-b border-white/10 py-12 lg:flex-row lg:items-end lg:justify-between">
+          <div className="max-w-md">
+            <Logo light />
+            <p className="mt-5 text-2xl font-medium leading-snug text-white sm:text-[28px]">{b("Property you can check, not just believe.", "যে প্রপার্টি যাচাই করা যায়, শুধু বিশ্বাস নয়।")}</p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <Link href="/search" className="group inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-ink-950 transition hover:bg-gold-200">
+              {t("nav.search")} <ArrowUpRight className="h-4 w-4 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+            </Link>
+            <Link href="/workspace/new-listing" className="group inline-flex items-center gap-2 rounded-full border border-white/20 px-5 py-2.5 text-sm font-semibold text-white transition hover:border-gold-300 hover:text-gold-200">
+              {t("ws.newListing")} <ArrowUpRight className="h-4 w-4 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+            </Link>
+          </div>
         </div>
-        <FooterCol title={b("Discover", "খুঁজুন")} links={[["/search?category=residential", t("cat.residential")], ["/search?category=commercial", t("cat.commercial")], ["/search?category=land", t("cat.land")], ["/search?category=industrial", t("cat.industrial")], ["/search?category=project", t("cat.project")]]} />
-        <FooterCol title={b("Services", "সেবা")} links={[["/partners", t("nav.partners")], ["/matching", t("nav.matching")], ["/pricing", t("nav.pricing")], ["/workspace/nrb", b("NRB portal", "এনআরবি পোর্টাল")], ["/workspace/new-listing", t("ws.newListing")]]} />
-        <FooterCol title={b("Trust & governance", "আস্থা ও নীতি")} links={[["/scope#verification", b("Verification label policy", "যাচাই লেবেল নীতি")], ["/scope#sponsored", b("Sponsored ranking policy", "স্পনসরড র‌্যাঙ্কিং নীতি")], ["/scope#releases", b("MVP vs R1/R2 scope", "এমভিপি বনাম আর১/আর২")], ["/scope#units", b("Land unit conversions", "জমির একক রূপান্তর")], ["/uat", t("nav.uat")]]} />
+
+        {/* Link columns */}
+        <div className="grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-12">
+          <div className="sm:col-span-2 lg:col-span-4">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-gold-300">{b("About", "সম্পর্কে")}</p>
+            <p className="mt-4 max-w-sm text-sm leading-relaxed text-ink-400">{t("footer.disclaimer")}</p>
+            <p className="mt-5 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[11px] text-ink-300">
+              <ShieldCheck className="h-3.5 w-3.5 text-gold-300" />
+              {b("Prototype · mock data only · SRS PNB-SRS-001 v1.0", "প্রোটোটাইপ · শুধু নমুনা ডেটা · এসআরএস PNB-SRS-001 v1.0")}
+            </p>
+          </div>
+          <FooterCol className="lg:col-span-2 lg:col-start-6" title={b("Discover", "খুঁজুন")} links={[["/search?category=residential", t("cat.residential")], ["/search?category=commercial", t("cat.commercial")], ["/search?category=land", t("cat.land")], ["/search?category=industrial", t("cat.industrial")], ["/search?category=project", t("cat.project")]]} />
+          <FooterCol className="lg:col-span-2" title={b("Services", "সেবা")} links={[["/partners", t("nav.partners")], ["/matching", t("nav.matching")], ["/pricing", t("nav.pricing")], ["/workspace/nrb", b("NRB portal", "এনআরবি পোর্টাল")], ["/workspace/new-listing", t("ws.newListing")]]} />
+          <FooterCol className="lg:col-span-3" title={b("Trust & governance", "আস্থা ও নীতি")} links={[["/scope#verification", b("Verification label policy", "যাচাই লেবেল নীতি")], ["/scope#sponsored", b("Sponsored ranking policy", "স্পনসরড র‌্যাঙ্কিং নীতি")], ["/scope#releases", b("MVP vs R1/R2 scope", "এমভিপি বনাম আর১/আর২")], ["/scope#units", b("Land unit conversions", "জমির একক রূপান্তর")], ["/uat", t("nav.uat")]]} />
+        </div>
       </div>
-      <div className="border-t border-white/5">
-        <div className="container-pn flex flex-col justify-between gap-2 py-5 text-xs text-ink-500 sm:flex-row">
-          <span>© 2026 PropertyNeer Bangladesh · {b("Open-source platform foundation · frontend prototype v0.4", "ওপেন-সোর্স প্ল্যাটফর্ম ভিত্তি · ফ্রন্টএন্ড প্রোটোটাইপ v0.4")}</span>
-          <span>{b("Times shown in Asia/Dhaka (UTC+6) · Prices in BDT", "সময় এশিয়া/ঢাকা (ইউটিসি+৬) · মূল্য টাকায়")}</span>
+
+      <div className="relative border-t border-white/10">
+        <div className="container-pn flex flex-col items-start justify-between gap-3 py-5 text-xs text-ink-500 sm:flex-row sm:items-center">
+          <span>© 2026 PropertyNeer Bangladesh · {b("Frontend prototype v0.4", "ফ্রন্টএন্ড প্রোটোটাইপ v0.4")}</span>
+          <span className="flex items-center gap-4">
+            {b("Asia/Dhaka (UTC+6) · Prices in BDT", "এশিয়া/ঢাকা (ইউটিসি+৬) · মূল্য টাকায়")}
+            <a href="#top" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="group inline-flex items-center gap-1.5 rounded-full border border-white/10 px-3 py-1.5 text-ink-300 transition hover:border-gold-300 hover:text-white">
+              {b("Back to top", "উপরে যান")} <ArrowUp className="h-3.5 w-3.5 transition group-hover:-translate-y-0.5" />
+            </a>
+          </span>
         </div>
       </div>
     </footer>
   );
 }
 
-function FooterCol({ title, links }: { title: string; links: [string, string][] }) {
+function FooterCol({ title, links, className }: { title: string; links: [string, string][]; className?: string }) {
   return (
-    <div>
+    <div className={className}>
       <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-gold-300">{title}</p>
       <ul className="mt-4 space-y-2.5 text-sm">
         {links.map(([href, label]) => (
           <li key={href}>
-            <Link href={href} className="text-ink-400 transition hover:text-white">
-              {label}
+            <Link href={href} className="group inline-flex items-center gap-1 text-ink-400 transition hover:text-white">
+              <span className="bg-gradient-to-r from-gold-300 to-gold-300 bg-[length:0%_1px] bg-left-bottom bg-no-repeat pb-0.5 transition-[background-size] duration-300 group-hover:bg-[length:100%_1px]">{label}</span>
             </Link>
           </li>
         ))}
