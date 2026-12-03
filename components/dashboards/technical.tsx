@@ -220,7 +220,7 @@ export function SecurityDashboard() {
         <Table
           head={[b("Control", "নিয়ন্ত্রণ"), b("Implementation in MVP", "এমভিপি বাস্তবায়ন"), b("Status", "অবস্থা")]}
           rows={[
-            [b("Tenant isolation", "টেন্যান্ট আলাদাকরণ"), b("Org-scoped queries for leads, invoices, evidence; cross-tenant attempts logged (UAT-010)", "প্রতিষ্ঠান-সীমিত কোয়েরি"), <StatusPill key="s" status="pass" />],
+            [b("Tenant isolation", "টেন্যান্ট আলাদাকরণ"), b("Org-scoped queries for leads, invoices, evidence; cross-tenant attempts logged", "প্রতিষ্ঠান-সীমিত কোয়েরি"), <StatusPill key="s" status="pass" />],
             [b("Separation of duties", "দায়িত্ব পৃথকীকরণ"), b("Moderators cannot decide their own listings; finance-only refunds", "মডারেটর নিজের লিস্টিং সিদ্ধান্ত নিতে পারে না"), <StatusPill key="s" status="pass" />],
             [b("Restricted evidence", "সীমিত প্রমাণ"), b("Signed URLs expiring in 120 s, watermark, every view audited", "১২০ সে. সাইনড ইউআরএল"), <StatusPill key="s" status="pass" />],
             [b("Payment callback signatures", "পেমেন্ট কলব্যাক স্বাক্ষর"), b("Invalid signatures rejected; duplicates ignored idempotently", "অবৈধ স্বাক্ষর প্রত্যাখ্যাত"), <StatusPill key="s" status="pass" />],
@@ -238,7 +238,7 @@ export function SecurityDashboard() {
 type Integration = { id: string; name: string; purpose: string; purposeBn: string; release: Release; status: "healthy" | "degraded" | "down" | "na"; latency: number; lastCall: string; dlq: number; locked?: string };
 
 const SEED_INTEGRATIONS: Integration[] = [
-  { id: "ekyc", name: "NID / eKYC provider", purpose: "Identity verification for publishers (FR-IAM-005)", purposeBn: "প্রকাশকের পরিচয় যাচাই", release: "MVP", status: "healthy", latency: 840, lastCall: "2026-12-02T08:52:00.000Z", dlq: 0 },
+  { id: "ekyc", name: "NID / eKYC provider", purpose: "Identity verification for publishers", purposeBn: "প্রকাশকের পরিচয় যাচাই", release: "MVP", status: "healthy", latency: 840, lastCall: "2026-12-02T08:52:00.000Z", dlq: 0 },
   { id: "bkash", name: "bKash Payment Gateway", purpose: "B2B subscription & promotion payments", purposeBn: "বি২বি সাবস্ক্রিপশন পেমেন্ট", release: "MVP", status: "healthy", latency: 610, lastCall: "2026-12-02T08:58:00.000Z", dlq: 0 },
   { id: "nagad", name: "Nagad", purpose: "Mobile financial service payments", purposeBn: "মোবাইল আর্থিক সেবা পেমেন্ট", release: "MVP", status: "degraded", latency: 2140, lastCall: "2026-12-02T08:40:00.000Z", dlq: 2 },
   { id: "ssl", name: "SSLCommerz (cards)", purpose: "Card payments and settlement reports", purposeBn: "কার্ড পেমেন্ট ও সেটেলমেন্ট", release: "MVP", status: "healthy", latency: 720, lastCall: "2026-12-02T08:57:00.000Z", dlq: 0 },
@@ -500,7 +500,7 @@ export function AiDashboard() {
           `এআই শুধু পরামর্শ দেয়। প্রতিটি সিদ্ধান্ত একজন মানুষ নেন এবং মডেল সংস্করণসহ লগ হয়।`
         )}
       </Notice>
-      <Notice tone="info" title={b("Training data policy (FR-AI-006)", "প্রশিক্ষণ ডেটা নীতি (FR-AI-006)")} icon={<Lock className="h-4 w-4" />}>
+      <Notice tone="info" title={b("Training data policy", "প্রশিক্ষণ ডেটা নীতি")} icon={<Lock className="h-4 w-4" />}>
         {b("The data pipeline excludes NID images, deeds, verification evidence and private contact details. They can only be used for training with separate written authorisation and a lawful basis.", "ডেটা পাইপলাইনে এনআইডি ছবি, দলিল, যাচাই প্রমাণ ও ব্যক্তিগত যোগাযোগ তথ্য বাদ থাকে। আলাদা লিখিত অনুমোদন ও আইনি ভিত্তি ছাড়া প্রশিক্ষণে ব্যবহার হয় না।")}
       </Notice>
       <Section cols={3}>

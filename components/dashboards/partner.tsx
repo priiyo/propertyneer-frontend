@@ -447,7 +447,7 @@ export function ServiceProviderDashboard() {
           </div>
         </Card>
         <Card>
-          <CardHeader title={b("Service request inbox", "সেবা অনুরোধ ইনবক্স")} subtitle={b("Accept, decline or ask for clarification — responses are timestamped (FR-PRT-005)", "গ্রহণ, প্রত্যাখ্যান বা ব্যাখ্যা চান")} icon={<ClipboardList className="h-4 w-4" />} />
+          <CardHeader title={b("Service request inbox", "সেবা অনুরোধ ইনবক্স")} subtitle={b("Accept, decline or ask for clarification — responses are timestamped", "গ্রহণ, প্রত্যাখ্যান বা ব্যাখ্যা চান")} icon={<ClipboardList className="h-4 w-4" />} />
           <ul className="divide-y divide-ink-100">
             {reqs.length === 0 && <li className="px-5 py-8 text-center text-sm text-ink-500">{b("No requests yet.", "এখনও অনুরোধ নেই।")}</li>}
             {reqs.map((r) => (
@@ -549,7 +549,7 @@ export function FinancialPartnerDashboard() {
   return (
     <div className="space-y-6">
       <Notice tone="warn" icon={<Landmark className="h-4 w-4" />} title={b("Partner-facilitated — no lending by PropertyNeer", "অংশীদার-সহায়িত — প্রপার্টিনিয়ার ঋণ দেয় না")}>
-        {b("PropertyNeer only routes consented referrals. Underwriting, approval and disbursement happen in the bank's own systems (BR-009, §3.1).", "প্রপার্টিনিয়ার শুধু সম্মতিসহ রেফারেল পাঠায়। অনুমোদন ও বিতরণ ব্যাংকের নিজস্ব সিস্টেমে।")}
+        {b("PropertyNeer only routes consented referrals. Underwriting, approval and disbursement happen in the bank's own systems.", "প্রপার্টিনিয়ার শুধু সম্মতিসহ রেফারেল পাঠায়। অনুমোদন ও বিতরণ ব্যাংকের নিজস্ব সিস্টেমে।")}
       </Notice>
       <Section>
         <Stat label={b("Referrals (30d)", "রেফারেল (৩০ দিন)")} value={num(reqs.length + 38, lang)} icon={<Handshake className="h-4 w-4" />} />
@@ -654,7 +654,7 @@ export function ValuationPartnerDashboard() {
           <Field label={b("Indicative value (private to client — never published)", "আনুমানিক মূল্য (শুধু গ্রাহকের জন্য)")} htmlFor="vp-v" hint={b("Certified valuation is out of MVP scope; this field is shared only with the requesting publisher.", "প্রত্যয়িত মূল্যায়ন এমভিপির বাইরে।")}>
             <input id="vp-v" className={inputCls} inputMode="numeric" value={report.value} onChange={(e) => setReport({ ...report, value: e.target.value.replace(/\D/g, "") })} />
           </Field>
-          <Notice tone="info">{b("On submission the Trust team publishes a scope-limited label naming you, the evidence and the date. Wording never implies title guarantee (FR-TRU-009).", "জমার পর ট্রাস্ট টিম আপনার নাম, প্রমাণ ও তারিখসহ সীমিত লেবেল প্রকাশ করবে।")}</Notice>
+          <Notice tone="info">{b("On submission the Trust team publishes a scope-limited label naming you, the evidence and the date. Wording never implies title guarantee.", "জমার পর ট্রাস্ট টিম আপনার নাম, প্রমাণ ও তারিখসহ সীমিত লেবেল প্রকাশ করবে।")}</Notice>
         </div>
       </Modal>
     </div>
@@ -692,7 +692,7 @@ export function InstitutionalDashboard() {
         <Stat label={b("Leads (30d)", "লিড (৩০ দিন)")} value={num(state.leads.filter((l) => l.orgId === orgId).length + 14, lang)} />
       </Section>
       <Card>
-        <CardHeader title={b("Bulk CSV import (preview & validate)", "বাল্ক সিএসভি ইমপোর্ট (প্রিভিউ ও যাচাই)")} subtitle={b("Row-level success/error report before anything is created (FR-LST-019)", "কিছু তৈরির আগে সারি-ভিত্তিক রিপোর্ট")} icon={<FileUp className="h-4 w-4" />} action={<Badge tone="blue">R1</Badge>} />
+        <CardHeader title={b("Bulk CSV import (preview & validate)", "বাল্ক সিএসভি ইমপোর্ট (প্রিভিউ ও যাচাই)")} subtitle={b("Row-level success/error report before anything is created", "কিছু তৈরির আগে সারি-ভিত্তিক রিপোর্ট")} icon={<FileUp className="h-4 w-4" />} action={<Badge tone="blue">R1</Badge>} />
         <div className="grid gap-5 p-5 xl:grid-cols-2">
           <div>
             <label htmlFor="csv" className="mb-1.5 block text-sm font-medium text-ink-800">CSV</label>

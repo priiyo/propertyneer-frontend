@@ -129,7 +129,7 @@ export function BuyerDashboard() {
             ])}
             empty={b("Save a search from the results page.", "ফলাফল পেজ থেকে সার্চ সংরক্ষণ করুন।")}
           />
-          <p className="border-t border-ink-100 px-4 py-3 text-[11px] text-ink-500">{b("Matching alerts (FR-SRC-006) are an R1 capability and only run while consent is active.", "ম্যাচিং অ্যালার্ট আর১ ফিচার এবং সম্মতি সক্রিয় থাকলেই চলে।")}</p>
+          <p className="border-t border-ink-100 px-4 py-3 text-[11px] text-ink-500">{b("Matching alerts are an R1 capability and only run while consent is active.", "ম্যাচিং অ্যালার্ট আর১ ফিচার এবং সম্মতি সক্রিয় থাকলেই চলে।")}</p>
         </Card>
       )}
       {tab === "progress" && <PurchaseProgress />}
@@ -221,7 +221,7 @@ export function SellerDashboard() {
       )}
       {expiring.length > 0 && (
         <Notice tone="info" title={b(`${expiring.length} listing(s) expire within 7 days`, `${num(expiring.length, lang)}টি লিস্টিং ৭ দিনের মধ্যে মেয়াদোত্তীর্ণ`)}>
-          {b("Reconfirm availability to keep them in search (FR-LST-016).", "সার্চে রাখতে প্রাপ্যতা পুনঃনিশ্চিত করুন।")}{" "}
+          {b("Reconfirm availability to keep them in search.", "সার্চে রাখতে প্রাপ্যতা পুনঃনিশ্চিত করুন।")}{" "}
           {expiring.map((l) => (
             <Button key={l.id} size="sm" variant="secondary" className="ml-2" onClick={() => api.reconfirm(l.id)}>
               {b("Reconfirm", "পুনঃনিশ্চিত")} {l.id}
@@ -437,7 +437,7 @@ export function InvestorDashboard() {
   return (
     <div className="space-y-6">
       <Notice tone="warn" icon={<ShieldAlert className="h-4 w-4" />} title={b("Indicative estimates — not investment advice", "আনুমানিক — বিনিয়োগ পরামর্শ নয়")}>
-        {b("Yields below are model estimates from listing data and area rent benchmarks (FR-AI-004). They are not certified valuations, binding recommendations or guaranteed returns. Foreign investors must take Bangladesh legal and foreign-exchange advice.", "নিচের আয় লিস্টিং তথ্য ও এলাকার ভাড়া থেকে অনুমান (FR-AI-004)। এটি প্রত্যয়িত মূল্যায়ন বা নিশ্চিত আয় নয়। বিদেশি বিনিয়োগকারীদের আইনি ও বৈদেশিক মুদ্রা পরামর্শ নিতে হবে।")}
+        {b("Yields below are model estimates from listing data and area rent benchmarks. They are not certified valuations, binding recommendations or guaranteed returns. Foreign investors must take Bangladesh legal and foreign-exchange advice.", "নিচের আয় লিস্টিং তথ্য ও এলাকার ভাড়া থেকে অনুমান। এটি প্রত্যয়িত মূল্যায়ন বা নিশ্চিত আয় নয়। বিদেশি বিনিয়োগকারীদের আইনি ও বৈদেশিক মুদ্রা পরামর্শ নিতে হবে।")}
       </Notice>
       <Section>
         <Stat label={b("Opportunities", "সুযোগ")} value={num(opps.length, lang)} icon={<TrendingUp className="h-4 w-4" />} />
@@ -548,7 +548,7 @@ export function NrbDashboard() {
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-ink-50 p-4">
           <div className="text-sm">
             <p className="font-semibold text-ink-900">{b("Country-specific terms", "দেশভিত্তিক শর্তাবলি")} · {country.terms}</p>
-            <p className="text-ink-600">{termsOk ? b(`Accepted ${dateTime(state.nrbTerms!.at, lang, zone)} (version stored)`, `গৃহীত ${dateTime(state.nrbTerms!.at, lang, zone)}`) : b("Required before booking overseas services (FR-NRB-005).", "বিদেশি সেবা বুকিংয়ের আগে প্রয়োজন।")}</p>
+            <p className="text-ink-600">{termsOk ? b(`Accepted ${dateTime(state.nrbTerms!.at, lang, zone)} (version stored)`, `গৃহীত ${dateTime(state.nrbTerms!.at, lang, zone)}`) : b("Required before booking overseas services.", "বিদেশি সেবা বুকিংয়ের আগে প্রয়োজন।")}</p>
           </div>
           {termsOk ? <Badge tone="green" icon={<CheckCircle2 className="h-3 w-3" />}>{b("Acknowledged", "স্বীকৃত")}</Badge> : <Button size="sm" onClick={() => setTermsOpen(true)}>{b("Review & accept", "পড়ুন ও গ্রহণ করুন")}</Button>}
         </div>
@@ -579,7 +579,7 @@ export function NrbDashboard() {
         </Card>
         <div className="space-y-6">
           <Card>
-            <CardHeader title={b("Virtual visits & consultations", "ভার্চুয়াল ভিজিট ও পরামর্শ")} subtitle={b("Stored in UTC, displayed in your selected zone (FR-NRB-002/003)", "ইউটিসিতে সংরক্ষিত, নির্বাচিত জোনে প্রদর্শিত")} />
+            <CardHeader title={b("Virtual visits & consultations", "ভার্চুয়াল ভিজিট ও পরামর্শ")} subtitle={b("Stored in UTC, displayed in your selected zone", "ইউটিসিতে সংরক্ষিত, নির্বাচিত জোনে প্রদর্শিত")} />
             <VisitsTable personaId={pid} tz={zone} />
           </Card>
           <Card>
@@ -686,12 +686,12 @@ export function ProfileDashboard() {
               </li>
             ))}
           </ol>
-          <p className="px-5 pb-5 text-xs text-ink-500">{b("NID images are stored in restricted storage and never used for model training (FR-AI-006).", "এনআইডি ছবি সংরক্ষিত স্টোরেজে থাকে, মডেল প্রশিক্ষণে ব্যবহৃত হয় না।")}</p>
+          <p className="px-5 pb-5 text-xs text-ink-500">{b("NID images are stored in restricted storage and never used for model training.", "এনআইডি ছবি সংরক্ষিত স্টোরেজে থাকে, মডেল প্রশিক্ষণে ব্যবহৃত হয় না।")}</p>
         </Card>
       </div>
       <div className="grid gap-6 xl:grid-cols-2">
         <Card>
-          <CardHeader title={b("Consent centre", "সম্মতি কেন্দ্র")} subtitle={b("Changes take effect within 24h (FR-CRM-009, Appendix B.2 #25)", "পরিবর্তন ২৪ ঘণ্টায় কার্যকর")} />
+          <CardHeader title={b("Consent centre", "সম্মতি কেন্দ্র")} subtitle={b("Changes take effect within 24h", "পরিবর্তন ২৪ ঘণ্টায় কার্যকর")} />
           <div className="space-y-4 p-5">
             <Toggle checked={state.privacy.marketing} onChange={(v) => api.setPrivacy("marketing", v)} label={b("Marketing & listing alerts", "মার্কেটিং ও লিস্টিং অ্যালার্ট")} description={b("Withdrawing stops non-essential messages and saved-search alerts", "প্রত্যাহারে অপ্রয়োজনীয় বার্তা ও অ্যালার্ট বন্ধ")} />
             <Toggle checked={state.privacy.partnerReferral} onChange={(v) => api.setPrivacy("partnerReferral", v)} label={b("Share requests with professional partners I choose", "আমার বাছাই করা পেশাদারদের সাথে শেয়ার")} />
@@ -720,7 +720,7 @@ export function ProfileDashboard() {
             {ticketMsg && <p className="text-xs font-medium text-emerald-700" role="status">{b(`Ticket ${ticketMsg} created — first response within 1 business day.`, `টিকিট ${ticketMsg} তৈরি হয়েছে।`)}</p>}
             <Table dense head={["ID", b("Subject", "বিষয়"), t("common.status"), b("Opened", "খোলা")]} rows={state.tickets.map((x) => [<span key="i" className="font-mono text-[11px]">{x.id}</span>, x.subject, <StatusPill key="s" status={x.status} />, date(x.at, lang)])} />
             <div className="rounded-xl border border-ink-100 p-3 text-xs text-ink-600">
-              <p className="flex items-center gap-1.5 font-semibold text-ink-900"><FileText className="h-3.5 w-3.5" /> {b("Legal acceptance record (FR-IAM-014)", "আইনি গ্রহণ রেকর্ড")}</p>
+              <p className="flex items-center gap-1.5 font-semibold text-ink-900"><FileText className="h-3.5 w-3.5" /> {b("Legal acceptance record", "আইনি গ্রহণ রেকর্ড")}</p>
               <p className="mt-1">Terms of Service v2.1 · Privacy Notice v1.4 · {b("accepted", "গৃহীত")} 12 Oct 2026 16:00 (Asia/Dhaka)</p>
             </div>
           </div>
@@ -738,7 +738,7 @@ export function ProfileDashboard() {
           </>
         }
       >
-        <p className="text-sm text-ink-700">{b("We will deactivate your account and delete personal data except records we must keep by law (e.g. invoices, audit logs). You will receive a tracked request ID. (FR-IAM-015 · R1)", "আইনত সংরক্ষণযোগ্য রেকর্ড ছাড়া ব্যক্তিগত তথ্য মুছে ফেলা হবে। (FR-IAM-015 · আর১)")}</p>
+        <p className="text-sm text-ink-700">{b("We will deactivate your account and delete personal data except records we must keep by law (e.g. invoices, audit logs). You will receive a tracked request ID.", "আইনত সংরক্ষণযোগ্য রেকর্ড ছাড়া ব্যক্তিগত তথ্য মুছে ফেলা হবে।")}</p>
       </Modal>
     </div>
   );

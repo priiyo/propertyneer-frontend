@@ -34,7 +34,7 @@ export function SuperAdminDashboard() {
       </Section>
       <div className="grid gap-6 xl:grid-cols-2">
         <Card>
-          <CardHeader title={b("Feature flags", "ফিচার ফ্ল্যাগ")} subtitle={b("Disable features without a code release (FR-ADM-009). Requires Super Admin + MFA.", "কোড রিলিজ ছাড়াই ফিচার বন্ধ।")} />
+          <CardHeader title={b("Feature flags", "ফিচার ফ্ল্যাগ")} subtitle={b("Disable features without a code release. Requires Super Admin + MFA.", "কোড রিলিজ ছাড়াই ফিচার বন্ধ।")} />
           <ul className="divide-y divide-ink-100">
             {FEATURE_FLAGS.map((f) => (
               <li key={f.key} className="flex items-center justify-between gap-4 px-5 py-3">
@@ -54,10 +54,10 @@ export function SuperAdminDashboard() {
             ))}
           </ul>
           {flagMsg && <p className="border-t border-ink-100 px-5 py-2 text-xs text-ink-600" role="status">{flagMsg}</p>}
-          <p className="border-t border-ink-100 px-5 py-3 text-[11px] text-ink-500">{b("Escrow and direct registry sync stay off: they require licensed partners/government authorisation (§3.1).", "এসক্রো ও রেজিস্ট্রি সিঙ্ক বন্ধ থাকবে: লাইসেন্স/অনুমোদন প্রয়োজন।")}</p>
+          <p className="border-t border-ink-100 px-5 py-3 text-[11px] text-ink-500">{b("Escrow and direct registry sync stay off: they require licensed partners/government authorisation.", "এসক্রো ও রেজিস্ট্রি সিঙ্ক বন্ধ থাকবে: লাইসেন্স/অনুমোদন প্রয়োজন।")}</p>
         </Card>
         <Card>
-          <CardHeader title={b("Accounts & MFA", "অ্যাকাউন্ট ও এমএফএ")} subtitle={b("Suspend / reinstate / close require a reason and are notified (FR-ADM-002)", "কারণসহ স্থগিত/পুনর্বহাল/বন্ধ")} />
+          <CardHeader title={b("Accounts & MFA", "অ্যাকাউন্ট ও এমএফএ")} subtitle={b("Suspend / reinstate / close require a reason and are notified", "কারণসহ স্থগিত/পুনর্বহাল/বন্ধ")} />
           <div className="max-h-[440px] overflow-y-auto">
             <Table
               dense
@@ -152,7 +152,7 @@ export function OperationsDashboard() {
       </Section>
       <div className="grid gap-6 xl:grid-cols-[1.3fr_1fr]">
         <Card>
-          <CardHeader title={b("Listing expiry & revalidation job", "লিস্টিং মেয়াদ ও পুনঃযাচাই জব")} subtitle={b("UAT-009 · advance the demo clock, then run the scheduled job", "ইউএটি-০০৯ · ডেমো ঘড়ি এগিয়ে জব চালান")} icon={<TimerReset className="h-4 w-4" />} />
+          <CardHeader title={b("Listing expiry & revalidation job", "লিস্টিং মেয়াদ ও পুনঃযাচাই জব")} subtitle={b("Advance the demo clock, then run the scheduled job", "ডেমো ঘড়ি এগিয়ে জব চালান")} icon={<TimerReset className="h-4 w-4" />} />
           <div className="space-y-4 p-5">
             <div className="flex flex-wrap items-center gap-2">
               <span className="rounded-lg bg-ink-50 px-3 py-1.5 text-sm">{b("Demo clock", "ডেমো ঘড়ি")}: <b>{dateTime(state.clock, lang)}</b></span>
@@ -302,7 +302,7 @@ export function ModerationDashboard() {
               </div>
             </Card>
             {dups.length > 0 && (
-              <Notice tone="warn" icon={<Copy className="h-4 w-4" />} title={b("Duplicate alert — human decision required (FR-LST-017)", "ডুপ্লিকেট সতর্কতা — মানব সিদ্ধান্ত প্রয়োজন")}>
+              <Notice tone="warn" icon={<Copy className="h-4 w-4" />} title={b("Duplicate alert — human decision required", "ডুপ্লিকেট সতর্কতা — মানব সিদ্ধান্ত প্রয়োজন")}>
                 <ul className="mt-1 space-y-1">
                   {dups.map((d) => (
                     <li key={d.x.id}>
@@ -465,7 +465,7 @@ export function VerificationDashboard() {
                 <Button variant="ghost" onClick={() => api.setCaseStatus(c.id, "closed", false)}>{b("Close without label", "লেবেল ছাড়া বন্ধ")}</Button>
               </div>
             </Card>
-            {denied && <Notice tone="danger" icon={<Lock className="h-4 w-4" />} title={b("Evidence access denied", "প্রমাণে প্রবেশ নিষেধ")}>{b("Your role is not assigned to this case. The attempt has been logged (FR-TRU-012).", "আপনার ভূমিকা এই কেসে নির্ধারিত নয়। প্রচেষ্টা লগ হয়েছে।")}</Notice>}
+            {denied && <Notice tone="danger" icon={<Lock className="h-4 w-4" />} title={b("Evidence access denied", "প্রমাণে প্রবেশ নিষেধ")}>{b("Your role is not assigned to this case. The attempt has been logged.", "আপনার ভূমিকা এই কেসে নির্ধারিত নয়। প্রচেষ্টা লগ হয়েছে।")}</Notice>}
             {viewer && (
               <Card>
                 <CardHeader title={b("Restricted evidence viewer", "সংরক্ষিত প্রমাণ দর্শক")} subtitle={viewer.file} icon={<EyeOff className="h-4 w-4" />} action={<Badge tone={remaining > 0 ? "amber" : "red"}>{remaining > 0 ? b(`Signed URL expires in ${remaining}s`, `সাইনড ইউআরএল ${num(remaining, lang)} সেকেন্ডে শেষ`) : b("URL expired", "ইউআরএল মেয়াদোত্তীর্ণ")}</Badge>} />
@@ -487,14 +487,14 @@ export function VerificationDashboard() {
               </Card>
             )}
             <Card>
-              <CardHeader title={b("Case access log", "কেস প্রবেশ লগ")} subtitle={b("View, download, replacement and deletion events (FR-TRU-012)", "দেখা, ডাউনলোড, প্রতিস্থাপন ও মুছে ফেলা")} />
+              <CardHeader title={b("Case access log", "কেস প্রবেশ লগ")} subtitle={b("View, download, replacement and deletion events", "দেখা, ডাউনলোড, প্রতিস্থাপন ও মুছে ফেলা")} />
               <Table dense head={[b("Time", "সময়"), b("Actor", "কর্তা"), b("Action", "কার্যক্রম"), b("Object", "বস্তু")]} rows={[...c.accessLog].reverse().map((a) => [dateTime(a.at, lang), personaById(a.actor).name, a.action, a.object])} empty={b("No access yet.", "এখনও প্রবেশ নেই।")} />
             </Card>
           </div>
         )}
       </div>
       <Card>
-        <CardHeader title={b("Professional credential review", "পেশাদার সনদ পর্যালোচনা")} subtitle={b("Credentials display as Pending until a reviewer decides (FR-PRT-003)", "সিদ্ধান্ত না হওয়া পর্যন্ত 'অপেক্ষমাণ'")} />
+        <CardHeader title={b("Professional credential review", "পেশাদার সনদ পর্যালোচনা")} subtitle={b("Credentials display as Pending until a reviewer decides", "সিদ্ধান্ত না হওয়া পর্যন্ত 'অপেক্ষমাণ'")} />
         <Table
           head={[b("Provider", "প্রদানকারী"), b("Credential", "সনদ"), b("Issuer / ref", "ইস্যুকারী / রেফ"), b("Expiry", "মেয়াদ"), b("Status", "অবস্থা"), ""]}
           rows={state.providers.map((p) => [
@@ -551,7 +551,7 @@ export function TransactionsDashboard() {
         <Card>
           <CardHeader title={b("Escrow & payments", "এসক্রো ও পেমেন্ট")} action={<ReleaseTag release="Partner" />} />
           <div className="space-y-3 p-5 text-sm">
-            <Notice tone="warn" icon={<ShieldAlert className="h-4 w-4" />}>{b("The platform diagram shows an escrow step. Per SRS §3.1 and BR-009, PropertyNeer does not hold client money in MVP. Escrow can only be enabled through a licensed bank partner after legal approval (feature flag escrow.licensed_partner).", "ডায়াগ্রামে এসক্রো আছে, কিন্তু এসআরএস অনুযায়ী এমভিপিতে প্রপার্টিনিয়ার গ্রাহকের অর্থ রাখে না।")}</Notice>
+            <Notice tone="warn" icon={<ShieldAlert className="h-4 w-4" />}>{b("PropertyNeer does not hold client money in MVP. Escrow can only be enabled through a licensed bank partner after legal approval (feature flag escrow.licensed_partner).", "ডায়াগ্রামে এসক্রো আছে, কিন্তু এসআরএস অনুযায়ী এমভিপিতে প্রপার্টিনিয়ার গ্রাহকের অর্থ রাখে না।")}</Notice>
             <Toggle checked={!!state.flags["escrow.licensed_partner"]} onChange={() => undefined} disabled label={b("Escrow via licensed partner", "লাইসেন্সপ্রাপ্ত অংশীদারের মাধ্যমে এসক্রো")} description={b("Locked: requires CCB + legal approval", "লক: সিসিবি ও আইনি অনুমোদন প্রয়োজন")} />
           </div>
         </Card>
@@ -622,7 +622,7 @@ export function FinanceDashboard() {
           />
         </Card>
         <Card>
-          <CardHeader title={b("Gateway webhook simulator", "গেটওয়ে ওয়েবহুক সিমুলেটর")} subtitle={b("UAT-006 / UAT-012 · Appendix B.3", "ইউএটি-০০৬ / ০১২")} icon={<Webhook className="h-4 w-4" />} />
+          <CardHeader title={b("Gateway webhook simulator", "গেটওয়ে ওয়েবহুক সিমুলেটর")} subtitle={b("Simulate gateway callbacks", "গেটওয়ে কলব্যাক সিমুলেট করুন")} icon={<Webhook className="h-4 w-4" />} />
           <div className="space-y-3 p-5">
             <Field label={b("Invoice", "ইনভয়েস")} htmlFor="wh-i">
               <Select id="wh-i" value={sim} onChange={(e) => { setSim(e.target.value); setSimMsg(null); }}>
@@ -649,7 +649,7 @@ export function FinanceDashboard() {
         <Table dense head={[b("Time", "সময়"), b("Invoice", "ইনভয়েস"), b("Event", "ইভেন্ট"), b("Idempotency key", "আইডেমপোটেন্সি কী"), b("Signature", "স্বাক্ষর"), b("Note", "নোট")]} rows={state.paymentEvents.map((e) => [<span key="t" className="whitespace-nowrap text-xs">{dateTime(e.at, lang)}</span>, <span key="i" className="font-mono text-xs">{e.invoiceId}</span>, <Badge key="k" tone={e.kind === "callback_success" || e.kind === "refund_approved" ? "green" : e.kind === "duplicate_ignored" || e.kind === "session_created" ? "blue" : "red"}>{e.kind}</Badge>, <code key="ik" className="text-[11px]">{e.idempotencyKey}</code>, e.signatureValid ? "✓" : "✗", <span key="n" className="text-xs">{e.note}</span>])} />
       </Card>
       <Card>
-        <CardHeader title={b("Plans & products", "প্ল্যান ও প্রোডাক্ট")} subtitle={b("Price, term and entitlements are versioned configuration (FR-BIL-001)", "মূল্য, মেয়াদ ও সুবিধা সংস্করণকৃত")} />
+        <CardHeader title={b("Plans & products", "প্ল্যান ও প্রোডাক্ট")} subtitle={b("Price, term and entitlements are versioned configuration", "মূল্য, মেয়াদ ও সুবিধা সংস্করণকৃত")} />
         <Table dense head={[b("Plan", "প্ল্যান"), b("Price", "মূল্য"), b("Term", "মেয়াদ"), b("Listings", "লিস্টিং"), b("Featured", "ফিচার্ড"), b("Seats", "সিট"), b("Release", "রিলিজ")]} rows={PLANS.map((p) => [p.name, bdt(p.priceBdt, lang), p.term, num(p.listings, lang), num(p.featured, lang), num(p.seats, lang), <ReleaseTag key="r" release={p.release} />])} />
       </Card>
       <Modal open={!!open} onClose={() => setOpen(null)} title={open?.id ?? ""}>{open && <InvoiceView inv={open} />}</Modal>
@@ -817,7 +817,7 @@ export function RiskDashboard() {
       </Section>
       <div className="grid gap-6 xl:grid-cols-[1.5fr_1fr]">
         <Card>
-          <CardHeader title={b("Risk flags — human review required", "ঝুঁকি ফ্ল্যাগ — মানব পর্যালোচনা প্রয়োজন")} subtitle={b("No automated permanent sanctions (§19.2)", "স্বয়ংক্রিয় স্থায়ী শাস্তি নেই")} />
+          <CardHeader title={b("Risk flags — human review required", "ঝুঁকি ফ্ল্যাগ — মানব পর্যালোচনা প্রয়োজন")} subtitle={b("No automated permanent sanctions", "স্বয়ংক্রিয় স্থায়ী শাস্তি নেই")} />
           <ul className="divide-y divide-ink-100">
             {flags.map((f) => (
               <li key={f.id} className="space-y-2 px-5 py-4">

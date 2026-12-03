@@ -12,7 +12,7 @@ import { useStore } from "@/lib/store";
 type BtnVariant = "primary" | "secondary" | "ghost" | "danger" | "gold" | "dark";
 const btnStyles: Record<BtnVariant, string> = {
   primary: "bg-brand-700 text-white hover:bg-brand-800 shadow-sm shadow-brand-900/20",
-  secondary: "bg-white text-ink-800 border border-ink-200 hover:border-ink-400 hover:bg-ink-50",
+  secondary: "bg-white text-ink-800 border border-ink-200 shadow-[0_1px_2px_rgba(17,16,14,0.04)] hover:border-ink-300 hover:bg-ink-50",
   ghost: "text-ink-700 hover:bg-ink-100",
   danger: "bg-red-600 text-white hover:bg-red-700",
   gold: "bg-gold-300 text-ink-950 hover:bg-gold-200",
@@ -46,19 +46,19 @@ export function Button({
 
 type Tone = "neutral" | "green" | "amber" | "red" | "blue" | "gold" | "violet" | "dark";
 const toneStyles: Record<Tone, string> = {
-  neutral: "bg-ink-100 text-ink-700 ring-ink-200",
-  green: "bg-emerald-50 text-emerald-800 ring-emerald-200",
-  amber: "bg-amber-50 text-amber-800 ring-amber-200",
-  red: "bg-red-50 text-red-700 ring-red-200",
-  blue: "bg-sky-50 text-sky-800 ring-sky-200",
-  gold: "bg-gold-50 text-gold-600 ring-gold-200",
-  violet: "bg-violet-50 text-violet-800 ring-violet-200",
+  neutral: "bg-ink-100/70 text-ink-700 ring-ink-200/70",
+  green: "bg-emerald-50 text-emerald-800 ring-emerald-200/70",
+  amber: "bg-amber-50 text-amber-800 ring-amber-200/70",
+  red: "bg-red-50 text-red-700 ring-red-200/70",
+  blue: "bg-sky-50 text-sky-800 ring-sky-200/70",
+  gold: "bg-gold-50 text-gold-600 ring-gold-200/70",
+  violet: "bg-violet-50 text-violet-800 ring-violet-200/70",
   dark: "bg-ink-950/85 text-white ring-white/10 backdrop-blur"
 };
 
 export function Badge({ tone = "neutral", children, className, icon }: { tone?: Tone; children: React.ReactNode; className?: string; icon?: React.ReactNode }) {
   return (
-    <span className={cx("inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1 ring-inset", toneStyles[tone], className)}>
+    <span className={cx("inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-[3px] text-[11px] font-semibold leading-4 tracking-[0.01em] ring-1 ring-inset", toneStyles[tone], className)}>
       {icon}
       {children}
     </span>
@@ -82,8 +82,15 @@ const STATUS_TONE: Record<string, Tone> = {
   rejected: "red", failed: "red", expired: "red", lost: "red", declined: "red", suspended: "red", takedown: "red", denied: "red", down: "red", cancelled: "neutral", refunded: "neutral", closed: "neutral", archived: "neutral", draft: "neutral", na: "neutral", revoked: "neutral", sold: "neutral", rented: "neutral", withdrawn: "neutral"
 };
 
+const DOT: Record<Tone, string> = { neutral: "bg-ink-400", green: "bg-emerald-500", amber: "bg-amber-500", red: "bg-red-500", blue: "bg-sky-500", gold: "bg-gold-400", violet: "bg-violet-500", dark: "bg-white" };
+
 export function StatusPill({ status, label }: { status: string; label?: string }) {
-  return <Badge tone={STATUS_TONE[status] ?? "neutral"}>{label ?? status.replace(/_/g, " ")}</Badge>;
+  const tone = STATUS_TONE[status] ?? "neutral";
+  return (
+    <Badge tone={tone} className="capitalize" icon={<span className={cx("h-1.5 w-1.5 rounded-full", DOT[tone])} aria-hidden />}>
+      {label ?? status.replace(/_/g, " ")}
+    </Badge>
+  );
 }
 
 /* ------------------------------ Cards ------------------------------ */
@@ -300,7 +307,7 @@ export function Field({ label, hint, error, children, required, htmlFor }: { lab
 }
 
 export const inputCls =
-  "w-full rounded-xl border border-ink-200 bg-white px-3.5 py-2.5 text-sm text-ink-900 placeholder:text-ink-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 disabled:bg-ink-50";
+  "w-full rounded-xl border border-ink-200 bg-white px-3.5 py-2.5 text-sm text-ink-900 shadow-[0_1px_2px_rgba(17,16,14,0.03)] transition-colors placeholder:text-ink-400 hover:border-ink-300 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 disabled:bg-ink-50";
 
 export function Select({ className, children, ...rest }: React.SelectHTMLAttributes<HTMLSelectElement>) {
   return (
@@ -332,7 +339,7 @@ export function Toggle({ checked, onChange, label, description, disabled }: { ch
         onClick={() => onChange(!checked)}
         className={cx("relative h-6 w-11 shrink-0 rounded-full transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 disabled:opacity-50", checked ? "bg-brand-600" : "bg-ink-300")}
       >
-        <span className={cx("absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition", checked ? "left-[22px]" : "left-0.5")} />
+        <span className={cx("absolute top-0.5 h-5 w-5 rounded-full bg-white shadow-[0_1px_3px_rgba(17,16,14,0.25)] transition-all", checked ? "left-[22px]" : "left-0.5")} />
       </button>
     </div>
   );
@@ -389,8 +396,8 @@ export function Notice({ tone = "info", title, children, icon }: { tone?: "info"
 
 export function EmptyState({ icon, title, body, action }: { icon: React.ReactNode; title: string; body?: string; action?: React.ReactNode }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-[18px] border border-ink-100 bg-white px-6 py-12 text-center">
-      <div className="text-ink-300 [&>svg]:h-7 [&>svg]:w-7">{icon}</div>
+    <div className="flex flex-col items-center justify-center rounded-[18px] border border-dashed border-ink-200/80 bg-canvas/40 px-6 py-12 text-center">
+      <div className="grid h-14 w-14 place-items-center rounded-full bg-white text-brand-600 shadow-[0_1px_2px_rgba(17,16,14,0.05),0_8px_20px_-8px_rgba(17,16,14,0.15)] ring-1 ring-ink-900/[0.05] [&>svg]:h-6 [&>svg]:w-6">{icon}</div>
       <p className="mt-4 font-semibold text-ink-900">{title}</p>
       {body && <p className="mt-1 max-w-sm text-sm text-ink-500">{body}</p>}
       {action && <div className="mt-4">{action}</div>}
@@ -414,7 +421,7 @@ export function Table({ head, rows, empty, dense }: { head: React.ReactNode[]; r
         <tbody className="divide-y divide-ink-100/80">
           {rows.length === 0 ? (
             <tr>
-              <td colSpan={head.length} className="px-4 py-8 text-center text-ink-500">
+              <td colSpan={head.length} className="px-4 py-10 text-center text-sm text-ink-400">
                 {empty ?? "No records"}
               </td>
             </tr>

@@ -226,7 +226,7 @@ export function InvoiceLookup() {
   const [res, setRes] = useState<Invoice | null | "denied">(null);
   return (
     <Card>
-      <CardHeader title={b("Open an invoice by number", "নম্বর দিয়ে ইনভয়েস খুলুন")} subtitle={b("Invoices are organisation-scoped. Try another organisation's number to test UAT-010.", "ইনভয়েস প্রতিষ্ঠান-সীমিত। ইউএটি-০১০ পরীক্ষায় অন্য প্রতিষ্ঠানের নম্বর দিন।")} icon={<FileSearch className="h-4 w-4" />} />
+      <CardHeader title={b("Open an invoice by number", "নম্বর দিয়ে ইনভয়েস খুলুন")} subtitle={b("Invoices are organisation-scoped. Try another organisation's number to test isolation.", "ইনভয়েস প্রতিষ্ঠান-সীমিত। আলাদাকরণ যাচাইয়ে অন্য প্রতিষ্ঠানের নম্বর দিন।")} icon={<FileSearch className="h-4 w-4" />} />
       <div className="space-y-3 p-5">
         <div className="flex gap-2">
           <input aria-label="Invoice number" className={inputCls} value={q} onChange={(e) => setQ(e.target.value)} />
