@@ -69,6 +69,7 @@ export function FeaturedCarousel({ listings }: { listings: Listing[] }) {
           />
         </Reveal>
       </div>
+      <div className="lg:mx-auto lg:max-w-7xl lg:px-8">
       <ul
         ref={track}
         tabIndex={0}
@@ -83,16 +84,17 @@ export function FeaturedCarousel({ listings }: { listings: Listing[] }) {
             move(-1);
           }
         }}
-        className="scrollbar-thin mt-6 flex snap-x snap-mandatory gap-5 overflow-x-auto overflow-y-hidden scroll-px-4 px-4 pb-6 pt-4 focus-visible:outline-offset-[-4px] sm:scroll-px-6 sm:px-6 lg:scroll-px-[max(2rem,calc((100vw_-_80rem)/2_+_2rem))] lg:px-[max(2rem,calc((100vw_-_80rem)/2_+_2rem))]"
+        className="scrollbar-thin mt-6 flex snap-x snap-mandatory gap-5 overflow-x-auto overflow-y-hidden scroll-px-4 px-4 pb-6 pt-4 focus-visible:outline-offset-[-4px] sm:scroll-px-6 sm:px-6 lg:scroll-px-0 lg:px-0"
       >
         {listings.map((l) => {
           return (
-            <li key={l.id} className="w-[82%] shrink-0 snap-start sm:w-[340px] lg:w-[360px]">
+            <li key={l.id} className="w-[82%] shrink-0 snap-start sm:w-[340px] lg:w-[calc((100%-2.5rem)/3)]">
               <ListingCard l={l} />
             </li>
           );
         })}
       </ul>
+      </div>
     </section>
   );
 }

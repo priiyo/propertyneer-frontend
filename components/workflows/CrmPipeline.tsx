@@ -105,7 +105,6 @@ export function CrmPipeline({ orgId }: { orgId: string }) {
               );
             })}
           </div>
-          <p className="mt-2 text-[11px] text-ink-500">{b("Drag cards between stages, or use the stage selector on each card (keyboard accessible).", "কার্ড টেনে ধাপ বদলান, অথবা প্রতিটি কার্ডের সিলেক্টর ব্যবহার করুন।")}</p>
         </div>
       ) : (
         <Table
@@ -238,7 +237,6 @@ function LeadDrawer({ lead, onClose, members, isAdmin }: { lead: Lead | null; on
                 </li>
               ))}
             </ol>
-            <p className="mt-2 text-[11px] text-ink-500">{b("Entries cannot be edited or deleted (FR-CRM-007).", "এন্ট্রি সম্পাদনা বা মুছে ফেলা যায় না।")}</p>
           </div>
         </div>
       )}

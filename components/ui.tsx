@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { X, Info, ChevronDown } from "lucide-react";
 import { cx } from "@/lib/format";
@@ -89,17 +89,17 @@ export function StatusPill({ status, label }: { status: string; label?: string }
 /* ------------------------------ Cards ------------------------------ */
 
 export function Card({ children, className, as: As = "section" }: { children: React.ReactNode; className?: string; as?: "section" | "article" | "div" }) {
-  return <As className={cx("rounded-[18px] border border-ink-100/90 bg-white shadow-card", className)}>{children}</As>;
+  return <As className={cx("rounded-[20px] border border-ink-900/[0.06] bg-white shadow-[0_1px_2px_rgba(16,24,20,0.04),0_8px_24px_-16px_rgba(16,24,20,0.12)]", className)}>{children}</As>;
 }
 
 export function CardHeader({ title, subtitle, action, icon }: { title: React.ReactNode; subtitle?: React.ReactNode; action?: React.ReactNode; icon?: React.ReactNode }) {
   return (
-    <div className="flex flex-wrap items-start justify-between gap-3 border-b border-ink-100/70 px-5 py-4">
+    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink-900/[0.05] px-5 py-4 sm:px-6">
       <div className="flex min-w-0 items-start gap-3">
         {icon && <div className="mt-px shrink-0 text-brand-600 [&>svg]:h-[18px] [&>svg]:w-[18px]">{icon}</div>}
         <div className="min-w-0">
           <h3 className="text-[15px] font-semibold tracking-[-0.01em] text-ink-900">{title}</h3>
-          {subtitle && <p className="mt-0.5 text-xs text-ink-500">{subtitle}</p>}
+          {subtitle && <p className="mt-0.5 text-xs text-ink-400">{subtitle}</p>}
         </div>
       </div>
       {action && <div className="flex flex-wrap items-center gap-2">{action}</div>}
@@ -111,18 +111,18 @@ export function Stat({ label, value, hint, tone = "neutral", icon, progress }: {
   const hintTone = { neutral: "text-ink-500", good: "text-emerald-700", warn: "text-amber-700", bad: "text-red-700" }[tone];
   const dot = { neutral: "bg-ink-300", good: "bg-emerald-500", warn: "bg-amber-500", bad: "bg-red-500" }[tone];
   return (
-    <div className="relative min-w-0 overflow-hidden rounded-[18px] border border-ink-100/90 bg-white p-4 shadow-card transition-colors hover:border-ink-200 sm:p-5">
-      <div className="relative flex min-h-9 items-start justify-between gap-2">
-        <p className="min-w-0 pt-1 text-xs font-medium leading-snug text-ink-500 sm:text-[13px]">{label}</p>
-        {icon && <span className="hidden shrink-0 pt-0.5 text-ink-400 sm:block [&>svg]:h-4 [&>svg]:w-4">{icon}</span>}
+    <div title={tone === "neutral" && typeof hint === "string" ? hint : undefined} className="relative min-w-0 overflow-hidden rounded-[20px] border border-ink-900/[0.06] bg-white p-4 shadow-[0_1px_2px_rgba(16,24,20,0.04),0_8px_24px_-16px_rgba(16,24,20,0.12)] transition-colors hover:border-ink-900/[0.12] sm:p-5">
+      <div className="relative flex items-center justify-between gap-2">
+        <p className="min-w-0 text-xs font-medium leading-snug text-ink-500 sm:text-[13px]">{label}</p>
+        {icon && <span className="hidden h-8 w-8 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-700 sm:grid [&>svg]:h-4 [&>svg]:w-4">{icon}</span>}
       </div>
-      <p className="relative mt-1 break-words text-[22px] font-semibold leading-tight sm:text-[28px] sm:leading-none tracking-[-0.02em] text-ink-950 tabular-nums">{value}</p>
+      <p className="relative mt-2 break-words text-[24px] font-semibold leading-tight sm:text-[30px] sm:leading-none tracking-[-0.025em] text-ink-950 tabular-nums">{value}</p>
       {progress !== undefined && (
         <div className="relative mt-3 h-1.5 overflow-hidden rounded-full bg-ink-100" role="progressbar" aria-valuenow={Math.round(progress)} aria-valuemin={0} aria-valuemax={100} aria-label={label}>
           <div className={cx("h-full rounded-full", progress >= 90 ? "bg-emerald-500" : progress >= 60 ? "bg-brand-500" : "bg-amber-500")} style={{ width: `${Math.min(100, progress)}%` }} />
         </div>
       )}
-      {hint && (
+      {hint && tone !== "neutral" && (
         <p className={cx("relative mt-2.5 flex items-center gap-1.5 text-xs", hintTone)}>
           <span className={cx("h-1.5 w-1.5 shrink-0 rounded-full", dot)} aria-hidden />
           <span className="min-w-0">{hint}</span>
@@ -328,19 +328,35 @@ export function Checkbox({ checked, onChange, children, id }: { checked: boolean
 
 /* ------------------------------ Misc ------------------------------ */
 
+/** Inside the workspace, info/warn notices with a title show only the title; the body opens on demand. */
+const CompactNotices = createContext(false);
+export function CompactNoticeScope({ children }: { children: React.ReactNode }) {
+  return <CompactNotices.Provider value>{children}</CompactNotices.Provider>;
+}
+
 export function Notice({ tone = "info", title, children, icon }: { tone?: "info" | "warn" | "danger" | "success"; title?: React.ReactNode; children: React.ReactNode; icon?: React.ReactNode }) {
+  const compact = useContext(CompactNotices) && !!title && (tone === "info" || tone === "warn");
+  const [open, setOpen] = useState(false);
   const styles = {
-    info: "border-gold-200/80 bg-gold-50/70 text-ink-800 [&>span:first-child]:text-gold-600",
-    warn: "border-amber-200 bg-amber-50 text-amber-900",
+    info: "border-gold-200/80 bg-gold-50/60 text-ink-800 [&>span:first-child]:text-gold-600",
+    warn: "border-amber-200/80 bg-amber-50/70 text-amber-900",
     danger: "border-red-200 bg-red-50 text-red-900",
     success: "border-emerald-200 bg-emerald-50 text-emerald-900"
   }[tone];
   return (
-    <div className={cx("flex gap-3 rounded-xl border px-4 py-3 text-sm", styles)} role={tone === "danger" ? "alert" : "note"}>
+    <div className={cx("flex gap-3 rounded-2xl border px-4 py-3 text-sm", styles)} role={tone === "danger" ? "alert" : "note"}>
       <span className="mt-0.5 shrink-0">{icon ?? <Info className="h-4 w-4" />}</span>
-      <div className="min-w-0">
-        {title && <p className="font-semibold">{title}</p>}
-        <div className="leading-relaxed">{children}</div>
+      <div className="min-w-0 flex-1">
+        {title &&
+          (compact ? (
+            <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="flex w-full items-center justify-between gap-3 text-left font-semibold">
+              <span>{title}</span>
+              <ChevronDown className={cx("h-4 w-4 shrink-0 opacity-60 transition", open && "rotate-180")} aria-hidden />
+            </button>
+          ) : (
+            <p className="font-semibold">{title}</p>
+          ))}
+        {(!compact || open) && <div className={cx("leading-relaxed", !!title && "mt-0.5")}>{children}</div>}
       </div>
     </div>
   );
@@ -362,7 +378,7 @@ export function Table({ head, rows, empty, dense }: { head: React.ReactNode[]; r
     <div className="relative overflow-x-auto">
       <table className="pn-rtable min-w-full text-left text-sm">
         <thead>
-          <tr className="border-b border-ink-100 bg-canvas/70 text-[11px] uppercase tracking-[0.08em] text-ink-500">
+          <tr className="border-b border-ink-900/[0.06] text-[11px] uppercase tracking-[0.08em] text-ink-400">
             {head.map((h, i) => (
               <th key={i} scope="col" className={cx("whitespace-nowrap px-4 font-medium", dense ? "py-2" : "py-3")}>
                 {h}

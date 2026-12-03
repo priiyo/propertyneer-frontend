@@ -245,7 +245,6 @@ export function InvoiceLookup() {
           </Notice>
         )}
         {res && res !== "denied" && <InvoiceView inv={res} />}
-        <p className="text-[11px] text-ink-500">{b("Known numbers: INV-2026-11-0412 (Gulshan Prime), INV-2026-11-0418 (Meghna Habitat), INV-2026-11-0431 (Skyline).", "পরিচিত নম্বর: INV-2026-11-0412 (গুলশান প্রাইম), INV-2026-11-0418 (মেঘনা), INV-2026-11-0431 (স্কাইলাইন)।")}</p>
       </div>
     </Card>
   );
