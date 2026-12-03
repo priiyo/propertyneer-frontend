@@ -9,6 +9,7 @@ import { useStore, isPublic } from "@/lib/store";
 import { bdtShort, cx, num } from "@/lib/format";
 import { applyFilters, EMPTY_FILTERS, type Filters } from "@/lib/search";
 import { photo, photoById, type PhotoKey } from "@/lib/photos";
+import { HeroFx } from "./HomeFx";
 
 type Tab = "buy" | "rent" | "land";
 
@@ -190,6 +191,7 @@ export function HomeHero() {
           />
         ))}
         <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/5 to-black/35 sm:from-black/55 sm:via-black/25 sm:to-black/10" />
+        <HeroFx />
         <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-white via-white/70 to-transparent" />
       </div>
       <div className="container-pn flex min-h-[min(calc(100svh-72px),760px)] flex-col items-center pb-28 pt-10 sm:pb-36 text-center sm:min-h-[640px] sm:pt-24 lg:h-[78svh] lg:max-h-[820px]">

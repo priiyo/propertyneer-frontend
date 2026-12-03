@@ -9,6 +9,7 @@ import { AreaExplorer } from "@/components/home/AreaExplorer";
 import { VerifyTimeline } from "@/components/home/VerifyTimeline";
 import { FeaturedCarousel } from "@/components/home/FeaturedCarousel";
 import { MapSplit } from "@/components/home/MapSplit";
+import { AuroraFx, ContourFx, MapPinFx, SkylineFx } from "@/components/home/HomeFx";
 import { SceneBackdrop, type Tone } from "@/components/home/SceneBackdrop";
 import { MotionProvider, MotionToggle, Reveal, SectionDots, SectionHead, useActiveSection } from "@/components/home/motion";
 import { useStore, isPublic } from "@/lib/store";
@@ -62,12 +63,20 @@ export default function HomePage() {
       <HomeScenes sections={sections} />
       <HomeHero />
       <PhotoTiles />
-      <KpiRow />
-      <AreaExplorer live={live} />
+      <div className="relative isolate overflow-hidden pb-4">
+        <AuroraFx />
+        <KpiRow />
+      </div>
+      <div className="relative isolate overflow-hidden pb-6">
+        <MapPinFx />
+        <AreaExplorer live={live} />
+      </div>
       <VerifyTimeline />
       <FeaturedCarousel listings={featured} />
       <MapSplit listings={onMap} />
 
+      <div className="relative isolate overflow-hidden">
+      <SkylineFx />
       {/* ------------------------------ Services ------------------------------ */}
       <section id="services" className="scroll-mt-24 pt-24">
         <div className="container-pn">
@@ -123,6 +132,10 @@ export default function HomePage() {
         </div>
       </section>
 
+      </div>
+
+      <div className="relative isolate overflow-hidden pb-6">
+      <ContourFx />
       <section id="tools" className="container-pn scroll-mt-24 pt-24">
         <Reveal className="grid overflow-hidden rounded-3xl border border-ink-100 bg-white shadow-card lg:grid-cols-[1.1fr_1fr]">
           <div className="relative min-h-[260px] overflow-hidden">
@@ -142,6 +155,7 @@ export default function HomePage() {
           </div>
         </Reveal>
       </section>
+      </div>
 
       <MotionToggle />
     </MotionProvider>
