@@ -52,7 +52,7 @@ export function ListingsManager({ scope, title }: { scope: (l: Listing) => boole
               {l.draftRef && <span className="block text-[10px] text-ink-400">{b("draft", "খসড়া")} {l.draftRef}</span>}
             </span>,
             <div key="t" className="flex max-w-[340px] items-start gap-3">
-              <PropertyVisual category={l.category} seed={l.images[0] ?? l.id} className="h-12 w-16 shrink-0 rounded-xl ring-1 ring-ink-100" />
+              <PropertyVisual category={l.category} seed={l.images[0] ?? l.id} className="h-10 w-12 shrink-0 rounded-lg ring-1 ring-ink-100 sm:h-12 sm:w-16 sm:rounded-xl" />
               <div className="min-w-0">
               <p className="truncate font-medium text-ink-900">{(lang === "bn" ? l.titleBn : l.title) || b("(untitled draft)", "(শিরোনামহীন খসড়া)")}</p>
               <p className="text-xs text-ink-500">

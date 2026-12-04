@@ -203,7 +203,7 @@ export function SecurityDashboard() {
           action={
             <div className="flex flex-wrap items-center gap-2">
               <label className="sr-only" htmlFor="aud-f">{b("Filter", "ফিল্টার")}</label>
-              <Select id="aud-f" className="h-9 text-sm" value={filter} onChange={(e) => setFilter(e.target.value as typeof filter)}>
+              <Select id="aud-f" className="h-9 text-sm max-sm:!py-1.5" value={filter} onChange={(e) => setFilter(e.target.value as typeof filter)}>
                 <option value="all">{b("All events", "সব ইভেন্ট")}</option>
                 <option value="denied">{b("Denied only", "শুধু অস্বীকৃত")}</option>
                 <option value="privileged">{b("Privileged roles", "বিশেষাধিকারী ভূমিকা")}</option>

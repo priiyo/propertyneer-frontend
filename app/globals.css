@@ -203,10 +203,12 @@ html[lang="bn"] .font-display {
   .pn-rtable thead { display: none; }
   .pn-rtable, .pn-rtable tbody, .pn-rtable tr { display: block; width: 100%; }
   .pn-rtable tr { padding: 12px 16px; }
-  .pn-rtable td { display: grid; grid-template-columns: minmax(84px, 36%) minmax(0, 1fr); gap: 12px; padding: 4px 0 !important; overflow-wrap: anywhere; }
+  .pn-rtable td { display: grid; grid-template-columns: minmax(72px, 30%) minmax(0, 1fr); gap: 12px; padding: 4px 0 !important; overflow-wrap: anywhere; }
   .pn-rtable td:not([data-label]) { grid-template-columns: minmax(0, 1fr); }
   .pn-rtable td[data-label]::before { content: attr(data-label); padding-top: 2px; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: #8a8478; }
   .pn-rtable td[colspan] { display: block; text-align: center; }
+  /* Let long titles wrap to two lines inside stacked cards instead of a one-word ellipsis */
+  .pn-rtable .pn-cell .truncate { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 }
 
 /* Photo hero: very slow zoom so the still photo feels alive */

@@ -408,7 +408,7 @@ export function SalesDashboard() {
                       <label className="sr-only" htmlFor={`st-${p.id}`}>{b("Stage", "ধাপ")}</label>
                       <Select
                         id={`st-${p.id}`}
-                        className="mt-2 h-8 text-xs"
+                        className="mt-2 h-8 text-xs max-sm:!py-1"
                         value={p.stage}
                         onChange={(e) => {
                           const to = e.target.value as ProspectStage;

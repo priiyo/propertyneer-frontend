@@ -40,7 +40,7 @@ export function SuperAdminDashboard() {
               <li key={f.key} className="flex items-center justify-between gap-4 px-5 py-3">
                 <div className="min-w-0">
                   <p className="text-sm font-medium text-ink-900">{f.label}</p>
-                  <p className="flex items-center gap-2 text-[11px] text-ink-500"><code>{f.key}</code> <ReleaseTag release={f.release} /></p>
+                  <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-ink-500"><code>{f.key}</code> <ReleaseTag release={f.release} /></p>
                 </div>
                 <Toggle
                   checked={!!state.flags[f.key]}

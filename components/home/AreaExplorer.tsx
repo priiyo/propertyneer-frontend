@@ -43,7 +43,7 @@ export function AreaExplorer({ live }: { live: Listing[] }) {
           sub={b("Average asking prices and 12-month trend are indicative sample figures; listing counts are live.", "গড় চাওয়া দাম ও ১২ মাসের প্রবণতা নমুনা তথ্য; লিস্টিং সংখ্যা সরাসরি।")}
         />
       </Reveal>
-      <div className="-mx-4 mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-3 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3">
+      <div className="relative -mx-4 mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-3 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3">
         {AREAS.map((a, i) => {
           const n = live.filter((l) => l.area.toLowerCase().startsWith(a.name.toLowerCase())).length;
           const up = a.change >= 0;
