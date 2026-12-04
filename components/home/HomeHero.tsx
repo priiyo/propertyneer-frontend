@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, BadgeCheck, ChevronDown, Search } from "lucide-react";
 import { useStore, isPublic } from "@/lib/store";
 import { bdtShort, cx, num } from "@/lib/format";
 import { applyFilters, EMPTY_FILTERS, type Filters } from "@/lib/search";
 import { photo, photoById, type PhotoKey } from "@/lib/photos";
+import { PropertyVisual } from "@/components/PropertyVisual";
 
 type Tab = "buy" | "rent" | "land";
 
@@ -136,10 +137,18 @@ export function HomeHero() {
     return () => clearInterval(id);
   }, [reduceMotion]);
   // A real published listing with its own checks, for the floating card (no invented data)
-  const spotlight = useMemo(() => {
+  // Up to 3 real published listings with the most checks (one per area), rotating with the hero photo
+  const spotlights = useMemo(() => {
     const live = state.listings.filter((l) => isPublic(l) && l.checks.length > 0 && l.category !== "land");
-    return [...live].sort((a, c) => c.checks.length - a.checks.length || Number(c.area.includes("Gulshan")) - Number(a.area.includes("Gulshan")))[0];
+    const sorted = [...live].sort((a, c) => c.checks.length - a.checks.length || Number(c.area.includes("Gulshan")) - Number(a.area.includes("Gulshan")));
+    const picked: typeof sorted = [];
+    for (const l of sorted) {
+      if (picked.length === 3) break;
+      if (!picked.some((p) => p.area === l.area)) picked.push(l);
+    }
+    return picked;
   }, [state.listings]);
+  const spotlight = spotlights.length ? spotlights[slide % spotlights.length] : undefined;
   const words1 = t("hero.title").split(" ");
   const [type, setType] = useState("");
   const [budget, setBudget] = useState("");
@@ -328,15 +337,29 @@ export function HomeHero() {
           href={`/listings/${spotlight.id}`}
           className="pn-float absolute left-[5%] top-[60%] hidden items-center gap-3 rounded-2xl border border-white/25 bg-white/15 py-2.5 pl-2.5 pr-4 text-left text-white shadow-[0_20px_50px_-20px_rgba(0,0,0,0.6)] backdrop-blur-md transition hover:bg-white/25 xl:flex"
         >
-          <span className="grid h-9 w-9 place-items-center rounded-xl bg-white text-brand-700">
-            <BadgeCheck className="h-5 w-5" />
+          <AnimatePresence mode="wait" initial={false}>
+          <motion.span
+            key={spotlight.id}
+            className="flex items-center gap-3"
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.35, ease: "easeOut" }}
+          >
+          <span className="relative shrink-0">
+            <PropertyVisual category={spotlight.category} seed={spotlight.images[0] ?? spotlight.id} label={b(spotlight.title, spotlight.titleBn)} className="h-9 w-9 rounded-xl ring-1 ring-white/70" />
+            <span className="absolute -bottom-1 -right-1 grid h-4 w-4 place-items-center rounded-full bg-white text-brand-700 shadow" aria-hidden>
+              <BadgeCheck className="h-3 w-3" />
+            </span>
           </span>
           <span className="leading-tight">
             <span className="block text-[11px] font-medium uppercase tracking-[0.14em] text-gold-200">{b(`${spotlight.checks.length} scope-labelled checks`, `${num(spotlight.checks.length, lang)}টি পরিধি-চিহ্নিত যাচাই`)}</span>
             <span className="mt-0.5 block text-sm font-semibold">
-              {b(spotlight.area, spotlight.areaBn)} · {bdtShort(spotlight.priceBdt, lang)}
+              {spotlight.subType} · {b(spotlight.area, spotlight.areaBn)} · {bdtShort(spotlight.priceBdt, lang)}
             </span>
           </span>
+          </motion.span>
+          </AnimatePresence>
         </Link>
       )}
       <a
