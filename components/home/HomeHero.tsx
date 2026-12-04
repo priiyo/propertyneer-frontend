@@ -237,7 +237,7 @@ export function HomeHero() {
               e.preventDefault();
               go();
             }}
-            className="mt-5 text-left text-ink-900 sm:mt-2"
+            className="mt-8 text-left text-ink-900 sm:mt-2"
           >
             <div key={tab} className="pn-glow flex items-center rounded-full bg-white p-1.5 pl-5 shadow-[0_18px_50px_-18px_rgba(0,0,0,0.55)] ring-2 ring-transparent transition focus-within:ring-brand-500">
               <label className="flex min-w-0 flex-1 items-center gap-2.5">
