@@ -214,7 +214,7 @@ export function HomeHero() {
           {b("Homes, offices, land and industrial space across Bangladesh, with scope-labelled checks.", "বাংলাদেশজুড়ে বাড়ি, অফিস, জমি ও শিল্প স্থাপনা, পরিধি-চিহ্নিত যাচাইসহ।")}
         </p>
 
-        <div data-hero-row={3} className="mt-7 w-full max-w-2xl">
+        <div data-hero-row={3} className="mt-14 w-full max-w-2xl md:mt-7">
           <div className="flex items-end justify-center gap-6" role="group" aria-label={b("What are you looking for?", "আপনি কী খুঁজছেন?")}>
             {TABS.map((x) => (
               <button
