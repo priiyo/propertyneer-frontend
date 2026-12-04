@@ -72,7 +72,7 @@ function FadeImg({ src, alt, lazy }: { src: string; alt: string; lazy?: boolean 
   );
 }
 
-export function PropertyVisual({ category, seed, className, label, scene = "exterior" }: { category: AssetCategory; seed: string; className?: string; label?: string; scene?: Scene }) {
+export function PropertyVisual({ category, seed, className, label, scene = "exterior", eager }: { category: AssetCategory; seed: string; className?: string; label?: string; scene?: Scene; eager?: boolean }) {
   if (isPhoto(seed)) {
     return (
       <div className={cx("relative overflow-hidden bg-ink-100", className)}>
@@ -85,7 +85,7 @@ export function PropertyVisual({ category, seed, className, label, scene = "exte
     const src = photoById(pool[hash(seed) % pool.length]);
     return (
       <div className={cx("relative overflow-hidden bg-ink-100", className)}>
-        <FadeImg src={src} alt={label ?? `${category} property photo`} lazy />
+        <FadeImg src={src} alt={label ?? `${category} property photo`} lazy={!eager} />
       </div>
     );
   }

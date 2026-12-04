@@ -204,7 +204,7 @@ export function useAgo() {
   };
 }
 
-export function ListingCard({ l, onOpenChecks, highlight }: { l: Listing; onOpenChecks?: (l: Listing) => void; highlight?: boolean }) {
+export function ListingCard({ l, onOpenChecks, highlight, carousel }: { l: Listing; onOpenChecks?: (l: Listing) => void; highlight?: boolean; carousel?: boolean }) {
   const { lang, t, state, api } = useStore();
   const { cat, intent } = useLabels();
   const reduced = useReducedMotion() ?? false;
@@ -216,7 +216,7 @@ export function ListingCard({ l, onOpenChecks, highlight }: { l: Listing; onOpen
   facts.push({ key: "sz", icon: <Maximize2 className="h-4 w-4" />, label: formatArea(l.sizeSqft, l.sizeUnit, lang) });
   return (
     <motion.article
-      initial={reduced ? false : { opacity: 0, y: 28 }}
+      initial={reduced || carousel ? false : { opacity: 0, y: 28 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "0px 0px -40px 0px" }}
       transition={{ duration: 0.55, ease: [0.2, 0.7, 0.2, 1] }}
@@ -227,7 +227,7 @@ export function ListingCard({ l, onOpenChecks, highlight }: { l: Listing; onOpen
     >
       <div className="relative overflow-hidden rounded-[16px] bg-ink-100">
         <div className="pn-zoom">
-          <PropertyVisual category={l.category} seed={l.images[0] ?? l.id} className="aspect-[16/10]" label={title} />
+          <PropertyVisual category={l.category} seed={l.images[0] ?? l.id} className="aspect-[16/10]" label={title} eager={carousel} />
         </div>
         <div className="absolute left-2.5 top-2.5 flex flex-wrap gap-1.5 text-[11px] font-semibold">
           <span className="rounded-full bg-white/90 px-2.5 py-1 text-ink-900 shadow-sm backdrop-blur">{cat(l.category)} · {intent(l.intent)}</span>
