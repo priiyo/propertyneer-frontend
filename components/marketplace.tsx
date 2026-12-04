@@ -30,6 +30,7 @@ import { formatArea, UNIT_LABEL, UNITS, convert, roundSmart } from "@/lib/units"
 import { Badge, Button, Checkbox, Drawer, Field, Modal, Notice, Select, inputCls } from "./ui";
 import { PropertyVisual } from "./PropertyVisual";
 import { StreetMap } from "./StreetMap";
+import { displayCoords } from "@/lib/geo";
 import type { DictKey } from "@/lib/i18n";
 import { personaById } from "@/lib/dashboards";
 
@@ -55,11 +56,8 @@ export function PriceTag({ l, lang, size = "md" }: { l: Listing; lang: Lang; siz
   );
 }
 
-/** Public map precision (FR-SRC-010): approximate listings are snapped to a ~1 km grid. */
-export function displayCoords(l: Listing): { lat: number; lng: number } {
-  if (l.precision === "exact") return { lat: l.lat, lng: l.lng };
-  return { lat: Math.round(l.lat * 100) / 100 + 0.004, lng: Math.round(l.lng * 100) / 100 - 0.003 };
-}
+/** Public map precision (FR-SRC-010): see lib/geo.ts. */
+export { displayCoords } from "@/lib/geo";
 
 export function TrustBadges({ l, compact = false }: { l: Listing; compact?: boolean }) {
   const { t, lang } = useStore();

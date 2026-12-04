@@ -135,7 +135,7 @@ html[lang="bn"] .font-display {
 
 /* Map pins (Leaflet divIcons on the home map): drop from above with a slight bounce, then a pulse ring */
 .pn-pin { position: relative; width: 30px; height: 40px; }
-.pn-pin svg { display: block; transition: transform 0.2s ease; transform-origin: 50% 100%; overflow: visible; }
+.pn-pin svg { position: relative; display: block; transition: transform 0.2s ease; transform-origin: 50% 100%; overflow: visible; }
 .pn-pin-drop svg { animation: pn-pin-drop 0.7s cubic-bezier(0.3, 1.2, 0.5, 1) both; animation-delay: var(--d, 0ms); }
 .pn-pin-pulse {
   position: absolute; left: 50%; bottom: 0; width: 26px; height: 10px; margin-left: -13px;
@@ -143,6 +143,18 @@ html[lang="bn"] .font-display {
   animation: pn-pin-pulse 2.4s ease-out infinite; animation-delay: calc(var(--d, 0ms) + 700ms);
 }
 .pn-pin.is-approx path { stroke-dasharray: 4 3; }
+/* Leaflet map: fixed-size pins (do not scale with zoom), approximate-area ring in screen pixels */
+.pn-pin-icon { background: none; border: 0; }
+.pn-pin-area {
+  position: absolute; left: 50%; bottom: 2px; width: 44px; height: 44px; margin-left: -22px; margin-bottom: -22px;
+  border: 2px dashed rgba(31, 94, 72, 0.7); border-radius: 50%; background: rgba(31, 94, 72, 0.12); pointer-events: none;
+}
+.pn-pin.is-sel .pn-pin-area { border-color: #c49a52; background: rgba(196, 154, 82, 0.18); }
+.pn-pin-still .pn-pin-pulse { display: none; }
+.pn-map.leaflet-container { cursor: grab; }
+.pn-map.leaflet-container.leaflet-dragging { cursor: grabbing; }
+.pn-map .leaflet-marker-icon { cursor: pointer; }
+.pn-map .pn-map-fit { display: grid !important; place-items: center; color: #11100e; }
 .pn-pin.is-hot svg, .pn-pin.is-sel svg { transform: translateY(-4px) scale(1.18); }
 .pn-pin.is-hot .pn-pin-body { fill: #174a39; }
 .pn-pin.is-sel .pn-pin-body { fill: #c49a52; stroke: #11100e; }
