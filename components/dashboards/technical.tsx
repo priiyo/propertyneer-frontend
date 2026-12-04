@@ -162,7 +162,7 @@ export function SecurityDashboard() {
       <Section>
         <Stat label={b("Audit events", "অডিট ইভেন্ট")} value={num(state.audit.length, lang)} icon={<ShieldCheck className="h-4 w-4" />} hint={b("Append-only, hash-chained", "শুধু সংযোজন, হ্যাশ-চেইন")} />
         <Stat label={b("Denied attempts", "অস্বীকৃত চেষ্টা")} value={num(denied.length, lang)} tone={denied.length ? "warn" : "good"} hint={b("Cross-tenant & RBAC blocks", "ক্রস-টেন্যান্ট ও আরবিএসি ব্লক")} />
-        <Stat label={b("Privileged MFA coverage", "বিশেষাধিকার এমএফএ কভারেজ")} value="100%" tone="good" hint="FR-IAM-008" icon={<Lock className="h-4 w-4" />} />
+        <Stat label={b("Privileged MFA coverage", "বিশেষাধিকার এমএফএ কভারেজ")} value="100%" tone="good" icon={<Lock className="h-4 w-4" />} />
         <Stat label={b("Evidence views (signed URL)", "প্রমাণ দেখা (সাইনড ইউআরএল)")} value={num(state.audit.filter((a) => a.action === "evidence.view").length, lang)} hint={b("120 s expiry", "১২০ সে. মেয়াদ")} />
       </Section>
       <Card>
@@ -203,7 +203,7 @@ export function SecurityDashboard() {
           action={
             <div className="flex flex-wrap items-center gap-2">
               <label className="sr-only" htmlFor="aud-f">{b("Filter", "ফিল্টার")}</label>
-              <Select id="aud-f" className="h-9 text-sm" value={filter} onChange={(e) => setFilter(e.target.value as typeof filter)}>
+              <Select id="aud-f" className="h-9 text-sm max-sm:!py-1.5" value={filter} onChange={(e) => setFilter(e.target.value as typeof filter)}>
                 <option value="all">{b("All events", "সব ইভেন্ট")}</option>
                 <option value="denied">{b("Denied only", "শুধু অস্বীকৃত")}</option>
                 <option value="privileged">{b("Privileged roles", "বিশেষাধিকারী ভূমিকা")}</option>

@@ -14,7 +14,7 @@ export const PHOTOS = {
   lowPrice: "photo-1784853879843-f3c5aacf2569", // apartment block
   gulshan: "photo-1657145927807-c6d97b986a15",
   banani: "photo-1759472018220-d6e258796fce",
-  purbachal: "photo-1506695041619-5dd4f46960b7",
+  purbachal: "photo-1780345493576-ed325a2dd2d6", // Kuril Flyover, start of the Purbachal Expressway (Md. Ashraful Kabir, Unsplash)
   dhanmondi: "photo-1794863180091-f8f03f95bc62",
   bashundhara: "photo-1780345493603-f99734ebd936",
   uttara: "photo-1630987871777-f7b2d62894d0",

@@ -408,7 +408,7 @@ export function EmptyState({ icon, title, body, action }: { icon: React.ReactNod
 export function Table({ head, rows, empty, dense }: { head: React.ReactNode[]; rows: React.ReactNode[][]; empty?: string; dense?: boolean }) {
   return (
     <div className="relative overflow-x-auto">
-      <table className="pn-rtable min-w-full text-left text-sm">
+      <table className="pn-rtable min-w-full text-left text-sm sm:[&_.font-mono]:whitespace-nowrap sm:[&_button]:whitespace-nowrap sm:[&_code]:whitespace-nowrap">
         <thead>
           <tr className="border-b border-ink-900/[0.06] text-[11px] uppercase tracking-[0.08em] text-ink-400">
             {head.map((h, i) => (
@@ -429,7 +429,7 @@ export function Table({ head, rows, empty, dense }: { head: React.ReactNode[]; r
             rows.map((r, i) => (
               <tr key={i} className="align-top transition-colors hover:bg-gold-50/40">
                 {r.map((c, j) => (
-                  <td key={j} data-label={typeof head[j] === "string" && head[j] ? (head[j] as string) : undefined} className={cx("px-4 text-ink-700", dense ? "py-2" : "py-3")}>
+                  <td key={j} data-label={typeof head[j] === "string" && head[j] ? (head[j] as string) : undefined} className={cx("px-4 text-ink-700", dense ? "py-2" : "py-3", (typeof c === "number" || (typeof c === "string" && c.length <= 28)) && "sm:whitespace-nowrap")}>
                     <div className="pn-cell">{c}</div>
                   </td>
                 ))}

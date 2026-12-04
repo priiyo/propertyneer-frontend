@@ -37,7 +37,7 @@ export function BarChart({ data, format = (v) => String(v), height = 180, color 
       </div>
       <div className="mt-2 flex text-[10px] text-ink-500">
         {data.map((d) => (
-          <span key={d.label} className="truncate text-center" style={{ width: `${w}%` }}>
+          <span key={d.label} className="truncate text-center max-sm:px-0.5 max-sm:whitespace-normal max-sm:leading-tight max-sm:hyphens-auto max-sm:[overflow-wrap:anywhere]" style={{ width: `${w}%` }}>
             {d.label}
           </span>
         ))}

@@ -93,20 +93,10 @@ export function FeaturedCarousel({ listings }: { listings: Listing[] }) {
             eyebrow={b("Curated", "বাছাইকৃত")}
             title={b("Featured listings", "ফিচার্ড লিস্টিং")}
             sub={b("Paid placements are always labelled and never reorder organic search results.", "পেইড প্লেসমেন্ট সবসময় চিহ্নিত এবং অর্গানিক ফলাফলের ক্রম বদলায় না।")}
-            action={
-              <div className="flex gap-2">
-                <button type="button" onClick={() => move(-1)} disabled={edge.start} aria-label={b("Previous listings", "আগের লিস্টিং")} className="grid h-11 w-11 place-items-center rounded-full border border-white/70 bg-white/60 text-ink-900 shadow-card backdrop-blur transition hover:bg-white disabled:opacity-40">
-                  <ArrowLeft className="h-4 w-4" />
-                </button>
-                <button type="button" onClick={() => move(1)} disabled={edge.end} aria-label={b("Next listings", "পরের লিস্টিং")} className="grid h-11 w-11 place-items-center rounded-full border border-white/70 bg-white/60 text-ink-900 shadow-card backdrop-blur transition hover:bg-white disabled:opacity-40">
-                  <ArrowRight className="h-4 w-4" />
-                </button>
-              </div>
-            }
           />
         </Reveal>
       </div>
-      <div className="lg:mx-auto lg:max-w-7xl lg:px-8">
+      <div className="relative lg:mx-auto lg:max-w-7xl lg:px-8">
       <ul
         ref={track}
         tabIndex={0}
@@ -138,16 +128,23 @@ export function FeaturedCarousel({ listings }: { listings: Listing[] }) {
         {listings.map((l, i) => (
           <motion.li
             key={l.id}
-            initial={still ? false : { opacity: 0, x: 48 }}
+            initial={still || i > 2 ? false : { opacity: 0, x: 48 }}
             whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
+            viewport={{ once: true, amount: 0 }}
             transition={{ duration: 0.6, delay: Math.min(i, 4) * 0.09, ease: [0.2, 0.7, 0.2, 1] }}
             className="w-[82%] shrink-0 snap-start sm:w-[340px] lg:w-[calc((100%-2.5rem)/3)]"
           >
-            <ListingCard l={l} />
+            <ListingCard l={l} carousel />
           </motion.li>
         ))}
       </ul>
+      {/* Edge arrows on top of the cards: next beside the last visible card, previous once scrolled */}
+      <button type="button" onClick={() => move(-1)} aria-label={b("Previous listings", "আগের লিস্টিং")} aria-hidden={edge.start || undefined} tabIndex={edge.start ? -1 : 0} className={`absolute top-1/2 z-10 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white text-ink-900 shadow-[0_10px_30px_-8px_rgba(15,23,42,0.45)] ring-1 ring-ink-900/10 transition hover:scale-105 hover:bg-ink-950 hover:text-white active:scale-95 sm:h-12 sm:w-12 left-2 lg:left-2 ${edge.start ? "pointer-events-none opacity-0" : "opacity-100"}`}>
+        <ArrowLeft className="h-5 w-5" />
+      </button>
+      <button type="button" onClick={() => move(1)} aria-label={b("Next listings", "পরের লিস্টিং")} aria-hidden={edge.end || undefined} tabIndex={edge.end ? -1 : 0} className={`absolute top-1/2 z-10 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white text-ink-900 shadow-[0_10px_30px_-8px_rgba(15,23,42,0.45)] ring-1 ring-ink-900/10 transition hover:scale-105 hover:bg-ink-950 hover:text-white active:scale-95 sm:h-12 sm:w-12 right-2 lg:right-2 ${edge.end ? "pointer-events-none opacity-0" : "opacity-100"}`}>
+        <ArrowRight className="h-5 w-5" />
+      </button>
       </div>
     </section>
   );

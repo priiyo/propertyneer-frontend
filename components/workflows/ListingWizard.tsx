@@ -386,7 +386,7 @@ export function ListingWizard() {
                     </Select>
                   </Field>
                 </div>
-                <Field label={b("Map pin precision", "ম্যাপ পিনের নির্ভুলতা")} hint="FR-SRC-010">
+                <Field label={b("Map pin precision", "ম্যাপ পিনের নির্ভুলতা")}>
                   <div className="grid gap-2 sm:grid-cols-2">
                     {(["approximate", "exact"] as const).map((p) => (
                       <button key={p} type="button" aria-pressed={form.precision === p} onClick={() => set("precision", p)} className={cx("rounded-xl border p-3 text-left text-sm", form.precision === p ? "border-brand-500 bg-brand-50" : "border-ink-200 hover:bg-ink-50")}>
@@ -534,7 +534,7 @@ export function ListingWizard() {
 
             {step === 3 && (
               <>
-                <Field label={b("Your relationship to this property", "এই সম্পত্তির সাথে আপনার সম্পর্ক")} required hint="FR-LST-005">
+                <Field label={b("Your relationship to this property", "এই সম্পত্তির সাথে আপনার সম্পর্ক")} required>
                   <div className="grid gap-2 sm:grid-cols-2">
                     {SOURCES.map((s) => (
                       <button key={s.id} type="button" aria-pressed={form.source === s.id} onClick={() => set("source", s.id)} className={cx("rounded-xl border p-3 text-left text-sm", form.source === s.id ? "border-brand-500 bg-brand-50" : "border-ink-200 hover:bg-ink-50")}>

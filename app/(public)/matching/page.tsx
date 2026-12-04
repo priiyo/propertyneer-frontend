@@ -327,7 +327,7 @@ function DeveloperView({ orgId }: { orgId: string }) {
           <h2 className="text-lg font-semibold text-ink-900">{b(`${matches.length} anonymised matches`, `${num(matches.length, lang)}টি বেনামী ম্যাচ`)}</h2>
           <label className="flex items-center gap-2 text-sm text-ink-600">
             {b("Min score", "ন্যূনতম স্কোর")}
-            <Select value={minScore} onChange={(e) => setMinScore(Number(e.target.value))} className="h-9 w-24">
+            <Select value={minScore} onChange={(e) => setMinScore(Number(e.target.value))} className="h-9 w-24 max-sm:!py-1.5">
               {[0, 50, 70, 85].map((v) => (
                 <option key={v} value={v}>{v}+</option>
               ))}

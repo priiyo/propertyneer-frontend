@@ -168,7 +168,7 @@ function PurchaseProgress() {
       </ol>
       <div className="border-t border-ink-100 p-5">
         <Notice tone="warn" icon={<ShieldAlert className="h-4 w-4" />}>
-          {b("Escrow and deposit holding are not offered in this release (BR-009). Pay only through banking channels agreed with your lawyer.", "এই রিলিজে এসক্রো বা জমা রাখা হয় না (BR-009)। আইনজীবীর সাথে সম্মত ব্যাংকিং চ্যানেলেই অর্থ দিন।")}
+          {b("Escrow and deposit holding are not offered in this release. Pay only through banking channels agreed with your lawyer.", "এই রিলিজে এসক্রো বা জমা রাখা হয় না। আইনজীবীর সাথে সম্মত ব্যাংকিং চ্যানেলেই অর্থ দিন।")}
         </Notice>
       </div>
     </Card>
@@ -238,7 +238,7 @@ export function SellerDashboard() {
       <ListingsManager scope={(l) => l.publisherId === scopeId} />
       <div className="grid gap-6 xl:grid-cols-2">
         <Card>
-          <CardHeader title={b("Buyer & tenant enquiries", "ক্রেতা ও ভাড়াটিয়ার অনুসন্ধান")} subtitle={b("Contact details visible because the enquirer consented (BR-007)", "অনুসন্ধানকারী সম্মতি দিয়েছেন বলে তথ্য দৃশ্যমান")} />
+          <CardHeader title={b("Buyer & tenant enquiries", "ক্রেতা ও ভাড়াটিয়ার অনুসন্ধান")} subtitle={b("Contact details visible because the enquirer consented", "অনুসন্ধানকারী সম্মতি দিয়েছেন বলে তথ্য দৃশ্যমান")} />
           <Table
             dense
             head={[b("Lead", "লিড"), b("Name", "নাম"), b("Listing", "লিস্টিং"), b("Stage", "ধাপ"), ""]}
@@ -523,7 +523,7 @@ export function NrbDashboard() {
   return (
     <div className="space-y-6">
       <Notice tone="danger" icon={<ShieldAlert className="h-4 w-4" />} title={b("Boundary notice: no cross-border money handling", "সীমা নোটিশ: আন্তঃসীমান্ত অর্থ লেনদেন নেই")}>
-        {b("PropertyNeer does not receive, hold, transfer or escrow funds from abroad in the MVP (BR-009, FR-NRB-006). Never send money to anyone claiming to act for PropertyNeer. Use licensed bank remittance channels advised by your own lawyer.", "এমভিপিতে প্রপার্টিনিয়ার বিদেশ থেকে কোনো অর্থ গ্রহণ, ধারণ, স্থানান্তর বা এসক্রো করে না (BR-009, FR-NRB-006)। লাইসেন্সপ্রাপ্ত ব্যাংক রেমিট্যান্স ব্যবহার করুন।")}
+        {b("PropertyNeer does not receive, hold, transfer or escrow funds from abroad in the MVP. Never send money to anyone claiming to act for PropertyNeer. Use licensed bank remittance channels advised by your own lawyer.", "এমভিপিতে প্রপার্টিনিয়ার বিদেশ থেকে কোনো অর্থ গ্রহণ, ধারণ, স্থানান্তর বা এসক্রো করে না। লাইসেন্সপ্রাপ্ত ব্যাংক রেমিট্যান্স ব্যবহার করুন।")}
       </Notice>
       <Card className="p-5">
         <div className="flex flex-wrap items-end gap-4">
@@ -644,7 +644,7 @@ export function ProfileDashboard() {
     <div className="space-y-6">
       <div className="grid gap-6 xl:grid-cols-3">
         <Card className="xl:col-span-2">
-          <CardHeader title={b("Profile & preferences", "প্রোফাইল ও পছন্দ")} subtitle="FR-IAM-009" icon={<UserRound className="h-4 w-4" />} />
+          <CardHeader title={b("Profile & preferences", "প্রোফাইল ও পছন্দ")} icon={<UserRound className="h-4 w-4" />} />
           <div className="grid gap-5 p-5 sm:grid-cols-2">
             <Field label={b("Full name", "পূর্ণ নাম")} htmlFor="pf-n">
               <input id="pf-n" className={inputCls} defaultValue={lang === "bn" ? persona.nameBn : persona.name} />

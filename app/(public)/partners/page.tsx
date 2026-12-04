@@ -96,7 +96,7 @@ function PartnersInner() {
         ))}
         <label className="mt-2 flex w-full items-center gap-2 text-sm text-ink-600 sm:ml-auto sm:mt-0 sm:w-auto [&>div]:flex-1 sm:[&>div]:flex-none">
           {b("District", "জেলা")}
-          <Select value={district} onChange={(e) => setDistrict(e.target.value)} className="h-9 w-full sm:w-40">
+          <Select value={district} onChange={(e) => setDistrict(e.target.value)} className="h-9 w-full sm:w-40 max-sm:!py-1.5">
             <option value="all">{b("All", "সব")}</option>
             {DISTRICTS.map((d) => (
               <option key={d} value={d}>{lang === "bn" ? DISTRICT_BN[d] : d}</option>
