@@ -335,26 +335,26 @@ export function HomeHero() {
       {spotlight && (
         <Link
           href={`/listings/${spotlight.id}`}
-          className="pn-float absolute left-[5%] top-[60%] hidden items-center gap-3 rounded-2xl border border-white/25 bg-white/15 py-2.5 pl-2.5 pr-4 text-left text-white shadow-[0_20px_50px_-20px_rgba(0,0,0,0.6)] backdrop-blur-md transition hover:bg-white/25 xl:flex"
+          className="pn-float absolute left-[5%] top-[60%] hidden items-center gap-2 rounded-xl border border-white/25 bg-white/15 py-1.5 pl-1.5 pr-3 text-left text-white shadow-[0_20px_50px_-20px_rgba(0,0,0,0.6)] backdrop-blur-md transition hover:bg-white/25 xl:flex"
         >
           <AnimatePresence mode="wait" initial={false}>
           <motion.span
             key={spotlight.id}
-            className="flex items-center gap-3"
+            className="flex items-center gap-2"
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.35, ease: "easeOut" }}
           >
           <span className="relative shrink-0">
-            <PropertyVisual category={spotlight.category} seed={spotlight.images[0] ?? spotlight.id} label={b(spotlight.title, spotlight.titleBn)} className="h-9 w-9 rounded-xl ring-1 ring-white/70" />
-            <span className="absolute -bottom-1 -right-1 grid h-4 w-4 place-items-center rounded-full bg-white text-brand-700 shadow" aria-hidden>
-              <BadgeCheck className="h-3 w-3" />
+            <PropertyVisual category={spotlight.category} seed={spotlight.images[0] ?? spotlight.id} label={b(spotlight.title, spotlight.titleBn)} className="h-7 w-7 rounded-lg ring-1 ring-white/70" />
+            <span className="absolute -bottom-0.5 -right-0.5 grid h-3.5 w-3.5 place-items-center rounded-full bg-white text-brand-700 shadow" aria-hidden>
+              <BadgeCheck className="h-2.5 w-2.5" />
             </span>
           </span>
           <span className="leading-tight">
-            <span className="block text-[11px] font-medium uppercase tracking-[0.14em] text-gold-200">{b(`${spotlight.checks.length} scope-labelled checks`, `${num(spotlight.checks.length, lang)}টি পরিধি-চিহ্নিত যাচাই`)}</span>
-            <span className="mt-0.5 block text-sm font-semibold">
+            <span className="block text-[9.5px] font-medium uppercase tracking-[0.12em] text-gold-200">{b(`${spotlight.checks.length} scope-labelled checks`, `${num(spotlight.checks.length, lang)}টি পরিধি-চিহ্নিত যাচাই`)}</span>
+            <span className="block text-xs font-semibold">
               {spotlight.subType} · {b(spotlight.area, spotlight.areaBn)} · {bdtShort(spotlight.priceBdt, lang)}
             </span>
           </span>
