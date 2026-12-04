@@ -28,7 +28,7 @@ export function SuperAdminDashboard() {
     <div className="space-y-6">
       <Section>
         <Stat label={b("Registered accounts", "নিবন্ধিত অ্যাকাউন্ট")} value={num(18420, lang)} hint={b("Year-1 envelope 10k–25k", "বছর-১ পরিসর")} icon={<Users className="h-4 w-4" />} />
-        <Stat label={b("Privileged users with MFA", "এমএফএসহ বিশেষাধিকারী")} value={`${PERSONAS.filter((p) => p.orgId === "org-pnb" && p.mfa).length}/${PERSONAS.filter((p) => p.orgId === "org-pnb").length}`} tone="good" hint="FR-IAM-008" icon={<KeyRound className="h-4 w-4" />} />
+        <Stat label={b("Privileged users with MFA", "এমএফএসহ বিশেষাধিকারী")} value={`${PERSONAS.filter((p) => p.orgId === "org-pnb" && p.mfa).length}/${PERSONAS.filter((p) => p.orgId === "org-pnb").length}`} tone="good" icon={<KeyRound className="h-4 w-4" />} />
         <Stat label={b("Suspended accounts", "স্থগিত অ্যাকাউন্ট")} value={num(Object.values(state.accountStatus).filter((x) => x !== "active").length, lang)} />
         <Stat label={b("Audit events", "অডিট ইভেন্ট")} value={num(state.audit.length, lang)} hint={b("Hash-chained, append-only", "হ্যাশ-চেইন, শুধু সংযোজন")} />
       </Section>
@@ -63,8 +63,8 @@ export function SuperAdminDashboard() {
               dense
               head={[b("User", "ব্যবহারকারী"), b("Role", "ভূমিকা"), "MFA", b("Status", "অবস্থা"), ""]}
               rows={PERSONAS.filter((p) => p.id !== "demo").map((p) => [
-                <span key="n" className="text-sm"><span className="font-medium text-ink-900">{p.name}</span><span className="block text-[11px] text-ink-500">{p.title}</span></span>,
-                <Badge key="r">{p.role}</Badge>,
+                <span key="n" className="text-sm"><span className="font-medium text-ink-900 sm:whitespace-nowrap">{p.name}</span><span className="block text-[11px] text-ink-500">{p.title}</span></span>,
+                <Badge key="r" className="tracking-wide">{p.role.replace(/_/g, " ")}</Badge>,
                 p.mfa ? <Badge key="m" tone="green">{b("On", "চালু")}</Badge> : <Badge key="m">{b("Optional", "ঐচ্ছিক")}</Badge>,
                 <StatusPill key="s" status={state.accountStatus[p.id] ?? "active"} />,
                 p.id === persona.id ? <span key="a" className="text-[11px] text-ink-400">{b("you", "আপনি")}</span> : state.accountStatus[p.id] === "active" ? (
@@ -110,7 +110,7 @@ export function SuperAdminDashboard() {
         </div>
       </Card>
       <Card>
-        <CardHeader title={b("Versioned configuration", "সংস্করণকৃত কনফিগারেশন")} subtitle="FR-ADM-003" />
+        <CardHeader title={b("Versioned configuration", "সংস্করণকৃত কনফিগারেশন")} />
         <Table dense head={[b("Item", "আইটেম"), b("Version", "সংস্করণ"), b("Changed", "পরিবর্তিত"), b("By", "কর্তৃক"), b("Change request", "পরিবর্তন অনুরোধ")]} rows={[["Category & attribute schema", "v2.4", "2026-11-20", "Arif Mahmud", "CR-031"], ["Moderation checklist (residential/land/industrial)", "v3.2", "2026-11-18", "Nadia Rahman", "CR-029"], ["Locality master (Dhaka clusters + R1)", "v1.9", "2026-11-12", "Arif Mahmud", "CR-027"], ["Verification label wording", "v1.3 (Legal reviewed)", "2026-11-05", "Legal adviser", "CR-024"], ["Listing expiry policy (sale 60d / rent 30d)", "v1.1", "2026-10-28", "Nadia Rahman", "CR-019"]]} />
       </Card>
       <Modal
@@ -532,7 +532,7 @@ export function TransactionsDashboard() {
         <Stat label={b("Won (30d)", "সফল (৩০ দিন)")} value={num(state.leads.filter((l) => l.stage === "won").length, lang)} tone="good" />
         <Stat label={b("Escrow", "এসক্রো")} value={b("Not offered", "নেই")} hint={b("Licensed partner only · R2", "শুধু লাইসেন্সপ্রাপ্ত অংশীদার · আর২")} tone="warn" />
       </Section>
-      <div className="grid gap-6 xl:grid-cols-[1.3fr_1fr]">
+      <div className="grid gap-6 2xl:grid-cols-[1.5fr_1fr]">
         <Card>
           <CardHeader title={b("Visit coordination", "ভিজিট সমন্বয়")} />
           <Table
@@ -645,8 +645,8 @@ export function FinanceDashboard() {
         </Card>
       </div>
       <Card>
-        <CardHeader title={b("Payment event ledger (append-only)", "পেমেন্ট ইভেন্ট লেজার (শুধু সংযোজন)")} subtitle="FR-BIL-012" />
-        <Table dense head={[b("Time", "সময়"), b("Invoice", "ইনভয়েস"), b("Event", "ইভেন্ট"), b("Idempotency key", "আইডেমপোটেন্সি কী"), b("Signature", "স্বাক্ষর"), b("Note", "নোট")]} rows={state.paymentEvents.map((e) => [<span key="t" className="whitespace-nowrap text-xs">{dateTime(e.at, lang)}</span>, <span key="i" className="font-mono text-xs">{e.invoiceId}</span>, <Badge key="k" tone={e.kind === "callback_success" || e.kind === "refund_approved" ? "green" : e.kind === "duplicate_ignored" || e.kind === "session_created" ? "blue" : "red"}>{e.kind}</Badge>, <code key="ik" className="text-[11px]">{e.idempotencyKey}</code>, e.signatureValid ? "✓" : "✗", <span key="n" className="text-xs">{e.note}</span>])} />
+        <CardHeader title={b("Payment event ledger (append-only)", "পেমেন্ট ইভেন্ট লেজার (শুধু সংযোজন)")} />
+        <Table dense head={[b("Time", "সময়"), b("Invoice", "ইনভয়েস"), b("Event", "ইভেন্ট"), b("Idempotency key", "আইডেমপোটেন্সি কী"), b("Signature", "স্বাক্ষর"), b("Note", "নোট")]} rows={state.paymentEvents.map((e) => [<span key="t" className="whitespace-nowrap text-xs">{dateTime(e.at, lang)}</span>, <span key="i" className="font-mono text-xs">{e.invoiceId}</span>, <Badge key="k" tone={e.kind === "callback_success" || e.kind === "refund_approved" ? "green" : e.kind === "duplicate_ignored" || e.kind === "session_created" ? "blue" : "red"}>{e.kind.replace(/_/g, " ")}</Badge>, <code key="ik" className="text-[11px]">{e.idempotencyKey}</code>, e.signatureValid ? "✓" : "✗", <span key="n" className="text-xs">{e.note}</span>])} />
       </Card>
       <Card>
         <CardHeader title={b("Plans & products", "প্ল্যান ও প্রোডাক্ট")} subtitle={b("Price, term and entitlements are versioned configuration", "মূল্য, মেয়াদ ও সুবিধা সংস্করণকৃত")} />
@@ -695,7 +695,7 @@ export function SupportDashboard() {
         <Stat label={b("CSAT (30d)", "সিস্যাট (৩০ দিন)")} value="4.4 / 5" />
       </Section>
       <Card>
-        <CardHeader title={b("Complaint & takedown cases", "অভিযোগ ও টেকডাউন কেস")} subtitle="FR-ADM-004/005 · UAT-008" action={<ExportButton report="Complaints" rows={rows} allowedRoles={["SUPPORT_AGENT", "MODERATOR", "AUDITOR"]} />} />
+        <CardHeader title={b("Complaint & takedown cases", "অভিযোগ ও টেকডাউন কেস")} action={<ExportButton report="Complaints" rows={rows} allowedRoles={["SUPPORT_AGENT", "MODERATOR", "AUDITOR"]} />} />
         <Table
           head={[b("Case", "কেস"), b("Listing", "লিস্টিং"), b("Category", "ধরন"), b("Priority", "অগ্রাধিকার"), b("Owner", "দায়িত্বপ্রাপ্ত"), b("SLA", "এসএলএ"), b("Status", "অবস্থা"), ""]}
           rows={state.complaints.map((c) => {
@@ -756,7 +756,7 @@ export function MarketingDashboard() {
   ]);
   return (
     <div className="space-y-6">
-      <Notice tone="info" icon={<Megaphone className="h-4 w-4" />}>{b("Every paid placement automatically carries a Sponsored/Featured label on cards and detail pages and never changes organic ranking (BR-006, FR-SRC-008).", "প্রতিটি পেইড প্লেসমেন্টে স্বয়ংক্রিয় লেবেল থাকে এবং অর্গানিক র‌্যাঙ্কিং বদলায় না।")}</Notice>
+      <Notice tone="info" icon={<Megaphone className="h-4 w-4" />}>{b("Every paid placement automatically carries a Sponsored/Featured label on cards and detail pages and never changes organic ranking.", "প্রতিটি পেইড প্লেসমেন্টে স্বয়ংক্রিয় লেবেল থাকে এবং অর্গানিক র‌্যাঙ্কিং বদলায় না।")}</Notice>
       <Section cols={3}>
         <Stat label={b("Sponsored listings", "স্পনসরড লিস্টিং")} value={num(live.filter((l) => l.sponsored).length, lang)} />
         <Stat label={b("Featured listings", "ফিচার্ড লিস্টিং")} value={num(live.filter((l) => l.featured).length, lang)} />

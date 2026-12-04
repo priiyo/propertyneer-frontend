@@ -461,7 +461,7 @@ export function SalesDashboard() {
             head={[b("Organisation", "প্রতিষ্ঠান"), b("Type", "ধরন"), b("Status", "অবস্থা"), b("Seats", "আসন"), b("Leads", "লিড"), b("Listings", "লিস্টিং")]}
             rows={state.orgs.map((o) => [
               <span key="n" className="inline-flex items-center gap-2 font-medium text-ink-900"><Users className="h-3.5 w-3.5 text-ink-400" />{o.name}</span>,
-              o.type,
+              <span key="ty" className="capitalize">{o.type.replace(/_/g, " ")}</span>,
               <StatusPill key="s" status={o.status} />,
               num(o.members.filter((m) => m.status !== "revoked").length, lang),
               num(state.leads.filter((l) => l.orgId === o.id).length, lang),

@@ -112,7 +112,7 @@ function RenewalReminders({ end, clock, autoRenew, cancelAt, canManage, onAutoRe
   return (
     <div className="space-y-3 rounded-xl border border-ink-100 p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs font-semibold uppercase tracking-wide text-ink-500">{b("Renewal & cancellation", "নবায়ন ও বাতিল")} · FR-BIL-009</p>
+        <p className="text-xs font-semibold uppercase tracking-wide text-ink-500">{b("Renewal & cancellation", "নবায়ন ও বাতিল")}</p>
         {cancelAt ? (
           <Badge tone="amber">{b("Cancels", "বাতিল হবে")} {date(cancelAt, lang)}</Badge>
         ) : (
@@ -443,7 +443,7 @@ export function ServiceProviderDashboard() {
                 ))}
               </ul>
             </div>
-            <p className="text-xs text-ink-500">{b("Engagement and fees are between you and the client (BR-008). Ratings & feedback launch in R1.", "চুক্তি ও ফি আপনার ও গ্রাহকের মধ্যে। রেটিং আর১-এ।")} ★ {num(prov.rating, lang, 1)} · {num(prov.jobs, lang)} {b("jobs", "কাজ")}</p>
+            <p className="text-xs text-ink-500">{b("Engagement and fees are between you and the client. Ratings & feedback launch in R1.", "চুক্তি ও ফি আপনার ও গ্রাহকের মধ্যে। রেটিং আর১-এ।")} ★ {num(prov.rating, lang, 1)} · {num(prov.jobs, lang)} {b("jobs", "কাজ")}</p>
           </div>
         </Card>
         <Card>

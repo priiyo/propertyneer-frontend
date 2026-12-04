@@ -178,7 +178,7 @@ export function RequestVerificationModal({ listing, onClose }: { listing: Listin
               <span>{b("Estimate", "আনুমানিক খরচ")}</span>
               <span className="font-semibold">{est[service] ? bdt(est[service], lang) : b("Included", "অন্তর্ভুক্ত")}</span>
             </p>
-            <p className="mt-1 text-xs text-ink-500">{b("Professional fees are paid directly to the provider (BR-008). PropertyNeer coordinates; it does not certify title.", "পেশাদার ফি সরাসরি প্রদানকারীকে দেওয়া হয়। প্রপার্টিনিয়ার সমন্বয় করে; মালিকানা প্রত্যয়ন করে না।")}</p>
+            <p className="mt-1 text-xs text-ink-500">{b("Professional fees are paid directly to the provider. PropertyNeer coordinates; it does not certify title.", "পেশাদার ফি সরাসরি প্রদানকারীকে দেওয়া হয়। প্রপার্টিনিয়ার সমন্বয় করে; মালিকানা প্রত্যয়ন করে না।")}</p>
           </div>
           <Checkbox checked={consent} onChange={setConsent}>
             {b("I consent to share listing documents with the assigned reviewer for this scope only, and understand the resulting label describes only this check.", "আমি শুধু এই পরিধির জন্য নির্ধারিত পর্যালোচকের সাথে ডকুমেন্ট শেয়ারে সম্মত এবং বুঝি যে লেবেলটি শুধু এই যাচাই বর্ণনা করবে।")}
